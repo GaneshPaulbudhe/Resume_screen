@@ -1,0 +1,12 @@
+# Evidence index
+
+| Evidence | What it supports |
+| --- | --- |
+| [Layout verification, 2026-12-19](2026-12-19-layout-verification.md) | Checks covering file moves, build references, and navigation |
+| [Historical scope snapshot](../context/history/STAGE_STATUS.md) | Original workflow observations and verification limits |
+| [Operational stress artifact](../../evaluation/operational_stress.json) | Fictional regression cases for rewrite and qualification rules |
+| [Entity GAT manifest](../../ml/models/gat_entities/manifest.json) and [career manifest](../../ml/models/career/manifest.json) | Synthetic matching and historical transition experiment metrics and provenance |
+| [AI review audit](../../data/review_examples/AI_REVIEW.md) | Review provenance for fictional examples |
+| [Data sources and experiments](../context/reference/DATA_SOURCES.md) | Source decisions, licenses, and experimental limitations |
+
+Artifacts stay with their producers. Add a dated report here when evidence needs an auditable summary. Record the revision, environment, method, results, and unverified scope.

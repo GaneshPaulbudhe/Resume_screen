@@ -1,0 +1,17 @@
+# Work history
+
+### 2026-12-19 — Repository layout and AI context
+
+- Added the project context, evidence index, and a handoff for pending validation. Organized Dockerfiles, Python manifests, and the retired generator by purpose.
+- Evidence and verification scope are recorded in the [layout verification report](../reports/2026-12-19-layout-verification.md).
+- Consolidated all six documents from the former top-level docs folder under context references and history. A follow-up check resolved 106 relative Markdown links and section anchors.
+- Recorded the Build with Codex challenge in AGENTS.md and revised the README for reviewers. Preserved API and reproducibility details in the [developer reference](reference/DEVELOPER_REFERENCE.md).
+
+### 2026-11-18 — Local Gemma and Docker setup recorded in Git
+
+- Base commit `d304251` includes local Gemma review, career tools, and the integrated Ollama service. The [README](../../README.md#run-everything-with-docker) describes the startup sequence.
+- The commit and configuration document the change. They do not establish whether services are currently running.
+
+### 2026-10-14 — Historical scope and research evidence
+
+- The [scope snapshot](history/STAGE_STATUS.md) records the workflows and limitations observed during the original implementation. See the [evidence index](../reports/README.md) for underlying fixtures, manifests, and other source artifacts.

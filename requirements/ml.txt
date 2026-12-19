@@ -1,0 +1,22 @@
+# Optional research environment; Python 3.11 or 3.12 is recommended.
+# Install the appropriate CPU/CUDA torch wheel first, then this file.
+torch>=2.2,<3
+torch-geometric>=2.5,<3
+networkx>=3,<4
+numpy>=1.26,<3
+pandas>=2.2,<3
+scikit-learn>=1.4,<2
+spacy>=3.8,<4
+transformers>=4.46,<6
+sentence-transformers>=3.3,<6
+pyarrow>=18,<25
+snorkel>=0.10,<0.11
+sentencepiece>=0.2
+accelerate>=1
+tqdm>=4.66
+# Optional data-source scripts:
+praw>=7.7,<8
+selenium>=4.20,<5
+
+# Pinned pretrained English NER for entity-v1 graph reproduction (MIT):
+https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

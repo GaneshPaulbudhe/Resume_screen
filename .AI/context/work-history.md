@@ -1,5 +1,9 @@
 # Work history
 
+### 2026-12-19 — Challenge readiness review
+
+- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](../tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
+
 ### 2026-12-19 — Repository layout and AI context
 
 - Added the project context, evidence index, and a handoff for pending validation. Organized Dockerfiles, Python manifests, and the retired generator by purpose.

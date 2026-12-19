@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Challenge review, 2026-12-19](2026-12-19-challenge-review.md) | Published snapshot, demo gaps, attribution and proposed priorities |
 | [Layout verification, 2026-12-19](2026-12-19-layout-verification.md) | Checks covering file moves, build references, and navigation |
 | [Historical scope snapshot](../context/history/STAGE_STATUS.md) | Original workflow observations and verification limits |
 | [Operational stress artifact](../../evaluation/operational_stress.json) | Fictional regression cases for rewrite and qualification rules |

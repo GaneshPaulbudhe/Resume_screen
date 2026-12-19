@@ -1,10 +1,9 @@
 # Active task handoff
 
-- **Objective** — Define the data requirements and review process for independent validation.
-- **Plan** — [TASK-1: Independent validation and coverage](../TASK-1-plan.md)
+- **Objective** — Make CareerLens a credible Build with Codex entry with a short, reproducible demonstration of evidence-based editing.
+- **Plan** — [Two machine delivery plan](../../../plan.md) and [task register](../../../tasks.md).
 - **Last updated** — 2026-12-19
-- **Status** — Blocked. The local workflow is implemented. Independent validation is pending.
-- **Next step** — Confirm the dataset owner and reviewers, then document permitted use and the review rubric before acquiring realistic examples.
-- **Blocker** — No approved independent dataset or reviewer assignment is recorded in the available project evidence.
-- **Unfinished verification** — Human judged relevance, factual preservation, and career recommendation quality on held-out data.
-- **Latest evidence** — [Evidence index](../../reports/README.md) and [layout verification](../../reports/2026-12-19-layout-verification.md).
+- **Status** — Planned. The source review is complete.
+- **Next step** — Check entrant eligibility, reuse and attribution rules in the organizer's materials. The highest priority product change is the example that demonstrates a supported edit and a rejected exaggeration.
+- **Pending** — Official submission terms, clean-install and usability evidence, and [independent validation](../TASK-1-plan.md).
+- **Latest evidence** — [Challenge review](../../reports/2026-12-19-challenge-review.md).

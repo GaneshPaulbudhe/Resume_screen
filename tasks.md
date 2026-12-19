@@ -1,6 +1,6 @@
 # CareerLens task register
 
-See the [delivery and verification plan](plan.md). All items start as **Queued**. This is a work queue with separate responsibilities for each machine.
+See the [delivery and verification plan](plan.md). All items start as **Queued**. The CPU-only coding machine owns implementation, debugging and CPU checks. This laptop owns acceptance and live model testing. For any change that touches a model path, the handoff must name the pending live checks before the task can be verified here.
 
 | ID | Work package | Depends on | Coding machine deliverable | Verification on this machine |
 | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ Base SHA:
 Commit SHA:
 What changed:
 Checks run on coding machine and results:
+Live model checks pending on the verification machine:
 Startup commands and prerequisites:
 Demo fixture and acceptance steps:
 Verification machine environment and tested SHA:

@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [GPU challenge verification](2026-12-20-gpu-challenge-verification.md) | Docker baseline, browser checks, live model timings, GPU use and verification limits |
 | [CPU challenge batch and GPU handoff](2026-12-20-cpu-challenge.md) | Baseline verification, exact revision handoff, and independent evaluation protocol |
 | [Challenge review, 2026-12-19](2026-12-19-challenge-review.md) | Published snapshot, demo gaps, attribution and proposed priorities |
 | [Layout verification, 2026-12-19](2026-12-19-layout-verification.md) | Checks covering file moves, build references, and navigation |

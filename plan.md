@@ -1,5 +1,11 @@
 # CareerLens challenge plan
 
+## Implementation checkpoint — 20 December 2026
+
+The user requested restoring the original interface and every existing feature. The main route now retains Analyze, Results, Graphs and Resume with career, salary, job imports, OCR, original proposals, model suggestions, print/text export, review queue and experimental controls. Typed claim checks, undo, source-validated PDF export, session clearing and separate AI review are integrated into those tabs. `/guest` retains the simplified layout as an additional view. See [restoration verification](.AI/reports/2026-12-20-interface-restoration.md); it supersedes the initial navigation and public route decisions below.
+
+The [guest workflow batch](.AI/reports/2026-12-20-guest-workflow.md) implements CL-11, CL-12 and CL-13 locally on `codex/testing` based on `57339cd`. It includes conservative claim decisions, a focused guest UI, text/PDF processing, source-bound typed edits, undo, section order, server-validated export and session clearing. CL-14 includes separate local review and a fixed-topic Gemini transport tested with mocks. The restricted Compose package and [full-app runbook](deploy/GUEST-APP.md) advance CL-15. The following proposal retains its evaluation and external release goals; local regression evidence does not close independent evaluation or public deployment.
+
 ## Challenge entry proposal
 
 Design the competition site for judges and adult working professionals in India. Help a job seeker improve a résumé while keeping each change tied to the source. In 90 seconds a judge should be able to try an exaggeration, see exactly what changed, choose a supported edit and inspect the resulting PDF. A clearer sentence can leave skill coverage unchanged.

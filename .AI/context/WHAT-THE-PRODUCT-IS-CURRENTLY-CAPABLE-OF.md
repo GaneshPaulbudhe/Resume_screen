@@ -2,6 +2,11 @@
 
 | Capability | Status | What it does |
 | --- | --- | --- |
+| Restored complete interface | Implemented | Analyze, Results, Graphs and Resume tabs remain the main UI with all original tools. Typed claim checks, undo, validated export, session cleanup and separate AI review are integrated. `/local` aliases it; the simplified view is preserved at `/guest`. |
+| Guest résumé workspace | Implemented | Accepts text or readable PDF extraction, shows evidence, checks typed edits, reanalyzes accepted changes, supports undo and section ordering, and validates the exported PDF on the server. Verified locally; external HTTPS pending. |
+| General claim auditor | Implemented | Reports changed quantities/dates, units, recognized skills, qualifiers and supporting responsibility. Approves only supported transformations; unfamiliar wording needs review. Independent accuracy evaluation pending. |
+| Guest privacy controls | Partial | Stateless API, tab memory, clear/reload behavior, stale response rejection, bounded parser, route restrictions, shared rate bounds and no API access logs verified locally. Host-level cleanup, platform logs and external deployment remain open. |
+| Generic Gemini tips | Partial | Disabled-by-default fixed-topic path, private key, bounded calls, no visitor text, and explicit failures implemented and mocked. Actual provider eligibility, free account/model and live call unverified. |
 | Résumé and job comparison | Implemented | Accepts text or a PDF, prompts for review before scoring likely assignments or job postings, and shows recognized skill coverage alongside applied evidence, skill mentions, and grouped alternatives. |
 | Local reviewer feedback | Implemented | Gemma adds contextual review when the local model is available. Baseline evidence remains available without Ollama. |
 | Reviewable edits and export | Implemented | Proposes edits, checks protected facts, lets the user accept changes individually, reanalyzes edited content, and exports PDF or text. The fictional SQL example shows a supported edit and a rejected ownership and metric change. |

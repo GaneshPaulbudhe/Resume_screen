@@ -2,11 +2,13 @@
 
 **Compare a résumé with a job description, see the evidence behind the match, and export a revised copy.**
 
-CareerLens is a local web app for people tailoring a résumé to a specific role. It shows which recognized skills appear in the résumé, surfaces qualifications that need a closer look, and lets users review changes before applying them. The core comparison runs without an AI model. Optional feedback and wording suggestions run through Gemma 4 E4B in Ollama, with no provider API key.
+CareerLens helps people tailor a résumé while preserving its source facts. The familiar **Analyze, Results, Graphs and Resume** tabs combine requirement evidence, career and salary tools, local models, reviewable proposals and exports. The Resume tab also checks typed edits, explains changed facts, supports undo and revalidates the downloaded PDF on the server. The core workflow runs on CPU without a generative model. Optional models require their local assets and runtime.
 
 Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
 
 [Quick start](#run-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
+
+![CareerLens with its familiar tabs and integrated improvements](.AI/reports/media/restored-interface-desktop.png)
 
 ## What you can do
 
@@ -22,7 +24,15 @@ The score is the share of recognized job skills found in the résumé. Context s
 
 ## Public reviewer demo
 
-The [public demo deployment](deploy/PUBLIC-DEMO.md) serves the fictional SQL example and its generated PDF on a CPU host. It has no visitor uploads and needs no Ollama service. Use the full local stack below to analyze your own documents.
+Start the full guest application in private local staging:
+
+```powershell
+docker compose -p careerlens-guest -f compose.guest.yml up -d --build --wait
+```
+
+Open [CareerLens](http://localhost:3010). This uses the same familiar tabbed interface. Its public-mode API allows the retained analysis, graph results, jobs, career and salary workflows and validated exports; local inference is available on the private stack when installed. No account or saved history is created. Inputs travel to the processing server and remain in browser memory while the tab is active; clear or reload starts fresh. The [guest runbook](deploy/GUEST-APP.md) explains controls and deployment limits. Public HTTPS hosting is pending. The earlier simplified layout remains available separately at `/guest`; `/local` is an alias for the full interface and `/review` retains the training-example workspace.
+
+Optional Gemini tips send only server-selected generic prompts. They are disabled until provider eligibility, a free model and an unbilled project are confirmed. No live Gemini verification or billing changes have occurred. The [static fallback](deploy/PUBLIC-DEMO.md) remains available separately.
 
 ## Run with Docker
 
@@ -42,7 +52,7 @@ Then run the model initializer in the foreground:
 
     docker compose --profile ai run --rm --no-deps -T ollama-init
 
-The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After it succeeds, select **Refresh connection** in CareerLens and confirm that Gemma is ready. A ready status means the model is installed and reachable. The first review can still spend time loading it.
+The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. Use **Request local Gemma review** in the main workspace, or **Refresh connection** at `/local` to inspect readiness. The first review can spend time loading the model. Editing and export remain available during the separate review.
 
 Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
 
@@ -66,10 +76,10 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 Run this fictional example with Gemma off for the timed walkthrough.
 
-1. Open **Analyze**, choose **Try an example**, and select **SQL reporting and safe edits**. Select **Analyze Resume**.
-2. Open **SQL** under **Qualification Evidence** to see the reporting bullet. Open **Team leadership** to see the requirement the résumé does not support.
-3. Select **Review edits and export**. Compare **Supported SQL reporting for 4 internal teams** with the rejected wording, which claims leadership and changes 4 teams to 40.
-4. Select the supported edit and choose **Apply selected changes & reanalyze**. Coverage stays the same. Select **Download as PDF** to export the revised résumé.
+1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. Inspect SQL and Team leadership under **Qualification Evidence** in Results.
+2. Open **Resume**. In **Check Your Own Edit**, type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
+3. Choose **Use source-preserving alternative**, check it, then **Accept typed edit & reanalyze**. The original proposal checkboxes and section templates remain available alongside typed edits. Skill coverage may remain unchanged.
+4. Select **Download as PDF** and inspect the accepted wording. Try **Undo all accepted changes** and **Clear session**. Text download and Print remain available. Open **Graphs**, career/salary tools in **Results**, or job imports in **Analyze** as needed.
 
 ### Optional live AI segment
 
@@ -77,7 +87,7 @@ Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) 
 
     .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
 
-Use the virtual environment from [local setup](#run-locally) for this check. The script waits briefly for model availability and reports how long the review takes. Start the AI segment soon after it passes. The app keeps the model loaded for five minutes after a request. Reload the SQL example, enable **Include detailed AI review**, and run the comparison again. If the warm-up fails, the baseline walkthrough is available.
+Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed local AI review**, or enable **Include detailed AI review** before analysis. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
 
 The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 
@@ -96,7 +106,9 @@ Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python 
 
 ## Privacy and validation
 
-Résumé and job-description analysis run within the local stack. Public job import uses external feeds and sends job search terms. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and the PDF parser runs in a bounded worker process.
+Résumé and job-description analysis run within the local stack. Job import retrieves public feeds and filters the cached listings by the entered keywords; résumés are excluded from those requests. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and all upload routes share a bounded PDF worker slot.
+
+The public configuration exposes a bounded allowlist for the complete CPU interface and blocks arbitrary PDF export, local model generation/review and API documentation. Research controls stay visible with actual asset availability. Its typed-edit auditor approves only supported transformations. An unfamiliar paraphrase is marked **Needs review**; detected differences receive individual explanations. Existing signed model proposals retain their separate validation path. Independent accuracy and usability studies remain pending.
 
 The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Optional semantic retrieval, career matching, and trained research features require additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the reference available for the role and experience band.
 

@@ -1,5 +1,6 @@
 'use client'
 import {useState,useRef} from 'react'
+import {usePrivateRequests} from '../lib/use-private-requests'
 
 type Reference={id:string;role:string;experience_min:number;experience_max:number;annual_low:number;annual_high:number;currency:string;pay_basis:string;title:string;url:string;as_of:string;geography:string;method:string;granularity:string;user_provided?:boolean}
 type SalaryReport={comparison:string;reason?:string;note:string;location_note:string;date_note?:string;boundary_note?:string;experience_note?:string;reference:Reference;offers:{quote:string;valid:boolean;currency?:string;annual_low?:number;annual_high?:number;reason?:string}[]}
@@ -27,8 +28,9 @@ export default function MarketTools({resume,jobDescription,headers}:{resume:stri
   const [error,setError]=useState('')
   const [salaryError,setSalaryError]=useState('')
   const fileInput=useRef<HTMLInputElement>(null)
+  const requests=usePrivateRequests()
   const request=async(url:string,body?:unknown)=>{
-    const response=await fetch(url,{method:body?'POST':'GET',headers:{...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(90000)})
+    const response=await requests.fetch(url,{method:body?'POST':'GET',headers:{...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(90000)})
     const data=await response.json()
     if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:Array.isArray(data.detail)?data.detail.map((d:{msg:string})=>d.msg).join('; '):'Could not complete the request.')
     return data

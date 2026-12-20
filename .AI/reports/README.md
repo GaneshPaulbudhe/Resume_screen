@@ -2,6 +2,9 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Verification runtime cleanup](2026-12-20-runtime-cleanup.md) | Four extra containers removed, native verifiers stopped, volumes/images preserved, and main app rechecked |
+| [Interface restoration and integrated verification](2026-12-20-interface-restoration.md) | Restored complete UI, integrated claim checks/export/privacy, retained feature checks and environment-specific limits |
+| [Guest workflow implementation and verification](2026-12-20-guest-workflow.md) | General claim auditing, guest editing/export, privacy controls, Docker/browser checks and cold/warm local Gemma observations on working-tree base `57339cd` |
 | [Challenge entry planning review](2026-12-20-entry-planning.md) | Source limits, existing evidence and open product decisions at `4e3175b` |
 | [Public deployment preflight](2026-12-20-public-deployment-preflight.md) | Local Docker and browser checks for the public demo, with host and full-app handoffs |
 | [Release GPU acceptance](2026-12-20-release-gpu-acceptance.md) | Docker startup, cached Gemma initialization, live timings, and edit and PDF export at `ccb8b28` |

@@ -1,0 +1,58 @@
+"""Optional generic Gemini tips. Only fixed topics leave the server; disabled by default."""
+import os
+import re
+from threading import Lock
+import time
+import requests
+from fastapi import HTTPException
+
+PROMPTS = {
+    'evidence': 'Give two brief general tips for describing demonstrated skills in a resume. Do not invent examples or facts.',
+    'supporting-role': 'Give two brief general tips for describing a supporting contribution in a resume without implying leadership.',
+    'metrics': 'Give two brief general tips for preserving original numbers, units and qualifiers when editing a resume.',
+}
+_lock = Lock()
+_calls = []
+
+
+def tip_status():
+    return bool(os.getenv('GEMINI_API_KEY') and os.getenv('GEMINI_MODEL') and
+                os.getenv('GEMINI_FREE_TIER_CONFIRMED') == 'true' and
+                os.getenv('GEMINI_ELIGIBILITY_CONFIRMED') == 'true')
+
+
+def get_tip(topic):
+    if topic not in PROMPTS:
+        raise HTTPException(422, 'Choose a supported writing topic.')
+    if not tip_status():
+        raise HTTPException(503, 'Optional AI tips are disabled. Evidence checks and export remain available.')
+    model = os.environ['GEMINI_MODEL']
+    if not re.fullmatch(r'gemini-[a-z0-9.-]{1,70}', model):
+        raise HTTPException(503, 'The configured writing model is invalid.')
+    with _lock:
+        now = time.monotonic()
+        _calls[:] = [stamp for stamp in _calls if now - stamp < 86400]
+        if len(_calls) >= 20 or sum(now - stamp < 60 for stamp in _calls) >= 2:
+            raise HTTPException(429, 'The shared daily or minute limit for AI tips has been reached.')
+        _calls.append(now)  # Count failures too; never retry or use another model automatically.
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            response = session.post(
+                f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
+                headers={'x-goog-api-key': os.environ['GEMINI_API_KEY'], 'Content-Type': 'application/json'},
+                json={'contents': [{'role': 'user', 'parts': [{'text': PROMPTS[topic]}]}],
+                      'generationConfig': {'maxOutputTokens': 240}}, timeout=(5, 15), allow_redirects=False)
+            if response.status_code != 200 or len(response.content) > 20000:
+                raise ValueError('Unavailable response')
+            data = response.json()
+            candidate = data['candidates'][0]
+            if candidate.get('finishReason') != 'STOP':
+                raise ValueError('Incomplete response')
+            text = '\n'.join(part['text'] for part in candidate['content']['parts'] if 'text' in part)
+            if not text.strip() or len(text) > 3000:
+                raise ValueError('Invalid response')
+            return {'text': text, 'method': 'Gemini general writing guidance',
+                    'note': 'Only a fixed generic topic was sent. This tip does not approve edits or change coverage.'}
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise HTTPException(503, 'Optional AI tips could not complete. Continue with the evidence workflow.')

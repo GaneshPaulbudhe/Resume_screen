@@ -35,7 +35,7 @@ Use the full remote URL `https://github.com/GaneshPaulbudhe/Resume_screen.git` f
 3. Failures go back as a reproducible bug report with the task ID, tested SHA, expected result and observed result. The coding machine pushes a fix and shares the new SHA. Retest the new SHA before accepting. If integration produces a different commit, run the release smoke walkthrough there as well.
 4. Mark work **Queued → Coding → Pushed → Verified → Integrated**. Use **Needs fix** or **Blocked** with a reason. A push establishes availability for review. Verification requires a recorded run on the GPU verification machine.
 
-Run the baseline first with fictional fixtures. Verify Gemma separately when a task touches AI integration, and record cold and warm runs for model related changes. Keep credentials, résumé uploads and machine specific environment files local. Upload verification artifacts only through the agreed repository workflow.
+Run the baseline first with fictional fixtures. [Start Ollama and initialize the model separately](README.md#add-local-gemma). Record cold and warm runs for model related changes. [Warm Gemma through a fictional review](README.md#optional-live-ai-segment) before a timed AI segment. Keep credentials, résumé uploads and machine specific environment files local. Upload verification artifacts only through the agreed repository workflow.
 
 ## Release criteria
 

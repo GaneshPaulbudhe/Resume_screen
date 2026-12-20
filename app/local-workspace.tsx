@@ -11,10 +11,13 @@ import LocalInsights, { type LocalReport } from './local-insights'
 import Link from 'next/link'
 import ClaimEditor, { type TypedEdit } from './claim-editor'
 import WritingTips from './writing-tips'
+import { AuroraBackground } from '@/components/ui/aurora-background'
+import { MetallicButton } from '@/components/ui/metallic-button'
+import { LandingIntro } from '@/components/landing-intro'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
 import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown } from 'lucide-react'
 
-type SystemStatus = { status: string; public?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
+type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
 type GraphNode = { id: string; type: string; weight: number }
 type GraphEdge = { source: string; target: string; weight: number }
@@ -337,6 +340,15 @@ export default function CareerLens() {
     setResume(sample.resume); setJobDescription(sample.jd); setSelectedSample(key); setShowSampleMenu(false); setUploadMode('text'); setSelectedFile(null)
     if (key === 'editDemo') { setUseSemantic(false); setUseEvidence(false); setUseResearch(false) }
   }
+  const openWorkspace = (withSample = false) => {
+    if (withSample) loadSample('editDemo')
+    requestAnimationFrame(() => {
+      const workspace = document.getElementById('resume-workspace')
+      workspace?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+      const input = workspace?.querySelector<HTMLTextAreaElement>('[aria-label="Resume text"]')
+      ;(input ?? workspace)?.focus({ preventScroll: true })
+    })
+  }
   const resetResults = () => { clearResults(); setLoading(true); setActiveTab('results') }
   const applyData = (response: Response, data: AnalysisResponse) => {
     if (typeof data?.detail === 'object' && data.detail.code === 'review_resume_input') {
@@ -453,7 +465,7 @@ export default function CareerLens() {
     <>
     <article className="print-resume" aria-hidden="true">{optimizedResume}</article>
     <div className="min-h-screen bg-white">
-      <header className="bg-white border-b border-neutral-200 sticky top-0 z-50">
+      <header className="premium-header sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-neutral-900 flex items-center justify-center"><Brain className="w-4 h-4 text-white" /></div>
@@ -462,7 +474,7 @@ export default function CareerLens() {
           <nav className="hidden md:flex items-center gap-6">
             {tabs.map(t => (<button key={t.id} onClick={() => setActiveTab(t.id)} className={`flex items-center gap-1.5 px-1 py-2 border-b-2 text-sm font-medium transition-colors ${activeTab === t.id ? 'border-black text-black' : 'border-transparent text-neutral-500 hover:text-black'}`}>{t.icon}{t.label}</button>))}
           </nav>
-          <button onClick={clearSession} className="border border-neutral-200 rounded-md px-3 py-2 text-xs sm:text-sm shrink-0">Clear session</button>
+          <button onClick={clearSession} className="glass-button rounded-full px-4 py-2 text-xs sm:text-sm shrink-0">Clear session</button>
         </div>
       </header>
       <main className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
@@ -472,22 +484,24 @@ export default function CareerLens() {
         {warnings.map((warning, i) => <p key={i} className="mb-3 p-3 rounded-md bg-neutral-50 text-neutral-900 text-sm"><span className="font-medium">Note: </span>{warning}</p>)}
 
         {activeTab === 'input' && (
-          <div className="space-y-8">
-            <details className="text-xs text-neutral-500"><summary className="cursor-pointer">Private deployment access</summary><label className="block mt-2">Access token (only if required)<input type="password" autoComplete="off" value={accessToken} onChange={e => setAccessToken(e.target.value)} className="block border border-neutral-200 rounded-md p-2 mt-1 w-full max-w-md" /></label><p className="mt-2">Kept in memory for this page only. Use HTTPS outside local development.</p></details>
-            <div className="max-w-3xl pt-2 pb-2 sm:pb-5">
-              <p className="text-xs uppercase tracking-[0.18em] text-neutral-500 mb-5">Resume / Role fit</p>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight leading-[1.12] text-black mb-5">Make your experience clear.</h1>
-              <p className="text-neutral-600 text-base sm:text-lg leading-relaxed max-w-xl">Compare your resume with a job, review skill evidence, and export a clean copy.</p>
-              <p className="text-xs text-neutral-500 leading-relaxed mt-4">Your documents are processed on this server. Work is kept in this tab without saved history; clear or reload to start fresh. Download before leaving. Local Gemma receives both documents only when you request its review.</p>
-            </div>
+          <AuroraBackground className="landing-aurora"><div className="space-y-8">
+            {systemStatus?.authentication_required === true && (<details className="text-xs text-neutral-500"><summary className="cursor-pointer">Private deployment access</summary><label className="block mt-2">Access token (only if required)<input type="password" autoComplete="off" value={accessToken} onChange={e => setAccessToken(e.target.value)} className="block border border-neutral-200 rounded-md p-2 mt-1 w-full max-w-md" /></label><p className="mt-2">Kept in memory for this page only. Use HTTPS outside local development.</p></details>)}
+            <LandingIntro onStart={() => openWorkspace()} onSample={() => openWorkspace(true)} />
+            <div id="resume-workspace" tabIndex={-1} className="workspace-anchor space-y-8">
+              <div className="workspace-introduction">
+                <h2>Let’s bring your next role into focus.</h2>
+                <p>Start with your résumé and the job you have in mind.</p>
+              </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
               {[{ icon: <Brain className="w-3.5 h-3.5" />, label: 'Skill Coverage', on: isOnline }, { icon: <Zap className="w-3.5 h-3.5" />, label: 'Local Gemma', on: systemStatus?.local_ai?.available }, { icon: <Network className="w-3.5 h-3.5" />, label: 'Entity Graphs', on: isOnline }, { icon: <Shield className="w-3.5 h-3.5" />, label: 'JD Phrase Screening', on: isOnline }].map(({ icon, label, on }, i) => (<div key={i} className={`flex items-center gap-1.5 text-xs ${on ? 'text-neutral-800' : 'text-neutral-500'}`}>{icon}{label}</div>))}
             </div>
 
+            <p className="workspace-privacy">Your documents are processed on this server. Work is kept in this tab without saved history; clear or reload to start fresh. Download before leaving. Local Gemma receives both documents only when you request its review.</p>
+
             {/* Sample Dataset Selector */}
             <div className="flex">
               <div className="relative">
-                <button onClick={() => setShowSampleMenu(!showSampleMenu)} className="flex items-center gap-2 bg-white border border-neutral-200 hover:border-neutral-400 text-neutral-700 text-sm font-medium px-5 py-2.5 rounded-md transition-colors">
+                <button onClick={() => setShowSampleMenu(!showSampleMenu)} className="glass-button flex items-center gap-2 text-neutral-800 text-sm font-medium px-5 py-2.5 rounded-full">
                   <Play className="w-3.5 h-3.5 text-neutral-500" />
                   {selectedSample ? sampleLabels[selectedSample] : 'Try an example'}
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
@@ -506,7 +520,7 @@ export default function CareerLens() {
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="bg-white border border-neutral-200 rounded-lg p-6 space-y-4">
+              <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-md bg-neutral-50 flex items-center justify-center"><FileText className="w-4 h-4 text-neutral-900" /></div>
@@ -532,7 +546,7 @@ export default function CareerLens() {
                 )}
                 {uploadMode === 'pdf' && <div className="space-y-3 text-sm"><label className="flex gap-2"><input type="checkbox" disabled={!systemStatus?.capabilities?.ocr} checked={useOCR} onChange={e => setUseOCR(e.target.checked)} />Local OCR for scanned pages {systemStatus?.capabilities?.ocr ? '(review recognized text)' : '(not installed)'}</label><input aria-label="PDF password" type="password" autoComplete="off" maxLength={200} value={pdfPassword} onChange={e => setPdfPassword(e.target.value)} className="border border-neutral-200 rounded-md p-2 w-full" placeholder="PDF password, if needed (not stored)" /></div>}
               </div>
-              <div className="bg-white border border-neutral-200 rounded-lg p-6 space-y-4">
+              <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-md bg-neutral-50 flex items-center justify-center"><Target className="w-4 h-4 text-neutral-900" /></div>
                   <div><p className="font-semibold text-sm text-neutral-900">Job Description</p><p className="text-neutral-500 text-xs">Target role requirements</p></div>
@@ -544,17 +558,18 @@ export default function CareerLens() {
             <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span>Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Local encoder unavailable.'}</span></label>
             <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span>Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Local model unavailable.'}</span></label>
             <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.semantic_model?.available} checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span>Include experimental local semantic matching. Evaluated on synthetic data only; the baseline score stays separate. {!systemStatus?.semantic_model?.available && ' Local model unavailable.'}</span></label>
-            <section className="border border-neutral-200 rounded-lg p-5 space-y-3 text-sm">
+            <section className="glass-panel rounded-2xl p-5 space-y-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-medium">Detailed AI review</h2><button onClick={() => checkStatus()} className="underline text-neutral-600">Refresh connection</button></div>
               <p>{systemStatus?.local_ai?.model ?? 'Gemma via Ollama'} · {systemStatus?.local_ai?.reason ?? 'Waiting for backend connection'}</p>
               <label className="flex items-start gap-3 text-neutral-600"><input type="checkbox" disabled={!systemStatus?.local_ai?.available} checked={options.useAI} onChange={e => setUseAI(e.target.checked)} className="mt-1 accent-black" /><span><span className="block font-medium text-neutral-900">Include detailed AI review</span><span className="block mt-1">Add ATS, technical, and recruiter feedback, contextual qualification review, and career ideas using Gemma on this computer. This runs separately after baseline analysis. You can edit and export while it works. Skill coverage and qualification checks run on every analysis.</span></span></label>
             </section>
             <div className="flex justify-center pt-4">
-              <button onClick={runAnalysis} disabled={loading || (uploadMode === 'text' ? !resume.trim() : !selectedFile) || !jobDescription.trim()} className="flex items-center gap-3 bg-neutral-900 hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm px-8 py-3.5 rounded-md transition-colors">
+              <MetallicButton onClick={runAnalysis} disabled={loading || (uploadMode === 'text' ? !resume.trim() : !selectedFile) || !jobDescription.trim()} className="px-8">
                 {loading ? (<><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>Analyzing...</span></>) : (<><Brain className="w-5 h-5" /><span>Analyze Resume</span><Zap className="w-4 h-4" /></>)}
-              </button>
+              </MetallicButton>
             </div>
-          </div>
+            </div>
+          </div></AuroraBackground>
         )}
 
         {activeTab === 'results' && (
@@ -671,9 +686,9 @@ export default function CareerLens() {
               <WritingTips key={`tips-${sessionKey}`} headers={authHeaders} />
               <section className="border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Local Wording Suggestions</h3><p className="text-sm text-neutral-500">Generate alternatives locally, then review both versions. Exact approved transformations preserve the factual suffix; free-form edits also require model comparison.</p><label className="text-xs text-neutral-600">Proposal model<select aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onChange={e => setRewriteEngine(e.target.value)} className="block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Local Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</select></label><button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate local suggestions'}</button>{proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}</section>
               {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
-                <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><button onClick={downloadAsPDF} className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors">
+                <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><MetallicButton onClick={downloadAsPDF} className="px-5 py-3">
                   <Download className="w-4 h-4" />Download as PDF
-                </button></div>
+                </MetallicButton></div>
               <p className="text-sm text-neutral-500">{optimization?.note}</p>
               <div className="bg-white border border-neutral-200 rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">

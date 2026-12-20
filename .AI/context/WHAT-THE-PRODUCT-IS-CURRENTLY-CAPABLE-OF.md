@@ -11,7 +11,7 @@
 | Local reviewer feedback | Implemented | Gemma adds contextual review when the local model is available. Baseline evidence remains available without Ollama. |
 | Reviewable edits and export | Implemented | Proposes edits, checks protected facts, lets the user accept changes individually, reanalyzes edited content, and exports PDF or text. The fictional SQL example shows a supported edit and a rejected ownership and metric change. |
 | Semantic passage retrieval | Partial | MiniLM retrieves exact résumé passages when local assets are available. Quality across occupations and languages needs independent evaluation. |
-| Career exploration | Partial | Uses demonstrated skills and sourced occupation profiles when the local index is available. GraphSAGE is a separate historical experiment. |
+| Career exploration | Partial | Ranks sourced ESCO occupations using local text retrieval and activity evidence; separates applied activities, mentions and learning-only statements. Works with profiles alone on CPU; MiniLM adds hybrid retrieval when installed. Includes target comparison, quoted evidence, gap explanations and unverified tenure excerpts. Locally evaluated on fictional development cases; independent relevance/credentials validation remains pending. GraphSAGE stays available as a separate historical experiment. |
 | India salary comparison | Partial | Normalizes INR amounts and compares compatible offers with dated role or industry ranges or an imported benchmark. Source coverage varies. |
 | Research controls and review queue | Partial | Optional GAT, T5, BERT, Snorkel and GraphSAGE paths support experiments. The review queue contains fictional examples with recorded AI review. |
 

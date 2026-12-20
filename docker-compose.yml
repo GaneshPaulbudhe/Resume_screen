@@ -97,3 +97,6 @@ services:
 
 volumes:
   ollama_data:
+    # Persist cache selection across project names and future container rebuilds.
+    name: ${OLLAMA_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_ollama_data}
+    external: ${OLLAMA_VOLUME_EXTERNAL:-false}

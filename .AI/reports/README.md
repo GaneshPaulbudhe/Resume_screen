@@ -2,6 +2,10 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Landing hero refinement](2026-12-20-hero-refinement.md) | Centered hero, working workspace/sample actions, interactive fictional edit specimen and responsive workflow checks |
+| [Aurora interface integration](2026-12-20-aurora-interface.md) | Aurora/glass/metallic styling, shared UI setup, responsive/reduced-motion checks and preserved PDF workflow |
+| [Ollama cache recovery](2026-12-20-ollama-cache-recovery.md) | Persistent original-cache selection, live Gemma review, concurrent PDF export, GPU observation and repeat startup |
+| [Career recommendations and local validation](2026-12-20-career-recommendations.md) | Hybrid and CPU occupation ranking, evidence levels, synthetic baseline comparison, interface checks and salary-expansion scope removal |
 | [Verification runtime cleanup](2026-12-20-runtime-cleanup.md) | Four extra containers removed, native verifiers stopped, volumes/images preserved, and main app rechecked |
 | [Interface restoration and integrated verification](2026-12-20-interface-restoration.md) | Restored complete UI, integrated claim checks/export/privacy, retained feature checks and environment-specific limits |
 | [Guest workflow implementation and verification](2026-12-20-guest-workflow.md) | General claim auditing, guest editing/export, privacy controls, Docker/browser checks and cold/warm local Gemma observations on working-tree base `57339cd` |

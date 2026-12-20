@@ -1,6 +1,6 @@
 # Public deployment preflight
 
-Local verification on December 20, 2026 used the Windows GPU laptop and its Docker Desktop Linux engine. The source checkout was based on `d1d7036` with the public demo changes in this batch.
+Local verification on December 20, 2026 used the Windows GPU laptop and its Docker Desktop Linux engine. The source checkout was based on `aeebffa` with the public demo changes in this batch.
 
 ## Verified here
 

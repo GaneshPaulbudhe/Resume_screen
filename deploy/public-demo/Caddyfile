@@ -1,0 +1,37 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+	servers {
+		timeouts {
+			read_header 5s
+			read_body 5s
+			write 15s
+			idle 60s
+		}
+	}
+}
+
+:8080 {
+	header {
+		-Server
+		Content-Security-Policy "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+	@unsupported not method GET HEAD
+	handle @unsupported {
+		header Allow "GET, HEAD"
+		respond 405
+	}
+	handle /healthz {
+		respond "ok" 200
+	}
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		header /careerlens-demo.pdf Content-Disposition "attachment; filename=careerlens-demo.pdf"
+		file_server
+	}
+}

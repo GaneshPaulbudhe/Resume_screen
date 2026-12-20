@@ -1,0 +1,15 @@
+FROM python:3.11-slim AS build
+WORKDIR /src
+COPY requirements/base.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ml ./ml
+COPY data/edit_demo.json ./data/edit_demo.json
+COPY public/fonts ./public/fonts
+COPY deploy/public-demo ./deploy/public-demo
+RUN PYTHONPATH=/src python deploy/public-demo/build.py /site
+
+FROM caddy:2.11-alpine
+COPY --from=build /site /srv
+COPY deploy/public-demo/Caddyfile /etc/caddy/Caddyfile
+USER 10001:10001
+EXPOSE 8080

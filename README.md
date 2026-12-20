@@ -20,6 +20,10 @@ Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksfor
 
 The score is the share of recognized job skills found in the résumé. Context such as proficiency, negation, and required versus preferred qualifications is shown alongside it. Treat the score as an aid for reviewing the documents. The project has no validated hiring probability or employer ATS benchmark.
 
+## Public reviewer demo
+
+The [public demo deployment](deploy/PUBLIC-DEMO.md) serves the fictional SQL example and its generated PDF on a CPU host. It has no visitor uploads and needs no Ollama service. Use the full local stack below to analyze your own documents.
+
 ## Run with Docker
 
 The default Compose stack runs the frontend and API on CPU. Docker Desktop on Windows needs its Linux engine running. From the repository root:

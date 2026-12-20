@@ -2,6 +2,8 @@
 
 ## 2026-12-20
 
+- Separated Ollama startup and model initialization, resolved npm audit findings, and documented the baseline and warm model demo paths. See the [release fixes report](../reports/2026-12-20-release-fixes.md) for verification and GPU acceptance steps.
+
 - Made local model startup optional in Docker. Added the fictional SQL edit walkthrough, document suitability warnings, qualification evidence and capability controls.
 - Exercised the native CPU workflow and documented the outstanding live model, cross-machine and independent checks. See the [CPU challenge batch](../reports/2026-12-20-cpu-challenge.md).
 

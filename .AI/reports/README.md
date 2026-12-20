@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Release fixes](2026-12-20-release-fixes.md) | Compose and dependency fixes, CPU checks, and GPU acceptance steps |
 | [GPU challenge verification](2026-12-20-gpu-challenge-verification.md) | Docker baseline, browser checks, live model timings, GPU use and verification limits |
 | [CPU challenge batch and GPU handoff](2026-12-20-cpu-challenge.md) | Baseline verification, exact revision handoff, and independent evaluation protocol |
 | [Challenge review, 2026-12-19](2026-12-19-challenge-review.md) | Published snapshot, demo gaps, attribution and proposed priorities |

@@ -28,7 +28,8 @@ services:
     init: true
 
   ollama-init:
-    profiles: [ai]
+    # Run explicitly so the health wait for long-running services excludes this job.
+    profiles: [model-init]
     image: *ollama-image
     environment:
       - OLLAMA_HOST=http://ollama:11434

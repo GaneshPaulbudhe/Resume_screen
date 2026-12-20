@@ -30,12 +30,17 @@ Open [CareerLens](http://localhost:3000). Text and readable PDFs work in the def
 
 ### Add local Gemma
 
-On a machine with NVIDIA GPU support configured for Docker, start the optional profile:
+Start the baseline first. On a machine with NVIDIA GPU support configured for Docker, start Ollama and wait for it to become healthy:
 
-    docker compose --profile ai up -d
-    docker compose --profile ai logs -f ollama-init
+    docker compose --profile ai up -d --wait ollama
 
-The first run downloads `gemma4:e4b`. Wait for `ollama-init` to exit successfully, then select **Refresh connection** in CareerLens. The baseline is available while the model downloads. Stop all services with `docker compose --profile ai down`. The model stays in the `ollama_data` volume.
+Then run the model initializer in the foreground:
+
+    docker compose --profile ai run --rm --no-deps -T ollama-init
+
+The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After it succeeds, select **Refresh connection** in CareerLens and confirm that Gemma is ready. A ready status means the model is installed and reachable. The first review can still spend time loading it.
+
+Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
 
 ## Run locally
 
@@ -55,13 +60,22 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ## Demo walkthrough
 
+Run this fictional example with Gemma off for the timed walkthrough.
+
 1. Open **Analyze**, choose **Try an example**, and select **SQL reporting and safe edits**. Select **Analyze Resume**.
 2. Open **SQL** under **Qualification Evidence** to see the reporting bullet. Open **Team leadership** to see the requirement the résumé does not support.
 3. Select **Review edits and export**. Compare **Supported SQL reporting for 4 internal teams** with the rejected wording, which claims leadership and changes 4 teams to 40.
 4. Select the supported edit and choose **Apply selected changes & reanalyze**. Coverage stays the same. Select **Download as PDF** to export the revised résumé.
 
-This fictional example runs with Gemma off. To try live feedback, enable **Include detailed AI review** after the local model is ready. The [review workspace](http://localhost:3000/review) contains additional fictional examples.
+### Optional live AI segment
 
+Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) and run a fictional review through the live app to warm the model:
+
+    .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
+
+Use the virtual environment from [local setup](#run-locally) for this check. The script waits briefly for model availability and reports how long the review takes. Start the AI segment soon after it passes. The app keeps the model loaded for five minutes after a request. Reload the SQL example, enable **Include detailed AI review**, and run the comparison again. If the warm-up fails, the baseline walkthrough is available.
+
+The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 
 ## Architecture
 
@@ -93,7 +107,7 @@ npm run test:pdf
 npm run build
 ```
 
-With the Docker stack running and the local Python development dependencies installed, `.\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai` exercises a fictional request through the frontend proxy, API, and local Gemma.
+With the app running and the local Python development dependencies installed, `.\.venv\Scripts\python.exe scripts/docker_smoke.py` checks the baseline through the frontend proxy. Add `--with-ai` for the separate live Gemma check.
 
 - [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md) — configuration, API endpoints, review workflow, and research reproduction.
 - [Project context](.AI/context/index.md) — product scope, runtime map, and pending work.

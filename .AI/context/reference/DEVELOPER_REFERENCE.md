@@ -117,7 +117,7 @@ controls, not distributed rate limiting or a complete hostile-document sandbox.
 
 For a public service, HTTPS, per-user identity/access control, distributed limits,
 private networking, log policies, and worker isolation still need deployment work.
-Docker Compose starts the frontend and API by default. The optional AI profile adds Ollama and model initialization. See the [Docker startup instructions](../../../README.md#run-with-docker). Native `npm run dev:all` also runs the baseline and can connect to a separately started local Ollama server.
+Docker Compose starts the frontend and API by default. The optional AI profile starts Ollama. A separate foreground initializer installs the model. See the [Docker startup instructions](../../../README.md#run-with-docker). Native `npm run dev:all` also runs the baseline and can connect to a separately started local Ollama server.
 The mobile application scope is documented in [mobile scope](MOBILE_SCOPE.md).
 
 ## Additional checks

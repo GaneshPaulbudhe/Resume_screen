@@ -1,6 +1,6 @@
 # CareerLens challenge verification on the GPU laptop
 
-Verified branch `codex/testing` at [`ff6402a3bd4ceb63991010fde6a8979c81ba5a07`](https://github.com/GaneshPaulbudhe/Resume_screen/commit/ff6402a3bd4ceb63991010fde6a8979c81ba5a07) in a dedicated checkout on December 20, 2026. The machine ran Windows, Docker Engine 29.2.1, Node 22.18.0 and Python 3.13.6 for host checks. Device was an NVIDIA GeForce RTX 4050 Laptop GPU with 6,141 MiB VRAM. All inputs were fictional.
+Verified branch `codex/testing` at [`95aac0085126b2f301e03957d654079737f657a2`](https://github.com/GaneshPaulbudhe/Resume_screen/commit/95aac0085126b2f301e03957d654079737f657a2) in a dedicated checkout on December 20, 2026. The machine ran Windows, Docker Engine 29.2.1, Node 22.18.0 and Python 3.13.6 for host checks. Device was an NVIDIA GeForce RTX 4050 Laptop GPU with 6,141 MiB VRAM. All inputs were fictional.
 
 ## Baseline and automated checks
 

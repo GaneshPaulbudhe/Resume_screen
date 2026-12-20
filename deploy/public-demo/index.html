@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review career evidence and a factual resume edit in a fictional CareerLens example.">
+  <title>CareerLens · Public demo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CareerLens</h1>
+      <p class="lede">Review a résumé edit and keep the facts intact.</p>
+      <p>This public demo uses a fictional résumé. The CareerLens baseline generated the evidence, edits, and PDF when the site was built.</p>
+    </header>
+
+    <section aria-labelledby="evidence">
+      <h2 id="evidence">Check the evidence</h2>
+      <details>
+        <summary>View the résumé and job description</summary>
+        <div class="columns">
+          <div><h3>Fictional résumé</h3><pre>$resume</pre></div>
+          <div><h3>Job description</h3><pre>$job</pre></div>
+        </div>
+      </details>
+      <details>
+        <summary>SQL reporting · demonstrated</summary>
+        <p>$sql_requirement</p>
+        <blockquote>$sql_evidence</blockquote>
+      </details>
+      <details>
+        <summary>Team leadership · no evidence found</summary>
+        <p>$leadership_requirement</p>
+        <p>The résumé describes supporting reporting for four teams.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="edits">
+      <h2 id="edits">Review the edit</h2>
+      <h3>Source wording</h3>
+      <blockquote>$original</blockquote>
+      <div class="columns">
+        <div class="candidate approved">
+          <h3>Approved wording</h3>
+          <blockquote>$approved</blockquote>
+        </div>
+        <div class="candidate rejected">
+          <h3>Rejected wording</h3>
+          <blockquote>$rejected</blockquote>
+          <p>$rejection_reason</p>
+        </div>
+      </div>
+      <details>
+        <summary>Preview the accepted revision</summary>
+        <p>Recognized skill coverage stayed at $before_score% before and $after_score% after.</p>
+        <pre>$revision</pre>
+        <a class="download" href="/careerlens-demo.pdf" download>Download the revised PDF</a>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

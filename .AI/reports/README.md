@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Public deployment preflight](2026-12-20-public-deployment-preflight.md) | Local Docker and browser checks for the public demo, with host and full-app handoffs |
 | [Release GPU acceptance](2026-12-20-release-gpu-acceptance.md) | Docker startup, cached Gemma initialization, live timings, and edit and PDF export at `086c4cf` |
 | [Release fixes](2026-12-20-release-fixes.md) | Compose and dependency fixes, CPU checks, and GPU acceptance steps |
 | [GPU challenge verification](2026-12-20-gpu-challenge-verification.md) | Docker baseline, browser checks, live model timings, GPU use and verification limits |

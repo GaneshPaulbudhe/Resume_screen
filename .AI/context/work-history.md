@@ -1,5 +1,9 @@
 # Work history
 
+### 2026-12-20 — Public reviewer demo prepared
+
+- Built a static CPU package from the real fictional-example analysis and edit workflow. Verified the isolated service, evidence and PDF at desktop and mobile widths. Recorded the [deployment preflight](../reports/2026-12-20-public-deployment-preflight.md) and host handoff.
+
 ## 2026-12-20
 
 - Separated Ollama startup and model initialization, resolved npm audit findings, and documented the baseline and warm model demo paths. See the [release fixes report](../reports/2026-12-20-release-fixes.md) for verification and GPU acceptance steps.

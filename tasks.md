@@ -16,13 +16,30 @@ See the [delivery and verification plan](plan.md). The CPU machine owns implemen
 | CL-09 | Submission package | CL-00, CL-07, CL-08 | Prepare a README preview, short recording, runnable release or approved demo link, and a sanitized record of actual Codex-assisted changes and verification. | Run the final walkthrough from a clean checkout of the release revision, verify links and attribution, and record the exact submission revision. |
 | CL-10 | Explore follow-on features | CL-09 | Scope a role-specific ESCO learning roadmap and interview practice grounded in résumé claims. | Review the evidence and value of each proposal before implementation. |
 
+## Proposed challenge improvements
+
+Use the [entry proposal](plan.md#challenge-entry-proposal) for the walkthrough, tradeoffs and acceptance cases. The following work is planned. CL-00, CL-08 and CL-09 continue the earlier packages. Priority describes the proposed order for the entry, not a judging rubric.
+
+| ID and priority | Depends on | Owner and next deliverable | Evidence to close |
+| --- | --- | --- | --- |
+| CL-00 P0 · Entry terms | Entrant materials | Entrant checks eligibility, reuse, credits, deadline and submission format | Dated checklist with sources, open exceptions and permitted scope |
+| CL-11 P0 · Claim auditor | CL-04, CL-06 | CPU compares original and proposed facts. Separate evidence, uncertainty and permission to apply | New occupation and single-change cases pass. Combined changes show both reasons. Unrecognized safe phrasing is distinguished from unsupported claims |
+| CL-12 P1 · Product and interface | CL-07, CL-11 for integration | CPU puts the evidence, decision, correction and PDF in one clear flow. Explain unchanged skill coverage | Keyboard and desktop/mobile review, readable reasons and matching revision after reanalysis |
+| CL-13 P0 · Live public product | CL-11 and CL-12 flow | CPU connects pasted text, PDF upload, job description, free-form edits and validated export without login or saved history | Verify PDF contents and independent guest sessions. Clear session removes inputs and results even when a delayed reply arrives |
+| CL-08 P0 · Independent evidence | Permissions and reviewers to start, frozen candidate to measure | Entrant and reviewers label cases. CPU measures baseline and candidate. GPU laptop runs model comparisons if included | Counts, disagreements, failure examples, latency and unaided completion in a dated report |
+| CL-14 P1 · Optional AI suggestions | CL-02, CL-04, verify actual guest access against free-tier terms for the intended adult professional audience in India | CPU adds a separate server-side Gemini path for fixed writing topics, with no visitor text, a private key and strict quotas. Test with mocks. Keep local Gemma separate | Inspect outbound payloads, verify no paid fallback, exercise disabled and delayed replies, quota exhaustion and PDF export. Verify live results on the GPU laptop |
+| CL-15 P0 · Public deployment | CL-13, staging checks, verified zero-cost host, HTTPS address and approval | CPU checks cost limits, cold starts and memory with PDF workers, then prepares a repeatable build, route checks and rollback. Deployment owner publishes approved revision | Verify anonymous limits, worker cleanup and log redaction in staging. Record release SHA, external HTTPS check, guest PDF export and denied private endpoints |
+| CL-09 P0 · Entry package | CL-00, CL-08 results or explicit limits, CL-15 | Entrant and maintainer prepare recording, README, credits and Codex change evidence | Clean release walkthrough, signed-out links, measured claims and entrant approval. Track submission only on confirmation |
+
+Follow the [proposed schedule](plan.md#proposed-schedule) toward submission on 15 January 2027, ahead of the entrant-reported deadline of 17 January. Start CL-00 and CL-08 preparation alongside CL-11 after planning approval. CL-14 can proceed separately. On 3 January, rehearse CL-13 without coaching and log rejected useful edits, missed exaggerations and differences between approved and exported text. Stop at live model work on the CPU machine and ask before pushing a handoff to testing.
+
 ## Current batch
 
-- **CL-00, Blocked.** The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes invite-only participation for working software professionals with at least a year of full-time experience and submission after building with Codex. The entrant still needs to confirm eligibility, reuse and collaboration rules, deadline, attribution, and submission format from the invitation and form.
+- **CL-00, Blocked.** The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes invite-only participation for working software professionals with at least a year of full-time experience and submission after building with Codex. The entrant still needs to confirm eligibility, reuse and collaboration rules, exact cutoff time and time zone, attribution, and submission format from the invitation and form.
 - **CL-01 through CL-07, Verified.** Release revision `ccb8b28` passed the recorded Docker startup, live Gemma, and edit and PDF checks. See the [GPU acceptance report](.AI/reports/2026-12-20-release-gpu-acceptance.md) for the scope, timings and limits.
 - **CL-08, Partial.** Fictional regression fixtures and an independent evaluation protocol are ready. Dataset permissions, reviewer assignments, and first-time user feedback are pending.
 - **CL-09, Partial.** The README walkthrough, change record and CPU-only public demo are ready. GPU verification is recorded at `ccb8b28`. The host, HTTPS smoke check, recording, attribution and submission are pending. See the [deployment preflight](.AI/reports/2026-12-20-public-deployment-preflight.md) for coding and verification owners.
-- **CL-10, Queued.** The core workflow and submission gate take priority.
+- **CL-10 and CL-16, outside the competition release.** The entrant excluded interview practice. No release work or GPU verification is scheduled for it.
 
 ## Copy this for each handoff
 

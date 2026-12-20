@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Challenge entry planning review](2026-12-20-entry-planning.md) | Source limits, existing evidence and open product decisions at `4e3175b` |
 | [Public deployment preflight](2026-12-20-public-deployment-preflight.md) | Local Docker and browser checks for the public demo, with host and full-app handoffs |
 | [Release GPU acceptance](2026-12-20-release-gpu-acceptance.md) | Docker startup, cached Gemma initialization, live timings, and edit and PDF export at `ccb8b28` |
 | [Release fixes](2026-12-20-release-fixes.md) | Compose and dependency fixes, CPU checks, and GPU acceptance steps |

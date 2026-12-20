@@ -9,6 +9,7 @@ Open the [active task](../tasks/active/TASK.md) after this page. Read only the c
 | [Codebase and runtime](codebase-and-runtime.md) | Where code lives, how to start it, and what was observed |
 | [Current capabilities](WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md) | User-visible features and optional components |
 | [Gaps and next steps](gaps-and-next-steps.md) | What evidence and product work remain |
+| [Challenge entry proposal](../../plan.md#challenge-entry-proposal) and [tasks](../../tasks.md#proposed-challenge-improvements) | Proposed judge experience, decisions, owners and verification order |
 | [Gotchas](gotchas.md) | Constraints that are easy to miss |
 | [Work history](work-history.md) | Dated changes with evidence links |
 | [Project structure](reference/PROJECT_STRUCTURE.md) | Detailed module map |

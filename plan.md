@@ -4,7 +4,7 @@
 
 Make CareerLens easy to run and demonstrate its strongest feature in 90 seconds. A reviewer loads a fictional résumé and job description, sees the source evidence, compares a supported edit with an exaggerated edit that the app rejects, and exports the approved résumé. The same walkthrough should work on a CPU with no Ollama model installed. Local Gemma adds a second, optional demo path.
 
-The [task register](tasks.md) assigns each work package to the coding machine, this verification machine, or the entrant. The [gap analysis](.AI/reports/2026-12-19-challenge-review.md) records the baseline findings. The [independent validation plan](.AI/tasks/TASK-1-plan.md) covers broader research.
+The [task register](tasks.md) assigns each work package to the CPU coding machine, the GPU verification machine, or the entrant. The [gap analysis](.AI/reports/2026-12-19-challenge-review.md) records the baseline findings. The [independent validation plan](.AI/tasks/TASK-1-plan.md) covers broader research.
 
 ## Delivery order
 
@@ -23,17 +23,17 @@ Prioritize the baseline launch and deterministic demo. Keep the recognized skill
 | Role | Work |
 | --- | --- |
 | Coding machine (CPU only) | Clone the [challenge repository](https://github.com/GaneshPaulbudhe/Resume_screen). Use a work branch for implementation and debugging. Run CPU checks such as linting, builds, baseline analysis and mocked model tests as applicable. Push the branch and hand off live model checks as pending. |
-| Verification machine (this laptop) | Fetch the branch in a dedicated checkout and verify the exact commit SHA. Run the baseline acceptance steps and any required live checks with Ollama, Gemma, and the local semantic models. For GPU work, record device use, latency and failures against that SHA. |
+| Verification machine (GPU computer) | Fetch the branch in a dedicated checkout and verify the exact commit SHA. Run the baseline acceptance steps and any required live checks with Ollama, Gemma, and the local semantic models. For GPU work, record device use, latency and failures against that SHA. |
 | Entrant or maintainer | Confirm submission rules and attribution. Review the recorded results and authorize integration and publication. |
 
-Use the full remote URL `https://github.com/GaneshPaulbudhe/Resume_screen.git` for both machines. The earlier working directory tracks a different remote and has local edits. Use the dedicated checkout for this workflow so those edits cannot affect a verification result. Use one branch per work package, for example `codex/cl-03-demo-example`, and record its base SHA. Dependent tasks can start from accepted changes once integrated, or explicitly record the prerequisite commit if work is stacked. Use the actual contributor identities and keep the genuine commit trail.
+Use the full remote URL `https://github.com/GaneshPaulbudhe/Resume_screen.git` for both machines. The earlier working directory tracks a different remote and has local edits. Use the dedicated checkout for this workflow so those edits cannot affect a verification result. The current CPU batch uses `codex/testing` as requested by the maintainer. Record the base SHA for a batch or work package. Dependent tasks can start from accepted changes once integrated, or explicitly record the prerequisite commit if work is stacked. Use the actual contributor identities and keep the genuine commit trail.
 
 ## Handoff and acceptance
 
 1. The coding machine supplies the task ID, branch, full commit SHA, base SHA, commands run, results, startup and reproduction steps, fixture details, and any required Node, Python, model, or Docker configuration. Any applicable live model check is marked **Pending on verification machine** even when the mocked path passes.
 2. The verification machine checks that the remote is correct, the worktree is clean, and the SHA matches the handoff. It records OS, runtime versions, CPU or GPU mode, model availability, acceptance results, and relevant evidence. Any action on a different SHA gets its own result.
 3. Failures go back as a reproducible bug report with the task ID, tested SHA, expected result and observed result. The coding machine pushes a fix and shares the new SHA. Retest the new SHA before accepting. If integration produces a different commit, run the release smoke walkthrough there as well.
-4. Mark work **Queued → Coding → Pushed → Verified → Integrated**. Use **Needs fix** or **Blocked** with a reason. A push establishes availability for review. Verification requires a recorded run on this machine.
+4. Mark work **Queued → Coding → Pushed → Verified → Integrated**. Use **Needs fix** or **Blocked** with a reason. A push establishes availability for review. Verification requires a recorded run on the GPU verification machine.
 
 Run the baseline first with fictional fixtures. Verify Gemma separately when a task touches AI integration, and record cold and warm runs for model related changes. Keep credentials, résumé uploads and machine specific environment files local. Upload verification artifacts only through the agreed repository workflow.
 

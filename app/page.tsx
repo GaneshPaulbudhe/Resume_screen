@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import editDemo from '../data/edit_demo.json'
 import JobBoard from './job-board'
 import CareerExplorer from './career-explorer'
 import MarketTools from './market-tools'
@@ -10,7 +11,7 @@ import LocalInsights, { type LocalReport } from './local-insights'
 import Link from 'next/link'
 import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown } from 'lucide-react'
 
-type SystemStatus = { status: string; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean } } | null
+type SystemStatus = { status: string; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
 type GraphNode = { id: string; type: string; weight: number }
 type GraphEdge = { source: string; target: string; weight: number }
@@ -28,10 +29,10 @@ type DetailedResults = {
   score_explanation?: { method: string; note: string; items: { skill: string; score_without_skill: number; point_change: number }[] }
   semantic_matching?: SemanticReport
 } | null
-type EditProposal = { id: string; line: number; original: string; proposed: string; evidence: string; reason: string }
+type EditProposal = { id: string; line: number; original: string; proposed: string; evidence: string; reason: string; validation?: { scope?: string } }
 type Requirement = { kind: string; requirement: string; priority: string; status: string; evidence: string[]; note: string; job_quote: string }
 type Reviewer = { persona: string; method: string; rubric: string; strengths: { statement: string; evidence: string[] }[]; concerns: { statement: string; evidence: string[] }[]; recommendations: string[] }
-type Optimization = { method: string; changes: string[]; note: string; sourceResume?: string; proposals?: EditProposal[]; templates?: { id: string; label: string }[]; applied_edits?: EditProposal[]; proposalToken?: string } | null
+type Optimization = { method: string; changes: string[]; note: string; rejectedEdit?: { original: string; proposed: string; reason: string }; sourceResume?: string; proposals?: EditProposal[]; templates?: { id: string; label: string }[]; applied_edits?: EditProposal[]; proposalToken?: string } | null
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -80,6 +81,7 @@ function GraphViz({ nodes, edges, color }: { nodes: GraphNode[]; edges: GraphEdg
 }
 
 const SAMPLE_DATASETS = {
+  editDemo,
   'software_engineer': {
     resume: `John Smith - Senior Software Engineer
 john.smith@email.com | github.com/johnsmith | linkedin.com/in/johnsmith
@@ -257,7 +259,7 @@ export default function CareerLens() {
   const authHeaders: Record<string, string> = accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
   const [useSemantic, setUseSemantic] = useState(false)
   const [useResearch, setUseResearch] = useState(false)
-  const [useEvidence, setUseEvidence] = useState(true)
+  const [useEvidence, setUseEvidence] = useState(false)
   const [rewriteEngine, setRewriteEngine] = useState('gemma')
   const [useOCR, setUseOCR] = useState(false)
   const [pdfPassword, setPdfPassword] = useState('')
@@ -268,6 +270,15 @@ export default function CareerLens() {
   const [sourceDraft, setSourceDraft] = useState('')
   const [proposalNote, setProposalNote] = useState('')
   const [comparison, setComparison] = useState<{ before: number | null; after: number | null; delta: number | null } | null>(null)
+  const [inputReview, setInputReview] = useState<{ message: string; resume: string } | null>(null)
+  const [confirmedResume, setConfirmedResume] = useState(false)
+  const [aiReviewStale, setAiReviewStale] = useState(false)
+  const options = {
+    useAI: useAI && !!systemStatus?.local_ai?.available,
+    useSemantic: useSemantic && !!systemStatus?.semantic_model?.available,
+    useResearch: useResearch && !!systemStatus?.capabilities?.job_wording_experiment,
+    useEvidence: useEvidence && !!systemStatus?.capabilities?.semantic_evidence_retrieval,
+  }
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { checkStatus() }, [])
@@ -283,6 +294,12 @@ export default function CareerLens() {
 
   const loadSample = (key: string) => {
     const s = SAMPLE_DATASETS[key as keyof typeof SAMPLE_DATASETS]
+    if (key === 'editDemo') {
+      setUseAI(false)
+      setUseSemantic(false)
+      setUseEvidence(false)
+      setUseResearch(false)
+    }
     if (s) { setResume(s.resume); setJobDescription(s.jd); setSelectedSample(key); setShowSampleMenu(false); setUploadMode('text'); setSelectedFile(null) }
   }
 
@@ -292,7 +309,7 @@ export default function CareerLens() {
     resetResults()
     setAnalyzedJob(jobDescription)
     try {
-      const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume, jobDescription, useAI, useSemantic, useResearch, useEvidence }), signal: AbortSignal.timeout(330000) })
+      const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume, jobDescription, ...options }), signal: AbortSignal.timeout(330000) })
       await applyResponse(response)
     } catch (e) { setError(e instanceof Error ? e.message : 'Analysis failed') } finally { setLoading(false) }
   }
@@ -302,11 +319,11 @@ export default function CareerLens() {
     setAnalyzedJob(jobDescription)
     try {
       const form = new FormData(); form.append('file', file); form.append('jobDescription', jobDescription)
-      form.append('useAI', String(useAI))
-      form.append('useSemantic', String(useSemantic))
-      form.append('useResearch', String(useResearch))
-      form.append('useEvidence',String(useEvidence))
-      form.append('useOCR', String(useOCR)); form.append('pdfPassword', pdfPassword)
+      form.append('useAI', String(options.useAI))
+      form.append('useSemantic', String(options.useSemantic))
+      form.append('useResearch', String(options.useResearch))
+      form.append('useEvidence',String(options.useEvidence))
+      form.append('useOCR', String(useOCR && !!systemStatus?.capabilities?.ocr)); form.append('pdfPassword', pdfPassword)
       const response = await fetch('/api/analyze-pdf', { method: 'POST', headers: authHeaders, body: form, signal: AbortSignal.timeout(390000) })
       await applyResponse(response)
     } catch (e) { setError(e instanceof Error ? e.message : 'PDF analysis failed') } finally { setLoading(false) }
@@ -317,10 +334,16 @@ export default function CareerLens() {
     setDetailedResults(null); setGraphData(null); setOptimization(null); setActiveTab('results')
     setAcceptedEdits([]); setTemplate('original'); setComparison(null)
     setProposalNote(''); setSourceDraft('')
+    setInputReview(null); setConfirmedResume(false); setAiReviewStale(false)
   }
 
   const applyResponse = async (response: Response) => {
     const data = await response.json().catch(() => null)
+    if (data?.detail?.code === 'review_resume_input') {
+      setInputReview(data.detail)
+      setSourceDraft(data.detail.resume)
+      return
+    }
     if (!response.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : `Analysis failed (${response.status}). Check your inputs and backend connection.`)
     if (!data?.analysis || typeof data.optimizedResume !== 'string') throw new Error('The backend returned an invalid result.')
     setAnalysis(data.analysis); setOptimizedResume(data.optimizedResume); setDetailedResults(data.detailed_results ?? null)
@@ -335,8 +358,9 @@ export default function CareerLens() {
     setEditLoading(true); setError('')
     try {
       const response = await fetch('/api/optimize-preview', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob, acceptedEdits, template, proposalToken: optimization.proposalToken ?? '' }), signal: AbortSignal.timeout(60000) })
+        body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob, acceptedEdits, template, confirmResume: confirmedResume, proposalToken: optimization.proposalToken ?? '' }), signal: AbortSignal.timeout(60000) })
       await applyResponse(response)
+      if (reviewMethod === 'Local_Ollama') setAiReviewStale(true)
     } catch (e) { setError(e instanceof Error ? e.message : 'Edit preview failed') }
     finally { setEditLoading(false) }
   }
@@ -346,7 +370,7 @@ export default function CareerLens() {
     setProposalLoading(true); setError(''); setProposalNote('')
     try {
       const response = await fetch('/api/rewrite-proposals', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob, engine: rewriteEngine }), signal: AbortSignal.timeout(630000) })
+        body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob, engine: systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma' }), signal: AbortSignal.timeout(630000) })
       const data = await response.json()
       if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Local proposals unavailable')
       setOptimization(current => current ? { ...current, proposals: data.proposals, proposalToken: data.proposalToken } : current)
@@ -355,14 +379,15 @@ export default function CareerLens() {
     finally { setProposalLoading(false) }
   }
 
-  const reanalyzeSource = async () => {
+  const reanalyzeSource = async (confirmResume = false) => {
     if (!sourceDraft.trim()) return
     const corrected = sourceDraft
     resetResults()
     try {
       const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ resume: corrected, jobDescription: analyzedJob, useAI, useSemantic, useResearch, useEvidence }), signal: AbortSignal.timeout(330000) })
+        body: JSON.stringify({ resume: corrected, jobDescription: analyzedJob, ...options, confirmResume }), signal: AbortSignal.timeout(330000) })
       await applyResponse(response)
+      if (response.ok) setConfirmedResume(confirmResume)
       setResume(corrected); setUploadMode('text'); setSelectedFile(null)
     } catch (e) { setError(e instanceof Error ? e.message : 'Corrected text analysis failed') }
     finally { setLoading(false) }
@@ -383,7 +408,8 @@ export default function CareerLens() {
   }
 
   const isOnline = systemStatus?.status === 'healthy'
-  const sampleLabels: Record<string, string> = { software_engineer: 'Software Engineer', data_scientist: 'Data Scientist', devops_engineer: 'DevOps Engineer' }
+  const sampleLabels: Record<string, string> = {
+    editDemo: 'SQL reporting and safe edits', software_engineer: 'Software Engineer', data_scientist: 'Data Scientist', devops_engineer: 'DevOps Engineer' }
   const tabs = [
     { id: 'input' as const, label: 'Analyze', icon: <FileText className="w-3.5 h-3.5" /> },
     { id: 'results' as const, label: 'Results', icon: <BarChart3 className="w-3.5 h-3.5" /> },
@@ -479,13 +505,13 @@ export default function CareerLens() {
                 <JobBoard accessToken={accessToken} onSelect={description => { setJobDescription(description); setSelectedSample('') }} />
               </div>
             </div>
-            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" checked={useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span>Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review.</span></label>
-            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" checked={useResearch} onChange={e => setUseResearch(e.target.checked)} /><span>Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples.</span></label>
+            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span>Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Local encoder unavailable.'}</span></label>
+            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span>Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Local model unavailable.'}</span></label>
             {systemStatus?.semantic_model?.available && <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span>Include experimental local semantic matching. Evaluated on synthetic data only; the baseline score stays separate.</span></label>}
             <section className="border border-neutral-200 rounded-lg p-5 space-y-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-medium">Detailed AI review</h2><button onClick={() => checkStatus()} className="underline text-neutral-600">Refresh connection</button></div>
               <p>{systemStatus?.local_ai?.model ?? 'Gemma via Ollama'} · {systemStatus?.local_ai?.reason ?? 'Waiting for backend connection'}</p>
-              <label className="flex items-start gap-3 text-neutral-600"><input type="checkbox" disabled={!systemStatus?.local_ai?.available} checked={useAI} onChange={e => setUseAI(e.target.checked)} className="mt-1 accent-black" /><span><span className="block font-medium text-neutral-900">Include detailed AI review</span><span className="block mt-1">Add ATS, technical, and recruiter feedback, contextual qualification review, and career ideas using Gemma on this computer. This may take a few minutes. Skill coverage and qualification checks run locally on every analysis.</span></span></label>
+              <label className="flex items-start gap-3 text-neutral-600"><input type="checkbox" disabled={!systemStatus?.local_ai?.available} checked={options.useAI} onChange={e => setUseAI(e.target.checked)} className="mt-1 accent-black" /><span><span className="block font-medium text-neutral-900">Include detailed AI review</span><span className="block mt-1">Add ATS, technical, and recruiter feedback, contextual qualification review, and career ideas using Gemma on this computer. This may take a few minutes. Skill coverage and qualification checks run locally on every analysis.</span></span></label>
             </section>
             <div className="flex justify-center pt-4">
               <button onClick={runAnalysis} disabled={loading || (uploadMode === 'text' ? !resume.trim() : !selectedFile) || !jobDescription.trim()} className="flex items-center gap-3 bg-neutral-900 hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm px-8 py-3.5 rounded-md transition-colors">
@@ -498,7 +524,19 @@ export default function CareerLens() {
         {activeTab === 'results' && (
           <div className="space-y-6">
             {loading && (<div className="flex flex-col items-center justify-center py-32 gap-6"><div className="relative w-20 h-20"><div className="absolute inset-0 border-4 border-neutral-100 rounded-full" /><div className="absolute inset-0 border-4 border-neutral-900 border-t-transparent rounded-full animate-spin" /><Brain className="absolute inset-0 m-auto w-6 h-6 text-neutral-700" /></div><div className="text-center"><p className="font-bold text-lg text-neutral-900">Analyzing Resume</p><p className="text-neutral-500 text-sm mt-1">Checking skill coverage, resume structure, and job wording</p></div></div>)}
-            {!loading && !analysis && (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><BarChart3 className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No results yet</p><p className="text-neutral-500 text-sm">Run an analysis from the Analyze tab</p><button onClick={() => setActiveTab('input')} className="mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>)}
+            {!loading && inputReview && (
+              <section className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 p-5">
+                <h2 className="font-semibold">Check the resume before scoring</h2>
+                <p role="status" className="text-sm">{inputReview.message} Correct the text or confirm that it is your resume.</p>
+                <textarea aria-label="Resume text to review" value={sourceDraft} maxLength={50000}
+                  onChange={e => setSourceDraft(e.target.value)} className="h-48 w-full rounded-md border border-neutral-300 bg-white p-3 text-sm" />
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={() => reanalyzeSource()} disabled={!sourceDraft.trim()} className="rounded-md bg-black px-4 py-2 text-sm text-white disabled:opacity-40">Analyze corrected text</button>
+                  {sourceDraft === inputReview.resume && <button onClick={() => reanalyzeSource(true)} className="rounded-md border border-neutral-400 px-4 py-2 text-sm">Continue with this resume</button>}
+                </div>
+              </section>
+            )}
+            {!loading && !analysis && !inputReview && (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><BarChart3 className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No results yet</p><p className="text-neutral-500 text-sm">Run an analysis from the Analyze tab</p><button onClick={() => setActiveTab('input')} className="mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>)}
             {!loading && analysis && (<>
               <div className="bg-white border border-neutral-200 rounded-lg p-8 flex flex-col md:flex-row items-center gap-8">
                 <div className="relative w-40 h-40 shrink-0">
@@ -513,12 +551,30 @@ export default function CareerLens() {
                   {detailedResults?.matching && (<div className="grid grid-cols-3 gap-3">{[{ label: 'Skill-set Similarity', value: `${(detailedResults.matching.graph_similarity*100).toFixed(0)}%` }, { label: 'Skill Matches', value: detailedResults.matching.skill_overlap?.length??0 }, { label: 'Skill Gaps', value: detailedResults.matching.missing_skills?.length??0 }].map(({ label, value }, i) => (<div key={i} className="bg-neutral-50 border border-neutral-100 rounded-md p-4 text-center"><div className="text-2xl font-bold text-neutral-900">{value}</div><div className="text-neutral-500 text-xs mt-1">{label}</div></div>))}</div>)}
                 </div>
               </div>
+
+              {detailedResults?.requirements && (
+                <section className="space-y-4 rounded-lg border border-neutral-200 p-5">
+                  <h3 className="font-medium">Qualification Evidence</h3>
+                  <p className="text-sm text-neutral-500">Open a requirement to see the job wording and resume excerpts. The headline score counts recognized skills individually.</p>
+                  {detailedResults.requirements.items.map((item, i) => (
+                    <details key={i} className="border-t border-neutral-100 pt-3">
+                      <summary className="cursor-pointer text-sm">{item.requirement} · {item.priority} · {item.status.replaceAll('_', ' ')}</summary>
+                      <p className="mt-2 text-xs text-neutral-600">Job: {item.job_quote}</p>
+                      {item.evidence.map((quote, j) => <blockquote key={j} className="mt-2 border-l-2 pl-3 text-sm">{quote}</blockquote>)}
+                      <p className="mt-2 text-xs text-neutral-600">{item.note}</p>
+                    </details>
+                  ))}
+                  {!detailedResults.requirements.items.length && <p className="text-sm text-neutral-600">No qualifications recognized by the current rules.</p>}
+                  <button onClick={() => setActiveTab('optimize')} className="rounded-md bg-neutral-900 px-5 py-3 text-sm font-medium text-white">Review edits and export</button>
+                </section>
+              )}
+              {aiReviewStale && <p role="status" className="rounded-md bg-neutral-100 p-4 text-sm">The earlier AI review used the original wording. These results use the current resume and baseline checks.</p>}
               <div className="grid md:grid-cols-3 gap-4">{[{ title: 'ATS & Structure', content: analysis.atsFeedback, icon: <Network className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Technical Evidence', content: analysis.techFeedback, icon: <Brain className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Recruiter Review', content: analysis.hrFeedback, icon: <TrendingUp className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }].map(({ title, content, icon, c, bg, b }, i) => (<div key={i} className="bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className={`flex items-center gap-2 text-sm font-semibold ${c}`}><div className={`w-7 h-7 rounded-lg ${bg} border ${b} flex items-center justify-center`}>{icon}</div>{title}</div><p className="text-neutral-500 text-sm leading-relaxed">{content}</p></div>))}</div>
               {(analysis.skillGaps?.length??0)>0 && (<div className="bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><AlertCircle className="w-4 h-4" />Skill Gaps ({analysis.skillGaps.length})</div><div className="flex flex-wrap gap-2">{analysis.skillGaps.map((s,i)=><span key={i} className="bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1.5 rounded-md font-medium">{s}</span>)}</div></div>)}
               {(analysis.recommendations?.length??0)>0 && (<div className="bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><CheckCircle className="w-4 h-4" />Recommendations</div><div className="space-y-2">{analysis.recommendations.map((r,i)=>(<div key={i} className="flex items-start gap-3 text-sm text-neutral-600"><div className="w-5 h-5 rounded-full bg-neutral-50 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold text-neutral-900">{i+1}</div>{r}</div>))}</div></div>)}
               {detailedResults?.bias_detection && (<div className="bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-semibold text-neutral-900">Job Wording Review</h3><p className="text-sm text-neutral-500">{detailedResults.bias_detection.note}</p>{detailedResults.bias_detection.flags.length ? detailedResults.bias_detection.flags.map((flag, i) => <p key={i} className="text-sm text-neutral-900">“{flag.phrase}” — {flag.type}</p>) : <p className="text-sm text-neutral-600">No phrases from the screening list were found.</p>}</div>)}
               {detailedResults?.matching?.skill_overlap.length ? <div className="bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Resume Evidence for Matched Skills</h3>{detailedResults.matching.skill_overlap.map(skill => <details key={skill} className="py-2 border-b border-neutral-100"><summary className="cursor-pointer text-sm font-medium">{skill}</summary>{detailedResults.skill_evidence?.[skill]?.map((line, i) => <p key={i} className="mt-2 pl-3 border-l-2 text-sm text-neutral-600">{line}</p>)}</details>)}</div> : null}
-              {detailedResults?.requirements && <section className="border border-neutral-200 rounded-lg p-5 space-y-4"><h3 className="font-medium">Qualification Evidence Checklist</h3><p className="text-sm text-neutral-500">{detailedResults.requirements.note}</p>{detailedResults.requirements.items.map((item, i) => <details key={i} className="border-t border-neutral-100 pt-3"><summary className="text-sm cursor-pointer">{item.requirement} · {item.priority} · {item.status.replaceAll('_', ' ')}</summary><p className="mt-2 text-xs text-neutral-500">Job: {item.job_quote}</p>{item.evidence.map((quote, j) => <p key={j} className="pl-3 border-l-2 mt-2 text-sm">{quote}</p>)}<p className="mt-2 text-xs text-neutral-500">{item.note}</p></details>)}</section>}
+
               {detailedResults?.reviewers?.map((reviewer, i) => <section key={i} className="border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">{reviewer.persona}</h3><p className="text-xs text-neutral-500">{reviewer.method} · {reviewer.rubric}</p>{[...reviewer.strengths, ...reviewer.concerns].map((finding, j) => <div key={j}><p className="text-sm">{finding.statement}</p>{finding.evidence.map((quote, k) => <blockquote key={k} className="mt-2 pl-3 border-l-2 text-sm text-neutral-500">{quote}</blockquote>)}</div>)}{reviewer.recommendations.map((rec, j) => <p key={j} className="text-sm text-neutral-600">{rec}</p>)}</section>)}
               {detailedResults?.evidence_matching && <EvidenceMatching report={detailedResults.evidence_matching}/>}
               {detailedResults?.jd_experiment && <ResearchInsights report={detailedResults.jd_experiment} />}
@@ -526,8 +582,8 @@ export default function CareerLens() {
               <MarketTools resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={authHeaders} />
               {useResearch && <CareerExplorer headers={authHeaders} />}
               {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
-              {optimization?.sourceResume && <details className="border border-neutral-200 rounded-lg p-5"><summary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</summary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => setSourceDraft(e.target.value)} className="w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={reanalyzeSource} disabled={loading || !sourceDraft.trim()} className="mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
-              <div className="flex justify-center pt-2"><button onClick={() => setActiveTab('optimize')} className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-medium px-6 py-3 rounded-md transition-colors"><Sparkles className="w-4 h-4" />View Clean Resume</button></div>
+              {optimization?.sourceResume && <details className="border border-neutral-200 rounded-lg p-5"><summary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</summary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => setSourceDraft(e.target.value)} className="w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
+
             </>)}
           </div>
         )}
@@ -557,22 +613,32 @@ export default function CareerLens() {
         {activeTab === 'optimize' && (
           <div className="space-y-6">
             {!optimizedResume ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Sparkles className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No clean resume yet</p><p className="text-neutral-500 text-sm">Run an analysis to prepare a clean copy of your resume</p><button onClick={() => setActiveTab('input')} className="mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div><h2 className="text-xl font-medium text-neutral-900">Clean Resume</h2><p className="text-neutral-500 text-sm mt-0.5">Formatting preserves content; wording changes are applied only after your review.</p></div>
+              <h2 className="text-xl font-medium text-neutral-900">Clean Resume</h2>
+              <section className="border border-neutral-200 rounded-lg p-5 space-y-4"><h3 className="font-medium">Review Proposed Changes</h3><p className="text-sm text-neutral-500">Accept only the changes you want. Unchecked edits keep their original wording. Section templates reorder existing content without adding qualifications.</p><label className="text-sm flex items-center gap-3">Section order<select value={template} onChange={e => setTemplate(e.target.value)} className="border border-neutral-200 p-2 rounded-md">{optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>{optimization?.proposals?.length ? optimization.proposals.map(edit => <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-2"><label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={acceptedEdits.includes(edit.id)} onChange={e => setAcceptedEdits(e.target.checked ? [...acceptedEdits, edit.id] : acceptedEdits.filter(id => id !== edit.id))} /><span>{edit.reason} · line {edit.line}</span></label><div className="grid sm:grid-cols-2 gap-3 text-sm"><div className="p-3 bg-neutral-50"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Original / source evidence</p>{edit.original}</div><div className="p-3 border border-neutral-200"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Proposed</p>{edit.proposed}</div></div>{edit.validation?.scope && <p className="text-xs text-neutral-600">{edit.validation.scope}</p>}</div>) : <p className="text-sm text-neutral-500">No supported wording changes found. Formatting and section ordering are still available.</p>}<button disabled={editLoading || proposalLoading} onClick={previewEdits} className="bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button></section>
+
+              {optimization?.rejectedEdit && (
+                <section className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-5">
+                  <h3 className="font-medium">Rejected example edit</h3>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div><p className="text-xs font-medium">Original</p><blockquote className="text-sm">{optimization.rejectedEdit.original}</blockquote></div>
+                    <div><p className="text-xs font-medium">Rejected wording</p><blockquote className="text-sm">{optimization.rejectedEdit.proposed}</blockquote></div>
+                  </div>
+                  <p className="text-sm">{optimization.rejectedEdit.reason} This wording is excluded from downloads.</p>
+                </section>
+              )}
+              {aiReviewStale && <p role="status" className="text-sm text-neutral-600">The earlier AI review used the original wording. Reanalysis uses baseline checks.</p>}
+              <section className="border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Local Wording Suggestions</h3><p className="text-sm text-neutral-500">Generate alternatives locally, then review both versions. Exact approved transformations preserve the factual suffix; free-form edits also require model comparison.</p><label className="text-xs text-neutral-600">Proposal model<select aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onChange={e => setRewriteEngine(e.target.value)} className="block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Local Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</select></label><button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate local suggestions'}</button>{proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}</section>
+              {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
                 <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><button onClick={downloadAsPDF} className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors">
                   <Download className="w-4 h-4" />Download as PDF
                 </button></div>
-              </div>
-              <section className="border border-neutral-200 rounded-lg p-5 space-y-4"><h3 className="font-medium">Review Proposed Changes</h3><p className="text-sm text-neutral-500">Accept only the changes you want. Unchecked edits keep their original wording. Section templates reorder existing content without adding qualifications.</p><label className="text-sm flex items-center gap-3">Section order<select value={template} onChange={e => setTemplate(e.target.value)} className="border border-neutral-200 p-2 rounded-md">{optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>{optimization?.proposals?.length ? optimization.proposals.map(edit => <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-2"><label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={acceptedEdits.includes(edit.id)} onChange={e => setAcceptedEdits(e.target.checked ? [...acceptedEdits, edit.id] : acceptedEdits.filter(id => id !== edit.id))} /><span>{edit.reason} · line {edit.line}</span></label><div className="grid sm:grid-cols-2 gap-3 text-sm"><div className="p-3 bg-neutral-50"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Original / source evidence</p>{edit.original}</div><div className="p-3 border border-neutral-200"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Proposed</p>{edit.proposed}</div></div></div>) : <p className="text-sm text-neutral-500">No supported wording changes found. Formatting and section ordering are still available.</p>}<button disabled={editLoading || proposalLoading} onClick={previewEdits} className="bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button></section>
-              <section className="border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Local Wording Suggestions</h3><p className="text-sm text-neutral-500">Generate alternatives locally, then review both versions. Exact approved transformations preserve the factual suffix; free-form edits also require model comparison.</p><label className="text-xs text-neutral-600">Proposal model<select aria-label="Proposal model" value={rewriteEngine} onChange={e => setRewriteEngine(e.target.value)} className="block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Local Gemma 4 E4B</option><option value="t5">Experimental T5 + Gemma validation</option></select></label><button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate local suggestions'}</button>{proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}</section>
-              {comparison && <p className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
               <p className="text-sm text-neutral-500">{optimization?.note}</p>
               <div className="bg-white border border-neutral-200 rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2 text-xs text-neutral-500 font-mono"><div className="w-2 h-2 rounded-full bg-neutral-900" />careerlens-resume.pdf</div>
                   <span className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">Preview</span>
                 </div>
-                <pre className="whitespace-pre-wrap text-sm text-neutral-700 font-mono leading-relaxed bg-neutral-50 rounded-md p-5 border border-neutral-100">{optimizedResume}</pre>
+                <pre className="whitespace-pre-wrap break-words text-sm text-neutral-700 font-mono leading-relaxed bg-neutral-50 rounded-md p-5 border border-neutral-100">{optimizedResume}</pre>
               </div>
               <div className="bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Applied Formatting Changes</h3>{optimization?.changes.length ? optimization.changes.map((change, i) => <p key={i} className="text-sm text-neutral-600">{change}</p>) : <p className="text-sm text-neutral-500">Your input already uses clean spacing and bullet markers.</p>}</div>
             </>)}

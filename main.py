@@ -1,6 +1,7 @@
 """CareerLens API: rule-based analysis with optional local Gemma review."""
 
 import asyncio
+import importlib.util
 import logging
 import os
 
@@ -14,6 +15,7 @@ from typing import Literal
 load_dotenv()
 
 from ml.careerlens_engine import CareerLensEngine
+from ml.input_suitability import suitability_warning
 from ml.rewrite_workflow import apply_edits
 from ml.local_rewriter import generate_proposals, apply_local_edits, read_token
 from ml.local_review import review_locally
@@ -52,6 +54,7 @@ class AnalysisRequest(BaseModel):
     useSemantic: bool = False
     useResearch: bool = False
     useEvidence:bool=False
+    confirmResume: bool = False
 
     @field_validator("resume", "jobDescription")
     @classmethod
@@ -135,15 +138,21 @@ async def root():
 @app.get("/health")
 async def health_check():
     local_status = await asyncio.to_thread(local_model.status)
+    research_models = {
+        'rewriter': artifact_status('ml/models/t5_rewriter', 'resume_rewriting'),
+        'bias': artifact_status('ml/models/jd_bias', 'job_bias'),
+        'weak_labels': artifact_status('ml/models/weak_labels', 'job_weak_labels'),
+        'career': artifact_status('ml/models/career', 'career_trajectory'),
+    }
+    has_research_runtime = all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
             "analysis_mode": "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False,
             "groq_available": False, "local_ai": local_status, "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
             "semantic_model": semantic_matcher.status(),
-            "research_models": {"rewriter": artifact_status('ml/models/t5_rewriter', 'resume_rewriting'),
-                                "bias": artifact_status('ml/models/jd_bias', 'job_bias'),
-                                "weak_labels": artifact_status('ml/models/weak_labels', 'job_weak_labels'),
-                                "career": artifact_status('ml/models/career', 'career_trajectory')},
+            "research_models": research_models,
             "capabilities": {"text_analysis": True, "pdf_text_extraction": True,
+                             "job_wording_experiment": has_research_runtime and bool(research_models['bias'].get('trained')),
+                             "t5_rewrite_experiment": has_research_runtime and local_status['available'] and bool(research_models['rewriter'].get('trained')),
                              "formatting_cleanup": True, "trained_matching": semantic_matcher.status()['available'],
                              "career_prediction": False, "generative_rewriting": local_status['available'], "local_rewrite_proposals": local_status['available'],
                              "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
@@ -194,13 +203,23 @@ async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_res
         raise HTTPException(status_code=500, detail="Analysis failed. Please try again.")
 
 
+def check_resume_input(resume, job, confirmed):
+    warning = suitability_warning(resume, job)
+    if warning and not confirmed:
+        raise HTTPException(status_code=422, detail={
+            'code': 'review_resume_input', 'message': warning, 'resume': resume,
+        })
+
+
 @app.post("/api/analyze")
 async def analyze_resume(request: AnalysisRequest):
+    check_resume_input(request.resume, request.jobDescription, request.confirmResume)
     return await perform_analysis(request.resume, request.jobDescription, request.useAI, request.useSemantic, request.useResearch,request.useEvidence)
 
 
 @app.post('/api/optimize-preview')
 async def optimize_preview(request: RewriteRequest):
+    check_resume_input(request.resume, request.jobDescription, request.confirmResume)
     try:
         if request.proposalToken:
             optimization = apply_local_edits(request.resume, request.jobDescription, request.acceptedEdits, request.template, request.proposalToken)
@@ -213,6 +232,8 @@ async def optimize_preview(request: RewriteRequest):
     original_score, revised_score = before['analysis']['atsScore'], after['analysis']['atsScore']
     after['optimization'] = {**optimization, 'sourceResume': request.resume,
                              'proposals': before['optimization']['proposals'], 'templates': before['optimization']['templates']}
+    if rejected := before['optimization'].get('rejectedEdit'):
+        after['optimization']['rejectedEdit'] = rejected
     if request.proposalToken:
         local_edits = read_token(request.proposalToken, request.resume, request.jobDescription)
         local_lines = {e['line'] for e in local_edits}
@@ -246,7 +267,7 @@ async def export_resume_pdf(request: ExportRequest):
 
 
 @app.post("/api/analyze-pdf")
-async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str = Form(...), useAI: bool = Form(False), useSemantic: bool = Form(False), useResearch: bool = Form(False), useEvidence:bool=Form(False), useOCR: bool = Form(False), pdfPassword: str = Form('')):
+async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str = Form(...), useAI: bool = Form(False), useSemantic: bool = Form(False), useResearch: bool = Form(False), useEvidence:bool=Form(False), useOCR: bool = Form(False), pdfPassword: str = Form(''), confirmResume: bool = Form(False)):
     try:
         if not jobDescription.strip() or len(jobDescription) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=422, detail="Enter a job description of 1–50,000 characters.")
@@ -265,6 +286,7 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
             raise HTTPException(status_code=400, detail="No readable text found. Scanned PDFs need OCR; paste the text instead.")
         if len(text) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=413, detail="Extracted resume text exceeds 50,000 characters.")
+        check_resume_input(text.strip(), jobDescription.strip(), confirmResume)
         result = await perform_analysis(text.strip(), jobDescription.strip(), useAI, useSemantic, useResearch,useEvidence)
         result["pdf_processed"] = True
         result['document'] = {key: value for key, value in document.items() if key != 'text'}

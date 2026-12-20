@@ -30,6 +30,7 @@ COPY ml ./ml
 COPY integrations ./integrations
 COPY public/fonts ./public/fonts
 COPY data/india_salary_references.json ./data/india_salary_references.json
+COPY data/edit_demo.json ./data/edit_demo.json
 RUN useradd --create-home --uid 10001 careerlens
 USER careerlens
 

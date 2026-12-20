@@ -1,5 +1,30 @@
 # Work history
 
+### 2026-12-20 — Complete testing-branch handoff prepared
+
+- The user authorized committing and pushing the complete implementation to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local author and committer settings and fetched the challenge branch before preparing the commit.
+- Bundled restored-interface improvements, updated task/context status, all three verification reports and their screenshots, deployment/evaluation tooling and the existing project-local skills resources with their licenses/notices. Ignored environment files, model weights, datasets, temporary artifacts and local backups remain outside the handoff.
+- Refreshed the next action for the CPU coding machine. Functional evidence remains tied to the recorded working-tree checks on base `57339cd`; this publication step changes documentation and records those results without claiming a new GPU benchmark or public deployment.
+
+### 2026-12-20 — Extra verification runtimes cleaned up
+
+- At the user's request, stopped and removed the four temporary verification containers and stopped the native verification servers. Retained the main `careerlens-testing` frontend, API and Ollama, all healthy at the normal ports.
+- Confirmed all 64 original Docker volumes and every verification image remain, along with the cached Gemma model. The main app passed smoke and reviewed-PDF checks before deletion and browser analysis/download/reset afterward. Recorded [cleanup evidence](../reports/2026-12-20-runtime-cleanup.md). No application source, model assets or unrelated project containers were removed.
+
+### 2026-12-20 — Original interface restored with integrated improvements
+
+- Followed the user's correction to retain the complete original interface. Restored Analyze, Results, Graphs and Resume at `/`, with `/local` as an alias and the existing review queue at `/review`. Preserved the simplified UI separately at `/guest`.
+- Integrated typed claim decisions, accepted-edit undo, original proposals and templates through a shared server-side reviewed reconstruction/export path. Preserved signed local Gemma/T5 suggestions, text download, Print, model panels, graphs, job imports, career tools, salary tools and OCR controls.
+- Added cancellation/reset to the restored flow and child tools. Separated status requests from document cancellation and fixed duplicate React component keys found during browser checks. Both existing upload routes and the newer guest extraction now share the parser resource bound.
+- Recorded actual model availability, live feeds, runtime and browser verification in the [restoration report](../reports/2026-12-20-interface-restoration.md). Independent validation and public HTTPS deployment remain open. No remote mutation was authorized or performed.
+
+### 2026-12-20 — Guest résumé workflow implemented locally
+
+- Implemented a general conservative claim auditor, stateless source-bound preview/export and focused guest UI on `codex/testing` based on `57339cd`. Preserved the prior tools at `/local` and retained the existing untracked `skills/` folder.
+- Added session clearing/stale-response rejection, typed-edit decisions, undo, section ordering, restricted public routes, shared traffic bounds, single-parser memory/time limits and a separate restricted CPU Compose package. Added a generic fixed-topic Gemini transport gated off until eligibility/free configuration and live verification.
+- Verified 94 Python tests, lint, production builds, PDF checks, local Docker/browser workflows, privacy samples and separate successful cold/warm Gemma requests while export stayed usable. Recorded actual scope and timings in the [guest report](../reports/2026-12-20-guest-workflow.md). No external deployment or independent accuracy study was performed.
+- Prepared the full-app deployment/rollback runbook and aggregate evaluation tooling. The guest Docker app remains on loopback port 3010. Restored repository-local author configuration to the previously requested Ganesh identity and selected the existing challenge remote for future testing-branch pushes. No commit or push was made.
+
 ### 2026-12-20 — Challenge entry planning
 
 - Preserved the current local/GPU release on remote branch `archive` at `4e3175bc0a6424c4e74c6076f6c08c28ec5d4e14` before committing the improvement plan on `codex/testing`. The entrant authorized both pushes. This batch changes documentation only.

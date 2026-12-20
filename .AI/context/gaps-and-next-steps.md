@@ -4,9 +4,9 @@ See the [active handoff](../tasks/active/TASK.md) for the next action and the [v
 
 | Area | Status | Missing outcome |
 | --- | --- | --- |
-| Claim auditor | Planned | Explain independent changes in quantity and responsibility beyond the fixed SQL example. Distinguish unsupported claims from unfamiliar phrasing. |
-| Public product | Partial | The full app runs locally. The verified static example is a fallback. The planned guest workflow accepts text and PDFs with no saved history. Verify session cleanup, anonymous limits, staging and external HTTPS before launch. |
-| Optional AI feedback | Partial | Live review works on the tested GPU laptop. Verify responsiveness during review, stale responses and repeated timings. |
+| Claim auditor | Partial | General source comparisons and conservative approval implemented with separate clinic and SQL regression cases. Broader paraphrases and independently labeled errors still need evaluation. |
+| Public product | Partial | Guest text/PDF, editing, undo, reanalysis and validated export run in restricted local Docker staging. Verify the selected host, interrupted upload/timeout cleanup, ingress limits and external HTTPS before launch. |
+| Optional AI feedback | Partial | Separate local Gemma review runs while export remains usable. Fixed-topic Gemini path is mocked and disabled. Confirm actual provider eligibility and an unbilled free model before live checks. |
 | Challenge entry | Partial | Confirm entrant terms, show Codex contributions, collect first-time feedback, record the walkthrough and verify release links. See the [proposal](../../plan.md#challenge-entry-proposal). |
 | Matching, reviewer explanations, and rewrites | Blocked | Independent relevance, source grounding, and factual preservation judgments on realistic, permitted examples. |
 | Career recommendations | Partial | Evaluation of role retrieval and evidence quality across supported occupations. The historical GraphSAGE experiment trails its baseline. |

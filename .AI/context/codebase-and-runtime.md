@@ -3,6 +3,8 @@
 | Area | Entry point |
 | --- | --- |
 | Frontend and npm scripts | [app](../../app), [package.json](../../package.json) |
+| Guest workflow and claim checking | [workspace router](../../ml/guest_workspace.py), [auditor](../../ml/claim_auditor.py) |
+| Restricted guest staging | [compose.guest.yml](../../compose.guest.yml), [runbook](../../deploy/GUEST-APP.md) |
 | FastAPI and local launcher | [main.py](../../main.py), [scripts/python_env.py](../../scripts/python_env.py) |
 | Source analysis and local model transport | [ml](../../ml), [integrations](../../integrations) |
 | Examples and research | [data](../../data), [training](../../training), [evaluation](../../evaluation) |
@@ -12,4 +14,4 @@
 
 Run `npm run dev:all` from the root for native startup after following the [installation steps](../../README.md#run-locally). Start native Ollama if using Gemma. Alternatively, `docker compose up -d --build --wait` starts the CPU baseline. Follow the [Gemma startup steps](../../README.md#add-local-gemma) on the GPU machine to start Ollama, run the initializer, and confirm model readiness. The UI defaults to port 3000 and FastAPI to port 8001. Use `GET /health` to check feature availability separately from service reachability.
 
-The [release follow-up](../reports/2026-12-20-release-fixes.md) records the standalone frontend and native API checks on Windows. The [GPU report](../reports/2026-12-20-gpu-challenge-verification.md) records Docker and Gemma results for the earlier CPU batch. Retest the new Compose flow on the GPU laptop.
+The [interface restoration report](../reports/2026-12-20-interface-restoration.md) records the implementation on base `57339cd`. The familiar interface is at `/`; `/local` aliases it, `/review` retains the example workspace, and `/guest` preserves the simplified view. After the [requested cleanup](../reports/2026-12-20-runtime-cleanup.md), only `careerlens-testing` runs, at port 3000. Preview containers on 3010/8080 and the extra Ollama were removed; native verifiers on 3012/8012 were stopped. Their volumes, images and installed assets remain. Docker's base images still omit the optional research/OCR dependencies and assets used for the earlier native checks. Historical reports retain their original scope.

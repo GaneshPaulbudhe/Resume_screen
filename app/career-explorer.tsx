@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { usePrivateRequests } from '../lib/use-private-requests'
 
 type Role = { code: string; title: string; uri: string; activation?: number }
 type Report = { available: boolean; reason?: string; note?: string; roles?: Role[] }
@@ -11,8 +12,9 @@ export default function CareerExplorer({ headers }: { headers: Record<string,str
   const [report,setReport] = useState<Report | null>(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
+  const requests = usePrivateRequests()
   const request = async (url: string) => {
-    const response = await fetch(url,{ headers, signal:AbortSignal.timeout(60000) })
+    const response = await requests.fetch(url,{ headers, signal:AbortSignal.timeout(60000) })
     const data = await response.json()
     if (!response.ok) throw new Error(data.detail || 'Research explorer unavailable')
     return data

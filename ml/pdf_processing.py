@@ -1,14 +1,25 @@
 """Local text/column extraction and optional bundled OCR; no provider uploads."""
 import io
 import importlib.util
-from threading import Lock
+from threading import Lock, BoundedSemaphore
 from fastapi import HTTPException
 
 _ocr = None
 _ocr_lock = Lock()
+_parser_slot = BoundedSemaphore(1)
 
 
 def extract_pdf_isolated(content, use_ocr=False, password=''):
+    """Share one bounded parser slot across both retained and guest upload APIs."""
+    if not _parser_slot.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail='Another PDF is being processed. Retry shortly.')
+    try:
+        return _extract_pdf_worker(content, use_ocr, password)
+    finally:
+        _parser_slot.release()
+
+
+def _extract_pdf_worker(content, use_ocr=False, password=''):
     """Kill the parser process after 45 seconds, including on Windows."""
     import base64
     import json

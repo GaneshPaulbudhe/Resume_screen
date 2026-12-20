@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { usePrivateRequests } from '../lib/use-private-requests'
 
 type Job = { id: string; title: string; company: string; description: string; url: string; location: string; source: string }
 
@@ -10,10 +11,11 @@ export default function JobBoard({ onSelect, accessToken = '' }: { onSelect: (de
   const [error, setError] = useState('')
   const [searched, setSearched] = useState(false)
   const [source, setSource] = useState('arbeitnow')
+  const requests = usePrivateRequests()
   const search = async () => {
     setLoading(true); setError('')
     try {
-      const response = await fetch(`/api/jobs?query=${encodeURIComponent(query)}&source=${source}&limit=10`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, signal: AbortSignal.timeout(20000) })
+      const response = await requests.fetch(`/api/jobs?query=${encodeURIComponent(query)}&source=${source}&limit=10`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, signal: AbortSignal.timeout(20000) })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail ?? 'Job search unavailable')
       setJobs(data.jobs); setSearched(true)

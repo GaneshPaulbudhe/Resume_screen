@@ -76,3 +76,11 @@ The [.AI folder guide](.AI/README.md) maps the workspace. Keep secrets, candidat
 - I commonly work on Windows with PowerShell. Use commands suited to the actual shell, quote paths with spaces, and use the project's virtual environment and package manager.
 - Keep relevant existing documentation and task context consistent with the final implementation. Avoid creating a large documentation process for a small change.
 - When handing off unfinished work, state the exact next action, relevant files, blockers, and unfinished verification so another session can continue.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

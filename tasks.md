@@ -19,9 +19,9 @@ See the [delivery and verification plan](plan.md). The CPU machine owns implemen
 ## Current batch
 
 - **CL-00, Blocked.** The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes invite-only participation for working software professionals with at least a year of full-time experience and submission after building with Codex. The entrant still needs to confirm eligibility, reuse and collaboration rules, deadline, attribution, and submission format from the invitation and form.
-- **CL-01 through CL-07, Verified.** Release revision `95d2d5f` passed the recorded Docker startup, live Gemma, and edit and PDF checks. See the [GPU acceptance report](.AI/reports/2026-12-20-release-gpu-acceptance.md) for the scope, timings and limits.
+- **CL-01 through CL-07, Verified.** Release revision `ccb8b28` passed the recorded Docker startup, live Gemma, and edit and PDF checks. See the [GPU acceptance report](.AI/reports/2026-12-20-release-gpu-acceptance.md) for the scope, timings and limits.
 - **CL-08, Partial.** Fictional regression fixtures and an independent evaluation protocol are ready. Dataset permissions, reviewer assignments, and first-time user feedback are pending.
-- **CL-09, Partial.** The README walkthrough, change record and CPU-only public demo are ready. GPU verification is recorded at `95d2d5f`. The host, HTTPS smoke check, recording, attribution and submission are pending. See the [deployment preflight](.AI/reports/2026-12-20-public-deployment-preflight.md) for coding and verification owners.
+- **CL-09, Partial.** The README walkthrough, change record and CPU-only public demo are ready. GPU verification is recorded at `ccb8b28`. The host, HTTPS smoke check, recording, attribution and submission are pending. See the [deployment preflight](.AI/reports/2026-12-20-public-deployment-preflight.md) for coding and verification owners.
 - **CL-10, Queued.** The core workflow and submission gate take priority.
 
 ## Copy this for each handoff

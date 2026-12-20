@@ -1,6 +1,6 @@
 # GPU acceptance for the CareerLens release fixes
 
-Tested the clean `codex/testing` checkout at [`95d2d5fe4d1af1236b074b6e375f3ad38a1d7311`](https://github.com/GaneshPaulbudhe/Resume_screen/commit/95d2d5fe4d1af1236b074b6e375f3ad38a1d7311) on December 20, 2026. Used Windows, Docker Desktop, an NVIDIA RTX 4050 Laptop GPU with 6,141 MiB VRAM, and fictional inputs.
+Tested the clean `codex/testing` checkout at [`ccb8b285081c4b717f6bdd8baad7427d4592122e`](https://github.com/GaneshPaulbudhe/Resume_screen/commit/ccb8b285081c4b717f6bdd8baad7427d4592122e) on December 20, 2026. Used Windows, Docker Desktop, an NVIDIA RTX 4050 Laptop GPU with 6,141 MiB VRAM, and fictional inputs.
 
 ## Docker and baseline
 
@@ -15,7 +15,7 @@ Tested the clean `codex/testing` checkout at [`95d2d5fe4d1af1236b074b6e375f3ad38
 - The AI profile successfully waited for Ollama on its own. The explicitly started initializer exited successfully twice and reported that `gemma4:e4b` was installed both times. The run used the existing model cache mounted read-only. It did not exercise a fresh model download.
 - Ollama 0.21.1 showed an empty model list before the first live request. The earlier failure caused by waiting on the completed initializer did not recur with the split startup.
 - The first live request passed through the frontend proxy and returned three reviewers in 51.64 s. The full smoke run took 53.10 s. Ollama logged 11.56 s for runner startup, CUDA detection and 42 of 43 layers offloaded. Its process report showed 67% CPU and 33% GPU at an 8192-token context. A host sample showed 3,509 MiB VRAM in use.
-- The warm request returned the three reviewers in 44.99 s. The full smoke run took 46.26 s. Text, PDF extraction, accepted edits, zero coverage change and PDF font requests passed on both runs. The cold review was faster than the earlier 138 s measurement at `95aac00`. These are observed durations from different runs and do not establish a speed improvement from the release changes.
+- The warm request returned the three reviewers in 44.99 s. The full smoke run took 46.26 s. Text, PDF extraction, accepted edits, zero coverage change and PDF font requests passed on both runs. The cold review was faster than the earlier 138 s measurement at `5042d06`. These are observed durations from different runs and do not establish a speed improvement from the release changes.
 
 ## Live edit and remaining work
 

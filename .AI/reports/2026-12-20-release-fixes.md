@@ -1,12 +1,12 @@
 # CareerLens release fixes
 
-Base revision `e25d6b76e0b0d5a41d470ccc505b325d55beae70` on `codex/testing`. The [GPU verification at 95aac00](2026-12-20-gpu-challenge-verification.md) records the original behavior and model timings. Its results apply to that revision.
+Base revision `8f3bfe9ca346a5760303e7a8fd5ed0fa17b4798e` on `codex/testing`. The [GPU verification at 5042d06](2026-12-20-gpu-challenge-verification.md) records the original behavior and model timings. Its results apply to that revision.
 
 ## Startup and demo
 
 The default services are frontend and backend. The AI profile adds Ollama. The model initializer has a separate profile and runs in the foreground after Ollama reports healthy. Its exit code distinguishes installed or downloaded models from failed downloads. The smoke check waits briefly for the API to report the model available, then performs a timed fictional review through the Next.js proxy to warm it.
 
-Use the [baseline walkthrough](../../README.md#demo-walkthrough) first. The GPU laptop measured 138.16 s cold and 48.91 s warm on `95aac00`. Keep the cold start outside any timed AI segment. The baseline and optional model setup steps are in the [README](../../README.md#run-with-docker).
+Use the [baseline walkthrough](../../README.md#demo-walkthrough) first. The GPU laptop measured 138.16 s cold and 48.91 s warm on `5042d06`. Keep the cold start outside any timed AI segment. The baseline and optional model setup steps are in the [README](../../README.md#run-with-docker).
 
 ## Dependency audit
 

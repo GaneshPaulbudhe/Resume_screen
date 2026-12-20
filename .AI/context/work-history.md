@@ -1,5 +1,11 @@
 # Work history
 
+## 2026-12-20
+
+- Made local model startup optional in Docker. Added the fictional SQL edit walkthrough, document suitability warnings, qualification evidence and capability controls.
+- Exercised the native CPU workflow and documented the outstanding live model, cross-machine and independent checks. See the [CPU challenge batch](../reports/2026-12-20-cpu-challenge.md).
+
+
 ### 2026-12-19 — Challenge readiness review
 
 - Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](../tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.

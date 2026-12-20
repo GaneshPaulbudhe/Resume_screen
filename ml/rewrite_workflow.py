@@ -1,5 +1,7 @@
 """Reviewable, constrained factual rewrites and source-preserving section ordering."""
 import hashlib
+import json
+from pathlib import Path
 import re
 from collections import Counter
 from ml.resume_optimizer import ResumeOptimizer
@@ -21,6 +23,8 @@ TEMPLATES = {
     'education': {'label': 'Education & research', 'order': ['summary', 'education', 'experience', 'projects', 'certifications', 'skills']},
     'finance': {'label': 'Finance & operations', 'order': ['summary', 'certifications', 'experience', 'skills', 'education', 'projects']},
 }
+
+EDIT_DEMO = json.loads((Path(__file__).resolve().parents[1] / "data/edit_demo.json").read_text(encoding="utf-8"))
 
 
 def constrained_rewrite(line):
@@ -52,6 +56,17 @@ def proposals(resume):
                            'line': index + 1, 'original': line, 'proposed': after, 'evidence': line,
                            'reason': reason, 'validation': validate_rewrite(line, after)})
     return result
+
+
+def rejected_demo_edit(resume, job):
+    if (resume, job) != (EDIT_DEMO['resume'], EDIT_DEMO['jd']):
+        return None
+    original, proposed = EDIT_DEMO['source'], EDIT_DEMO['exaggeration']
+    validation = validate_rewrite(original, proposed)
+    if validation['valid']:
+        return None
+    return {'original': original, 'proposed': proposed, 'validation': validation,
+            'reason': '“Led” claims ownership the source does not support. The edit also changes 4 internal teams to 40.'}
 
 
 def reorder_sections(resume, template):

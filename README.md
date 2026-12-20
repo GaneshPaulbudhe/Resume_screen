@@ -6,7 +6,7 @@ CareerLens is a local web app for people tailoring a résumé to a specific role
 
 Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
 
-[Quick start](#run-everything-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
+[Quick start](#run-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
 
 ## What you can do
 
@@ -20,20 +20,22 @@ Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksfor
 
 The score is the share of recognized job skills found in the résumé. Context such as proficiency, negation, and required versus preferred qualifications is shown alongside it. Treat the score as an aid for reviewing the documents. The project has no validated hiring probability or employer ATS benchmark.
 
-## Run everything with Docker
+## Run with Docker
 
-Use Docker Desktop with the WSL 2 backend and NVIDIA GPU support. The checked-in Compose configuration requests an NVIDIA GPU. For a machine without that setup, use the [native instructions](#run-locally).
+The default Compose stack runs the frontend and API on CPU. Docker Desktop on Windows needs its Linux engine running. From the repository root:
 
-From the repository root:
+    docker compose up -d --build --wait
 
-```powershell
-docker compose up -d --build
-docker compose ps --all
-```
+Open [CareerLens](http://localhost:3000). Text and readable PDFs work in the default stack. Set `INSTALL_OCR=true` before building if you also want scanned PDF OCR.
 
-Open [CareerLens](http://localhost:3000). Compose runs the frontend, API, and Ollama. The first run builds the application images and downloads `gemma4:e4b` if it is missing. The one-time `ollama-init` service should finish with exit code 0. Later launches reuse the model in the `ollama_data` volume.
+### Add local Gemma
 
-If the first launch is still preparing the model, inspect its progress with `docker compose logs -f ollama-init`. Stop the stack with `docker compose down` to keep the downloaded model for the next run.
+On a machine with NVIDIA GPU support configured for Docker, start the optional profile:
+
+    docker compose --profile ai up -d
+    docker compose --profile ai logs -f ollama-init
+
+The first run downloads `gemma4:e4b`. Wait for `ollama-init` to exit successfully, then select **Refresh connection** in CareerLens. The baseline is available while the model downloads. Stop all services with `docker compose --profile ai down`. The model stays in the `ollama_data` volume.
 
 ## Run locally
 
@@ -53,10 +55,13 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ## Demo walkthrough
 
-1. Open **Analyze**, select **Try an example**, and choose **Software Engineer** to load a fictional résumé and job description.
-2. Select **Analyze Resume**. In **Results**, open a matching skill or requirement and compare its evidence with the source text. If Gemma is available, enable **Include detailed AI review** and run the comparison again.
-3. Open **Resume**. Review the original and proposed wording, select an edit if one is available, and choose **Apply selected changes & reanalyze**. Then select **Download as PDF**.
-4. Open **Graphs** to inspect observed entities and their links, or visit the [review workspace](http://localhost:3000/review) to inspect the fictional rewrite and job wording examples.
+1. Open **Analyze**, choose **Try an example**, and select **SQL reporting and safe edits**. Select **Analyze Resume**.
+2. Open **SQL** under **Qualification Evidence** to see the reporting bullet. Open **Team leadership** to see the requirement the résumé does not support.
+3. Select **Review edits and export**. Compare **Supported SQL reporting for 4 internal teams** with the rejected wording, which claims leadership and changes 4 teams to 40.
+4. Select the supported edit and choose **Apply selected changes & reanalyze**. Coverage stays the same. Select **Download as PDF** to export the revised résumé.
+
+This fictional example runs with Gemma off. To try live feedback, enable **Include detailed AI review** after the local model is ready. The [review workspace](http://localhost:3000/review) contains additional fictional examples.
+
 
 ## Architecture
 
@@ -75,7 +80,7 @@ Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python 
 
 Résumé and job-description analysis run within the local stack. Public job import uses external feeds and sends job search terms. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and the PDF parser runs in a bounded worker process.
 
-The standard Docker image includes the core workflow and Gemma integration. Optional semantic retrieval, career matching, and trained research features require additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the reference available for the role and experience band.
+The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Optional semantic retrieval, career matching, and trained research features require additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the reference available for the role and experience band.
 
 See [current capabilities](.AI/context/WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md), [data provenance](.AI/context/reference/DATA_SOURCES.md), and [validation gaps](.AI/context/gaps-and-next-steps.md).
 

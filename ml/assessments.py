@@ -2,10 +2,13 @@
 import re
 
 
+QUANTIFIED_LINE = re.compile(r'\d+(?:\.\d+)?\s*(?:%|(?:percent|users|customers|requests|projects|(?:internal\s+)?teams)\b)', re.I)
+
+
 def evidence_assessments(resume, checks):
     lines = [line.strip() for line in resume.splitlines() if line.strip()]
     sections = [line for line in lines if re.fullmatch(r'(?:professional |work )?experience:?|skills:?|education:?|projects:?|summary:?', line, re.I)]
-    quantified = [line for line in lines if re.search(r'\d+(?:\.\d+)?\s*(?:%|users|customers|requests|projects)', line, re.I)]
+    quantified = [line for line in lines if QUANTIFIED_LINE.search(line)]
     bullets = [line for line in lines if re.match(r'^[-•*]\s', line)]
     matched = [item for item in checks['items'] if item['kind'] == 'skill' and item['evidence']]
     gaps = [item['requirement'] for item in checks['items'] if item['priority'] == 'required' and item['status'] == 'not_evidenced']
@@ -15,7 +18,7 @@ def evidence_assessments(resume, checks):
     return [
         {'persona': 'ATS & structure', 'method': 'Rubric v1', 'outcome': 'review_needed',
          'strengths': [finding(f'{len(sections)} standard section heading(s) found.', sections)],
-         'concerns': [finding('Required skills without evidence: ' + ', '.join(gaps), [], 'Confirm actual experience before adding these skills.')] if gaps else [],
+         'concerns': [finding('Required qualifications without evidence: ' + ', '.join(gaps), [], 'Confirm actual experience before adding these qualifications.')] if gaps else [],
          'recommendations': ['Use standard headings and readable text.', 'Check all qualifications against the evidence checklist.'],
          'rubric': 'Checks parseable text, recognized headings, and explicitly required skill evidence; never predicts acceptance.'},
         {'persona': 'Technical evidence', 'method': 'Rubric v1', 'outcome': 'review_needed',

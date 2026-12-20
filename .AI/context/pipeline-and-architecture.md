@@ -6,4 +6,4 @@
 4. The [rewrite workflow](../../ml/rewrite_workflow.py) and [local proposal validator](../../ml/local_rewriter.py) check edits before accepted changes are applied. The API reanalyzes the result and supports [local PDF export](../../ml/pdf_export.py).
 5. [Career matching](../../ml/career_matching.py) compares skills with occupation profiles. [Salary comparison](../../ml/salary.py) uses sourced reference ranges. Public job imports are a separate request flow that carries job search terms.
 
-The Compose network connects the frontend, backend, and Ollama. The frontend and backend publish loopback ports. See [runtime paths](codebase-and-runtime.md) and the [detailed module map](reference/PROJECT_STRUCTURE.md).
+The Compose network connects the frontend, backend, and optional Ollama service. The frontend and backend publish loopback ports. See [runtime paths](codebase-and-runtime.md) and the [detailed module map](reference/PROJECT_STRUCTURE.md).

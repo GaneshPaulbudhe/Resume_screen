@@ -1,8 +1,8 @@
 # CareerLens task register
 
-See the [delivery and verification plan](plan.md). All items start as **Queued**. The CPU-only coding machine owns implementation, debugging and CPU checks. This laptop owns acceptance and live model testing. For any change that touches a model path, the handoff must name the pending live checks before the task can be verified here.
+See the [delivery and verification plan](plan.md). The CPU machine owns implementation and CPU checks. The GPU machine owns cross-machine acceptance and live model testing. For any change that touches a model path, the handoff must name the pending live checks before the task can be verified here.
 
-| ID | Work package | Depends on | Coding machine deliverable | Verification on this machine |
+| ID | Work package | Depends on | Coding machine deliverable | Verification on the GPU machine |
 | --- | --- | --- | --- | --- |
 | CL-00 | Confirm competition requirements | — | Entrant records eligibility, reuse, collaboration, deadline, submission format and accurate credits from official materials. No code changes required. | Check the submission checklist against those materials when provided. Product work can continue separately. |
 | CL-01 | Establish the handoff | — | Share the challenge remote, base commit, branch convention, tool versions and expected startup commands. | Prepare a clean, separate checkout of the challenge remote. Record the baseline SHA and available CPU, GPU and model environment. |
@@ -15,6 +15,14 @@ See the [delivery and verification plan](plan.md). All items start as **Queued**
 | CL-08 | Independent evaluation | CL-02, CL-04, CL-06 | Prepare reproducible fixtures and evaluation instructions for permitted, held-out cases. Compare evidence matching against the baseline and track unsafe edits accepted, useful edits rejected, and latency. | Run the evaluation on the supplied SHA, record counts and failure cases, and gather feedback from five first-time users if available. The proposed target is four independent completions. |
 | CL-09 | Submission package | CL-00, CL-07, CL-08 | Prepare a README preview, short recording, runnable release or approved demo link, and a sanitized record of actual Codex-assisted changes and verification. | Run the final walkthrough from a clean checkout of the release revision, verify links and attribution, and record the exact submission revision. |
 | CL-10 | Explore follow-on features | CL-09 | Scope a role-specific ESCO learning roadmap and interview practice grounded in résumé claims. | Review the evidence and value of each proposal before implementation. |
+
+## Current batch
+
+- **CL-00, Blocked.** The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes invite-only participation for working software professionals with at least a year of full-time experience and submission after building with Codex. The entrant still needs to confirm eligibility, reuse and collaboration rules, deadline, attribution, and submission format from the invitation and form.
+- **CL-01, CL-02 through CL-07.** See the [CPU batch handoff](.AI/reports/2026-12-20-cpu-challenge.md) for the implementation, CPU results, and pending acceptance steps.
+- **CL-08, Partial.** Fictional regression fixtures and an independent evaluation protocol are ready. Dataset permissions, reviewer assignments, and first-time user feedback are pending.
+- **CL-09, Partial.** The README walkthrough and change record are ready. Recording, release proof, final attribution, and submission depend on the remaining acceptance and entrant decisions.
+- **CL-10, Queued.** The core workflow and submission gate take priority.
 
 ## Copy this for each handoff
 

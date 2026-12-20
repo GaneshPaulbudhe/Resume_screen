@@ -26,10 +26,11 @@ Use the [existing protocol](../reports/2026-12-20-cpu-challenge.md#independent-e
 
 Proposed goals are zero critical unsafe approvals in the tested set and at least 80% unaided completion. Report time against the 90-second walkthrough goal separately. Record actual sample sizes and reasons for shortfalls. A scripted walkthrough cannot substitute for a user session. Track corrected failures separately from the frozen run.
 
-## 3. Evaluate career matching and extend India salary coverage
+## 3. Evaluate career matching
 
 - Compare career results with a simple skill overlap baseline and label the supporting résumé evidence. Document coverage and unsupported occupations independently of GraphSAGE.
-- Add only attributable India benchmarks with source date, occupation, geography, experience, currency, pay period, and basis where available. Check situations where an offer cannot be compared.
-- Acceptance: a dated report separates career relevance from salary source coverage and lists cases where each tool should abstain.
+- The [local career report](../reports/2026-12-20-career-recommendations.md) compares the original retriever, evidence-aware hybrid and CPU fallback on fictional development cases. Independent reviewer judgments and permitted holdout examples remain required for general accuracy claims.
+- Acceptance: a dated independent report separates occupation relevance, evidence quality and unsupported predictions, including cases where recommendations should be withheld.
+- Expanded India salary coverage is removed from scope by user instruction. Preserve the existing salary comparison, dated references and local benchmark import.
 
 Public deployment and native mobile have separate prerequisites. See the [gaps page](../context/gaps-and-next-steps.md).

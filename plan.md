@@ -2,6 +2,14 @@
 
 ## Implementation checkpoint — 20 December 2026
 
+Screenshot follow-up: the top hero badge is removed, and the preview begins below the first screen with viewport-aware spacing. Five responsive viewport checks and both workspace actions pass; the complete feature set remains available.
+
+The landing hero is refined from the user's visual references: centered headline and serif accent, clear workspace/sample actions, a fictional interactive edit preview and a subtle grid. The existing aurora, metallic buttons and complete workspace remain. See [hero evidence](.AI/reports/2026-12-20-hero-refinement.md) for local checks and screenshots.
+
+The requested aurora/glass treatment is integrated into the existing interface, with metallic primary actions and reusable `components/ui` primitives. This local presentation batch preserves every existing tool and passes responsive, reduced-motion, keyboard and PDF workflow checks. See the [visual report](.AI/reports/2026-12-20-aurora-interface.md).
+
+The paused model-cache repair is complete locally. Explicit optional volume settings preserve the original Gemma cache across testing-project recreations. Real review, concurrent validated PDF export, browser availability and repeat startup passed; see [recovery evidence](.AI/reports/2026-12-20-ollama-cache-recovery.md). Career improvements, landing cleanup, this configuration batch and their evidence are included in the current authorized testing-branch delivery; independent validation and public release gates remain open.
+
 The user requested restoring the original interface and every existing feature. The main route now retains Analyze, Results, Graphs and Resume with career, salary, job imports, OCR, original proposals, model suggestions, print/text export, review queue and experimental controls. Typed claim checks, undo, source-validated PDF export, session clearing and separate AI review are integrated into those tabs. `/guest` retains the simplified layout as an additional view. See [restoration verification](.AI/reports/2026-12-20-interface-restoration.md); it supersedes the initial navigation and public route decisions below.
 
 The [guest workflow batch](.AI/reports/2026-12-20-guest-workflow.md) implements CL-11, CL-12 and CL-13 locally on `codex/testing` based on `57339cd`. It includes conservative claim decisions, a focused guest UI, text/PDF processing, source-bound typed edits, undo, section order, server-validated export and session clearing. CL-14 includes separate local review and a fixed-topic Gemini transport tested with mocks. The restricted Compose package and [full-app runbook](deploy/GUEST-APP.md) advance CL-15. The following proposal retains its evaluation and external release goals; local regression evidence does not close independent evaluation or public deployment.
@@ -112,7 +120,7 @@ CL-09 should make the first README screen useful to judges. Include the tested l
 
 ### Competition scope
 
-Focus exclusively on résumé optimization. Interview practice (CL-16) is excluded from this release. Keep career roadmaps, salary expansion, training and native mobile outside the competition schedule. Existing features stay intact.
+Focus on résumé optimization and the explicitly requested improvements to existing career recommendations. Interview practice (CL-16) is excluded from this release. Expanded India salary coverage is removed from scope; preserve current salary tools. Keep career roadmaps, new model training and native mobile outside the competition schedule. Existing features stay intact.
 
 Use the 3 January rehearsal to check whether someone can find the supporting quote, understand a rejected exaggeration, apply a useful edit and download an accurate PDF without help. Prioritize errors that invent facts, reject useful changes, leak data or alter exported text. Retest fixes before freezing the evaluation revision. Record any reduction in evaluation scope.
 
@@ -132,7 +140,7 @@ The [task register](tasks.md) assigns each work package to the CPU coding machin
 | 3 | Measure the results and prepare the entry. | CL-08, CL-09 |
 | Outside the entry | Keep follow-on career features out of the release schedule. | CL-10 |
 
-Prioritize the baseline launch and deterministic demo. Keep the recognized skill coverage formula documented. Put qualification evidence next to it and consider a composite score only after comparing candidate methods against independent human judgments. Keep the focus on résumé review for job seekers. Additional model training, salary sources and native mobile can wait.
+Prioritize the baseline launch and deterministic demo. Keep the recognized skill coverage formula documented. Put qualification evidence next to it and consider a composite score only after comparing candidate methods against independent human judgments. Keep the focus on résumé review for job seekers. Additional model training and native mobile can wait. Salary expansion is excluded. Evidence-aware career ranking and its CPU fallback have local development validation; see the [career report](.AI/reports/2026-12-20-career-recommendations.md) for comparison counts and remaining independent evaluation.
 
 ## Two machine workflow
 

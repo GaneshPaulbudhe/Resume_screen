@@ -1,0 +1,12 @@
+# Optional offline career catalog for the normal stack. Acquire profiles explicitly
+# with data/acquire_career_profiles.py first. No model download or training occurs.
+# docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml --profile ai up -d --build
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ./Datasets/esco
+        target: /app/Datasets/esco
+        read_only: true
+        bind:
+          create_host_path: false

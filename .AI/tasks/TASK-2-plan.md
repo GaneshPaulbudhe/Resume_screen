@@ -28,4 +28,4 @@ Status: Planned. Priorities and targets come from the [challenge review](../repo
 - Ask five first-time users to try the demo without coaching. Record completion, time and whether they understood why the rejected edit was unsafe. Aim for at least four independent completions.
 - Use a held-out set with permitted examples. Compare against the existing baseline on missing or unsupported evidence, unsafe edits accepted and useful edits rejected. Publish counts and failure examples. Keep [independent model validation](TASK-1-plan.md) as a separate workstream.
 - Prepare a concise README preview, a short recording, a runnable release or demo, and a sanitized record of Codex-assisted changes with decisions, diffs and checks. Verify all links and the released version from a clean checkout.
-- Defer new model training, more salary sources and native mobile unless entrant feedback or official criteria make them important.
+- Defer new model training and native mobile unless entrant feedback or official criteria make them important. Expanded India salary coverage is removed from scope; retain the current salary features.

@@ -1,0 +1,1262 @@
+{
+  "revision": "da81746b28f42275db9601cf3e6b5bed60350615",
+  "working_tree_dirty": true,
+  "implementation_sha256": {
+    "ml/career_matching.py": "e5aa2250c95abce7edfcd1c71763f3ba4977cf758a600fea808269755e97624e",
+    "ml/career_evidence.py": "1eb83943ad1aa3e9d7ba9f2471b869e06a60d9a7970d977e1dafda84f29d6af0",
+    "scripts/evaluate_careers.py": "6c8ff88fd52f03d2ea7935355145a99175134493a7d6a802f8dfe46957fb4c5f",
+    "evaluation/career_cases.json": "c4db6c4deb2e8f0537d287a6b231341e17f93ccb8355efd6d3be2d5ae83b93d2",
+    "tests/test_career_matching.py": "b0b07eb4bb5777495284cbff5c9e05f17f9b3fa6f238ec3fc712627e4143672b"
+  },
+  "profiles_sha256": "e3018266a8d5857a2e62ba95fd0c752d917a135d9516a35a66582cea99169944",
+  "catalog_version": "v1.1.2",
+  "data": "Original fictional development cases authored for this repository; no real candidate data. Expected occupation families are developer labels, not independent reviewer judgments.",
+  "independently_validated": false,
+  "limitations": [
+    "Development fixtures, not a held-out or independently labeled benchmark.",
+    "ISCO family retrieval does not establish qualifications, licences, hiring outcomes or India-specific validity.",
+    "Latency includes first-call initialization and is not a controlled GPU benchmark."
+  ],
+  "baseline": {
+    "cases": 12,
+    "family_hit_at_1": 6,
+    "family_hit_at_5": 11,
+    "family_mrr_at_5": 0.6694,
+    "target_hit_at_1": 4,
+    "target_hit_at_5": 10,
+    "median_seconds": 0.011,
+    "rows": [
+      {
+        "id": "software",
+        "family_rank": 2,
+        "target_role_rank": 4,
+        "seconds": 10.787,
+        "roles": [
+          {
+            "code": "2513.5",
+            "role": "web developer"
+          },
+          {
+            "code": "2512.4.1",
+            "role": "blockchain developer"
+          },
+          {
+            "code": "2512.5",
+            "role": "user interface developer"
+          },
+          {
+            "code": "2512.4",
+            "role": "software developer"
+          },
+          {
+            "code": "2513.1",
+            "role": "digital games developer"
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.011,
+        "roles": [
+          {
+            "code": "2511.3",
+            "role": "data analyst"
+          },
+          {
+            "code": "4132.1",
+            "role": "data entry clerk"
+          },
+          {
+            "code": "2433.6.5",
+            "role": "technical sales representative in mining and construction machinery"
+          },
+          {
+            "code": "2519.1",
+            "role": "data quality specialist"
+          },
+          {
+            "code": "2433.6.6",
+            "role": "technical sales representative in office machinery and equipment"
+          }
+        ]
+      },
+      {
+        "id": "accounts",
+        "family_rank": 1,
+        "target_role_rank": 3,
+        "seconds": 0.009,
+        "roles": [
+          {
+            "code": "3313.2",
+            "role": "bookkeeper"
+          },
+          {
+            "code": "3313.1",
+            "role": "accounting assistant"
+          },
+          {
+            "code": "2411.1",
+            "role": "accountant"
+          },
+          {
+            "code": "4312.1",
+            "role": "auditing clerk"
+          },
+          {
+            "code": "4312.5",
+            "role": "investment clerk"
+          }
+        ]
+      },
+      {
+        "id": "nursing",
+        "family_rank": 2,
+        "target_role_rank": 2,
+        "seconds": 0.009,
+        "roles": [
+          {
+            "code": "5321.1.1",
+            "role": "nurse assistant"
+          },
+          {
+            "code": "2221.2",
+            "role": "nurse responsible for general care"
+          },
+          {
+            "code": "2221.1",
+            "role": "advanced nurse practitioner"
+          },
+          {
+            "code": "2262.1.2.1",
+            "role": "hospital pharmacist"
+          },
+          {
+            "code": "3213.2",
+            "role": "pharmacy technician"
+          }
+        ]
+      },
+      {
+        "id": "teaching",
+        "family_rank": 3,
+        "target_role_rank": 3,
+        "seconds": 0.011,
+        "roles": [
+          {
+            "code": "2352.1.5",
+            "role": "special educational needs teacher primary school"
+          },
+          {
+            "code": "2352.1",
+            "role": "special educational needs teacher"
+          },
+          {
+            "code": "2341.1",
+            "role": "primary school teacher"
+          },
+          {
+            "code": "2352.1.4",
+            "role": "special educational needs itinerant teacher"
+          },
+          {
+            "code": "2352.1.6",
+            "role": "special educational needs teacher secondary school"
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.012,
+        "roles": [
+          {
+            "code": "2166.9",
+            "role": "graphic designer"
+          },
+          {
+            "code": "2166.13",
+            "role": "special effects artist"
+          },
+          {
+            "code": "2654.1.1",
+            "role": "animation director"
+          },
+          {
+            "code": "2651.5",
+            "role": "conceptual artist"
+          },
+          {
+            "code": "2166.2",
+            "role": "animation layout artist"
+          }
+        ]
+      },
+      {
+        "id": "mechanical",
+        "family_rank": null,
+        "target_role_rank": null,
+        "seconds": 0.01,
+        "roles": [
+          {
+            "code": "3118.3.11",
+            "role": "mechanical engineering drafter"
+          },
+          {
+            "code": "3118.3.7",
+            "role": "electromechanical drafter"
+          },
+          {
+            "code": "2163.1.1",
+            "role": "automotive designer"
+          },
+          {
+            "code": "2163.1",
+            "role": "industrial designer"
+          },
+          {
+            "code": "2163.1.6",
+            "role": "model maker"
+          }
+        ]
+      },
+      {
+        "id": "civil",
+        "family_rank": 2,
+        "target_role_rank": 2,
+        "seconds": 0.011,
+        "roles": [
+          {
+            "code": "9312.1",
+            "role": "civil engineering worker"
+          },
+          {
+            "code": "2142.1",
+            "role": "civil engineer"
+          },
+          {
+            "code": "7114.1",
+            "role": "concrete finisher"
+          },
+          {
+            "code": "8342.6",
+            "role": "road construction worker"
+          },
+          {
+            "code": "3123.1.4",
+            "role": "concrete finisher supervisor"
+          }
+        ]
+      },
+      {
+        "id": "cooking",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.013,
+        "roles": [
+          {
+            "code": "5120.1",
+            "role": "cook"
+          },
+          {
+            "code": "3434.1",
+            "role": "chef"
+          },
+          {
+            "code": "5120.1.1",
+            "role": "diet cook"
+          },
+          {
+            "code": "3434.1.2",
+            "role": "pastry chef"
+          },
+          {
+            "code": "5246.1",
+            "role": " food service worker"
+          }
+        ]
+      },
+      {
+        "id": "electrical",
+        "family_rank": 5,
+        "target_role_rank": 5,
+        "seconds": 0.019,
+        "roles": [
+          {
+            "code": "7413.1.3",
+            "role": "street lighting electrician"
+          },
+          {
+            "code": "3435.15",
+            "role": "performance lighting technician"
+          },
+          {
+            "code": "3435.15.1",
+            "role": "intelligent lighting engineer"
+          },
+          {
+            "code": "7413.1",
+            "role": "electricity distribution technician"
+          },
+          {
+            "code": "7411.1",
+            "role": "electrician"
+          }
+        ]
+      },
+      {
+        "id": "hr",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.021,
+        "roles": [
+          {
+            "code": "2423.3",
+            "role": "human resources officer"
+          },
+          {
+            "code": "1212.2",
+            "role": "human resources manager"
+          },
+          {
+            "code": "4416.1",
+            "role": "human resources assistant"
+          },
+          {
+            "code": "2423.6",
+            "role": "recruitment consultant"
+          },
+          {
+            "code": "2424.3",
+            "role": "corporate training manager"
+          }
+        ]
+      },
+      {
+        "id": "database",
+        "family_rank": 1,
+        "target_role_rank": null,
+        "seconds": 0.021,
+        "roles": [
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "1330.1",
+            "role": "chief data officer"
+          },
+          {
+            "code": "2519.1",
+            "role": "data quality specialist"
+          },
+          {
+            "code": "4132.1",
+            "role": "data entry clerk"
+          },
+          {
+            "code": "2521.2",
+            "role": "database designer"
+          }
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "cases": 12,
+    "family_hit_at_1": 10,
+    "family_hit_at_5": 12,
+    "family_mrr_at_5": 0.9167,
+    "target_hit_at_1": 5,
+    "target_hit_at_5": 10,
+    "median_seconds": 0.292,
+    "rows": [
+      {
+        "id": "software",
+        "family_rank": 1,
+        "target_role_rank": 2,
+        "seconds": 0.801,
+        "roles": [
+          {
+            "code": "2514.2",
+            "role": "ICT application developer"
+          },
+          {
+            "code": "2512.4",
+            "role": "software developer"
+          },
+          {
+            "code": "2519.7",
+            "role": "software tester"
+          },
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "2522.1.2",
+            "role": "system configurator"
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.437,
+        "roles": [
+          {
+            "code": "2511.3",
+            "role": "data analyst"
+          },
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "3314.2",
+            "role": "statistical assistant"
+          },
+          {
+            "code": "3433.2",
+            "role": "big data archive librarian"
+          },
+          {
+            "code": "2521.5",
+            "role": "data warehouse designer"
+          }
+        ]
+      },
+      {
+        "id": "accounts",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.339,
+        "roles": [
+          {
+            "code": "2411.1",
+            "role": "accountant"
+          },
+          {
+            "code": "3313.1",
+            "role": "accounting assistant"
+          },
+          {
+            "code": "4312.7",
+            "role": "tax clerk"
+          },
+          {
+            "code": "3313.2",
+            "role": "bookkeeper"
+          },
+          {
+            "code": "1211.1.1",
+            "role": "accounting manager"
+          }
+        ]
+      },
+      {
+        "id": "nursing",
+        "family_rank": 2,
+        "target_role_rank": 2,
+        "seconds": 0.474,
+        "roles": [
+          {
+            "code": "5321.1.1",
+            "role": "nurse assistant"
+          },
+          {
+            "code": "2221.2",
+            "role": "nurse responsible for general care"
+          },
+          {
+            "code": "2262.1.2.1",
+            "role": "hospital pharmacist"
+          },
+          {
+            "code": "2221.1",
+            "role": "advanced nurse practitioner"
+          },
+          {
+            "code": "5321.1",
+            "role": "healthcare assistant"
+          }
+        ]
+      },
+      {
+        "id": "teaching",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.229,
+        "roles": [
+          {
+            "code": "2341.1",
+            "role": "primary school teacher"
+          },
+          {
+            "code": "5312.2",
+            "role": "primary school teaching assistant"
+          },
+          {
+            "code": "2352.1.5",
+            "role": "special educational needs teacher primary school"
+          },
+          {
+            "code": "2342.1",
+            "role": "early years teacher"
+          },
+          {
+            "code": "5312.3",
+            "role": "secondary school teaching assistant"
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.299,
+        "roles": [
+          {
+            "code": "2166.9",
+            "role": "graphic designer"
+          },
+          {
+            "code": "2166.10",
+            "role": "illustrator"
+          },
+          {
+            "code": "7321.1.6",
+            "role": "typesetter"
+          },
+          {
+            "code": "7321.1",
+            "role": "prepress technician"
+          },
+          {
+            "code": "7321.1.1",
+            "role": "imagesetter"
+          }
+        ]
+      },
+      {
+        "id": "mechanical",
+        "family_rank": 2,
+        "target_role_rank": null,
+        "seconds": 0.298,
+        "roles": [
+          {
+            "code": "3118.3.11",
+            "role": "mechanical engineering drafter"
+          },
+          {
+            "code": "3115.1",
+            "role": "mechanical engineering technician"
+          },
+          {
+            "code": "2144.1.7",
+            "role": "fluid power engineer"
+          },
+          {
+            "code": "3118.3.7",
+            "role": "electromechanical drafter"
+          },
+          {
+            "code": "2144.1.6",
+            "role": "equipment engineer"
+          }
+        ]
+      },
+      {
+        "id": "civil",
+        "family_rank": 1,
+        "target_role_rank": null,
+        "seconds": 0.287,
+        "roles": [
+          {
+            "code": "3112.1",
+            "role": "civil engineering technician"
+          },
+          {
+            "code": "9312.1",
+            "role": "civil engineering worker"
+          },
+          {
+            "code": "7114.1",
+            "role": "concrete finisher"
+          },
+          {
+            "code": "2142.1.2",
+            "role": "construction engineer"
+          },
+          {
+            "code": "3123.1.4",
+            "role": "concrete finisher supervisor"
+          }
+        ]
+      },
+      {
+        "id": "cooking",
+        "family_rank": 1,
+        "target_role_rank": 3,
+        "seconds": 0.209,
+        "roles": [
+          {
+            "code": "5120.1.1",
+            "role": "diet cook"
+          },
+          {
+            "code": "3434.1.3",
+            "role": "private chef"
+          },
+          {
+            "code": "5120.1",
+            "role": "cook"
+          },
+          {
+            "code": "3434.1",
+            "role": "chef"
+          },
+          {
+            "code": "5120.1.3",
+            "role": "grill cook"
+          }
+        ]
+      },
+      {
+        "id": "electrical",
+        "family_rank": 1,
+        "target_role_rank": 2,
+        "seconds": 0.278,
+        "roles": [
+          {
+            "code": "7411.1.1.1",
+            "role": "domestic electrician"
+          },
+          {
+            "code": "7411.1",
+            "role": "electrician"
+          },
+          {
+            "code": "7413.1.3",
+            "role": "street lighting electrician"
+          },
+          {
+            "code": "7411.1.2",
+            "role": "electric meter technician"
+          },
+          {
+            "code": "7411.1.1",
+            "role": "building electrician"
+          }
+        ]
+      },
+      {
+        "id": "hr",
+        "family_rank": 1,
+        "target_role_rank": 3,
+        "seconds": 0.27,
+        "roles": [
+          {
+            "code": "2423.6",
+            "role": "recruitment consultant"
+          },
+          {
+            "code": "4416.1",
+            "role": "human resources assistant"
+          },
+          {
+            "code": "2423.3",
+            "role": "human resources officer"
+          },
+          {
+            "code": "1212.2",
+            "role": "human resources manager"
+          },
+          {
+            "code": "2423.5",
+            "role": "occupational analyst"
+          }
+        ]
+      },
+      {
+        "id": "database",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.275,
+        "roles": [
+          {
+            "code": "2521.1",
+            "role": "database administrator"
+          },
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "1330.1",
+            "role": "chief data officer"
+          },
+          {
+            "code": "3433.2",
+            "role": "big data archive librarian"
+          },
+          {
+            "code": "3511.1",
+            "role": "data centre operator"
+          }
+        ]
+      }
+    ]
+  },
+  "invariants": {
+    "passed": 39,
+    "total": 39,
+    "checks": [
+      {
+        "case": "software",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "software",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "software",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "data",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "data",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "data",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "accounts",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "accounts",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "accounts",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "nursing",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "nursing",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "nursing",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "teaching",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "teaching",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "teaching",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "design",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "design",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "design",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "mechanical",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "mechanical",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "mechanical",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "civil",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "civil",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "civil",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "cooking",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "cooking",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "cooking",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "electrical",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "electrical",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "electrical",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "hr",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "hr",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "hr",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "database",
+        "check": "contact_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "database",
+        "check": "learning_does_not_change_ranking",
+        "passed": true
+      },
+      {
+        "case": "database",
+        "check": "quoted_support_occurs_in_source",
+        "passed": true
+      },
+      {
+        "case": "negative_input",
+        "check": "Learning Python.",
+        "passed": true
+      },
+      {
+        "case": "negative_input",
+        "check": "No Python experience.",
+        "passed": true
+      },
+      {
+        "case": "negative_input",
+        "check": "I want to become a nurse.",
+        "passed": true
+      }
+    ]
+  },
+  "cpu_lexical": {
+    "cases": 12,
+    "family_hit_at_1": 9,
+    "family_hit_at_5": 11,
+    "family_mrr_at_5": 0.8333,
+    "target_hit_at_1": 2,
+    "target_hit_at_5": 9,
+    "median_seconds": 0.219,
+    "rows": [
+      {
+        "id": "software",
+        "family_rank": 1,
+        "target_role_rank": 3,
+        "seconds": 0.274,
+        "roles": [
+          {
+            "code": "2514.2",
+            "role": "ICT application developer"
+          },
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "2512.4",
+            "role": "software developer"
+          },
+          {
+            "code": "2522.1.2",
+            "role": "system configurator"
+          },
+          {
+            "code": "2519.7",
+            "role": "software tester"
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "family_rank": 1,
+        "target_role_rank": 3,
+        "seconds": 0.266,
+        "roles": [
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          },
+          {
+            "code": "3314.2",
+            "role": "statistical assistant"
+          },
+          {
+            "code": "2511.3",
+            "role": "data analyst"
+          },
+          {
+            "code": "3433.2",
+            "role": "big data archive librarian"
+          },
+          {
+            "code": "2521.4",
+            "role": "database integrator"
+          }
+        ]
+      },
+      {
+        "id": "accounts",
+        "family_rank": 1,
+        "target_role_rank": 4,
+        "seconds": 0.21,
+        "roles": [
+          {
+            "code": "3313.1",
+            "role": "accounting assistant"
+          },
+          {
+            "code": "4312.7",
+            "role": "tax clerk"
+          },
+          {
+            "code": "1211.1.1",
+            "role": "accounting manager"
+          },
+          {
+            "code": "2411.1",
+            "role": "accountant"
+          },
+          {
+            "code": "3352.2",
+            "role": "tax inspector"
+          }
+        ]
+      },
+      {
+        "id": "nursing",
+        "family_rank": null,
+        "target_role_rank": null,
+        "seconds": 0.259,
+        "roles": [
+          {
+            "code": "5329.1",
+            "role": "hospital porter"
+          },
+          {
+            "code": "2262.1.2.1",
+            "role": "hospital pharmacist"
+          },
+          {
+            "code": "5321.1.1",
+            "role": "nurse assistant"
+          },
+          {
+            "code": "5321.1",
+            "role": "healthcare assistant"
+          },
+          {
+            "code": "8322.5",
+            "role": "patient transport services driver"
+          }
+        ]
+      },
+      {
+        "id": "teaching",
+        "family_rank": 2,
+        "target_role_rank": 2,
+        "seconds": 0.181,
+        "roles": [
+          {
+            "code": "5312.2",
+            "role": "primary school teaching assistant"
+          },
+          {
+            "code": "2341.1",
+            "role": "primary school teacher"
+          },
+          {
+            "code": "2352.1.5",
+            "role": "special educational needs teacher primary school"
+          },
+          {
+            "code": "2352.1",
+            "role": "special educational needs teacher"
+          },
+          {
+            "code": "2352.1.1",
+            "role": "adult literacy teacher"
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.389,
+        "roles": [
+          {
+            "code": "2166.9",
+            "role": "graphic designer"
+          },
+          {
+            "code": "7321.1",
+            "role": "prepress technician"
+          },
+          {
+            "code": "7321.1.1",
+            "role": "imagesetter"
+          },
+          {
+            "code": "7321.1.6",
+            "role": "typesetter"
+          },
+          {
+            "code": "7321.1.3",
+            "role": "prepress operator"
+          }
+        ]
+      },
+      {
+        "id": "mechanical",
+        "family_rank": 1,
+        "target_role_rank": null,
+        "seconds": 0.22,
+        "roles": [
+          {
+            "code": "3115.1",
+            "role": "mechanical engineering technician"
+          },
+          {
+            "code": "3118.3.11",
+            "role": "mechanical engineering drafter"
+          },
+          {
+            "code": "2152.1.12",
+            "role": "power electronics engineer"
+          },
+          {
+            "code": "2144.1.5",
+            "role": "engine designer"
+          },
+          {
+            "code": "2144.1.7",
+            "role": "fluid power engineer"
+          }
+        ]
+      },
+      {
+        "id": "civil",
+        "family_rank": 1,
+        "target_role_rank": null,
+        "seconds": 0.21,
+        "roles": [
+          {
+            "code": "3112.1",
+            "role": "civil engineering technician"
+          },
+          {
+            "code": "2142.1.9",
+            "role": "transport engineer"
+          },
+          {
+            "code": "9312.1",
+            "role": "civil engineering worker"
+          },
+          {
+            "code": "7114.1",
+            "role": "concrete finisher"
+          },
+          {
+            "code": "3118.3.4",
+            "role": "civil drafter"
+          }
+        ]
+      },
+      {
+        "id": "cooking",
+        "family_rank": 2,
+        "target_role_rank": 5,
+        "seconds": 0.191,
+        "roles": [
+          {
+            "code": "9411.2",
+            "role": "quick service restaurant crew member"
+          },
+          {
+            "code": "3434.1.3",
+            "role": "private chef"
+          },
+          {
+            "code": "5120.1.1",
+            "role": "diet cook"
+          },
+          {
+            "code": "9411.1",
+            "role": "pizzaiolo"
+          },
+          {
+            "code": "5120.1",
+            "role": "cook"
+          }
+        ]
+      },
+      {
+        "id": "electrical",
+        "family_rank": 1,
+        "target_role_rank": 2,
+        "seconds": 0.216,
+        "roles": [
+          {
+            "code": "7411.1.1.1",
+            "role": "domestic electrician"
+          },
+          {
+            "code": "7411.1",
+            "role": "electrician"
+          },
+          {
+            "code": "8212.2",
+            "role": "electrical equipment assembler"
+          },
+          {
+            "code": "7412.8",
+            "role": "marine electrician"
+          },
+          {
+            "code": "7411.1.2",
+            "role": "electric meter technician"
+          }
+        ]
+      },
+      {
+        "id": "hr",
+        "family_rank": 1,
+        "target_role_rank": 4,
+        "seconds": 0.218,
+        "roles": [
+          {
+            "code": "2423.6",
+            "role": "recruitment consultant"
+          },
+          {
+            "code": "4416.1",
+            "role": "human resources assistant"
+          },
+          {
+            "code": "2423.5",
+            "role": "occupational analyst"
+          },
+          {
+            "code": "2423.3",
+            "role": "human resources officer"
+          },
+          {
+            "code": "1212.2",
+            "role": "human resources manager"
+          }
+        ]
+      },
+      {
+        "id": "database",
+        "family_rank": 1,
+        "target_role_rank": 1,
+        "seconds": 0.229,
+        "roles": [
+          {
+            "code": "2521.1",
+            "role": "database administrator"
+          },
+          {
+            "code": "3511.1",
+            "role": "data centre operator"
+          },
+          {
+            "code": "3433.2",
+            "role": "big data archive librarian"
+          },
+          {
+            "code": "1330.1",
+            "role": "chief data officer"
+          },
+          {
+            "code": "2521.3",
+            "role": "database developer"
+          }
+        ]
+      }
+    ]
+  }
+}

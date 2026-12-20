@@ -10,6 +10,7 @@ RUN npm ci
 
 # Copy application code
 COPY app ./app
+COPY components ./components
 COPY data/review_examples.json ./data/review_examples.json
 COPY data/edit_demo.json ./data/edit_demo.json
 COPY lib ./lib

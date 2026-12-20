@@ -1,5 +1,46 @@
 # Work history
 
+### 2026-12-20 — Complete career, UI and cache handoff packaged for testing branch
+
+- The user authorized committing and pushing all current changes to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local identity, explicit challenge remote and unchanged fetched parent `da81746`; publication can fast-forward without rewriting shared history.
+- Included the career/evidence implementation, hero refinements and screenshots, private-access visibility, cache configuration, UI dependencies and component structure, updated task/plan/context, all four reports and fictional evaluation/regression artifacts. Local `.env`, datasets, model weights, temporary PDFs and raw logs stay excluded.
+- Checked recorded career implementation hashes against current source and retained the original evaluation provenance and limitations. The active handoff now gives the next-machine setup and remaining release tasks. This packaging step does not claim a new model benchmark or public deployment; verify the commit and remote ref after the push.
+
+### 2026-12-20 — Hero badge removed and preview moved below the first screen
+
+- Followed screenshot feedback: removed the small top announcement pill and gave the introduction viewport-aware minimum height so the preview begins below the initial screen instead of being partly visible at its edge. Kept the aurora, buttons and all workspace actions.
+- Refreshed only the frontend and checked lint, TypeScript, production build and responsive browser placement. Evidence is appended to the [hero report](../reports/2026-12-20-hero-refinement.md). Local and unpushed.
+
+### 2026-12-20 — Landing hero refined from visual references
+
+- Preserved the liked aurora and metallic buttons; added a centered headline with a serif accent, clear workspace/sample actions, an interactive fictional before/after specimen and subtle floor grid. The complete original workspace remains below. Privacy details and capability indicators remain visible there; the original four examples and all tools remain.
+- Verified callback behavior, source preservation, sample loading, keyboard preview switching, real analysis, graphs and PDF export with exact source text. Corrected decorative-grid overflow found during responsive inspection. See [hero evidence](../reports/2026-12-20-hero-refinement.md) and the updated [UI guide](reference/UI_COMPONENTS.md).
+- Rebuilt only the main frontend; no new dependencies, backend/model changes, extra containers, commit or push.
+
+### 2026-12-20 — Aurora landing, glass surfaces and metallic primary actions
+
+- Integrated the requested aurora reference into the existing Analyze view with restrained glass surfaces and monochrome metallic Analyze/PDF buttons. Preserved all application tools, source content and layout order. Added reusable `components/ui` primitives, shadcn-compatible aliases/configuration, the standard class helper, Motion dependency and a Tailwind 4 adaptation. Updated Docker inputs and lint coverage for the new folder.
+- Lint, TypeScript, native/Docker production builds and PDF checks passed. Browser checks covered desktop/tablet/mobile, reduced motion, high-contrast mode, keyboard focus, sample/analysis/graphs/navigation, PDF contents and session clear. Saved [visual evidence](../reports/2026-12-20-aurora-interface.md) and [setup guidance](reference/UI_COMPONENTS.md).
+- Refreshed only the main frontend; backend, Ollama and model-cache selection remain unchanged. No extra containers, data deletion, commit or push.
+
+### 2026-12-20 — Resumed and completed Ollama cache recovery
+
+- On explicit user instruction, resumed the paused task. Reconnected the main Ollama service to the intact original `resume-screen_ollama_data` cache; retained the empty testing volume and all data. Added optional Compose volume-name/external settings with safe project-local defaults, example configuration and startup guidance. Local `.env` selects the existing external cache and remains ignored.
+- Verified model/API availability, a real three-reviewer response in 148.26 seconds, accepted-edit PDF export in 0.05 seconds while inference remained pending, enabled browser model controls and repeat startup retaining the same container/cache. Ollama reports partial CPU/GPU processing on the RTX 4050. All three main services remain healthy; no downloads, volume deletion or additional containers. See [recovery evidence](../reports/2026-12-20-ollama-cache-recovery.md).
+- Career improvements, landing cleanup and all associated source/docs remain local, uncommitted and unpushed. Broader independent validation and public deployment are still separate pending tasks; salary expansion remains excluded.
+
+### 2026-12-20 — Hide optional access controls on the landing page
+
+- The user requested a clearer landing page. The main workspace now renders Private deployment access only when `/health` explicitly reports `authentication_required: true`. The token field, in-memory handling and session clearing remain available for protected deployments.
+- Lint, TypeScript and the frontend Docker production build passed. Rebuilt only the frontend. Browser checks verified the section is absent on the normal local page at desktop 1440/mobile 390 widths, appears for a mocked protected-backend health response, retains its password input and clears with the session. Neither width overflowed. No backend authentication configuration, Ollama volume or remote branch was changed; the paused cache-mount issue remains pending.
+
+### 2026-12-20 — Career recommendations improved; salary expansion removed from scope
+
+- Added full-catalog IDF retrieval and bounded essential-skill evidence to optional MiniLM career ranking. Split activity excerpts, skill mentions, learning-only statements and missing evidence; retained source quotes, target/current role selection and the separate historical GraphSAGE explorer. Work activities inform retrieval; tenure and credentials remain unverified.
+- Added a standard-library CPU fallback and a read-only public-catalog Compose override, so the existing main Docker stack can offer career matching without new ML dependencies. Rebuilt the same frontend/API/Ollama services and preserved all existing features, models and data.
+- Compared the frozen original retriever, hybrid and CPU fallback on 12 fictional development cases, checked source/learning/contact invariants and exercised the full browser flow. Recorded [career evidence and limitations](../reports/2026-12-20-career-recommendations.md).
+- Removed expanded India salary coverage from active plans and pending scope as requested; the existing 28 references, salary API and benchmark import remain. No commit or push was requested or performed for this batch.
+
 ### 2026-12-20 — Complete testing-branch handoff prepared
 
 - The user authorized committing and pushing the complete implementation to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local author and committer settings and fetched the challenge branch before preparing the commit.

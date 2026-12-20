@@ -8,7 +8,7 @@ Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksfor
 
 [Quick start](#run-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
 
-![CareerLens with its familiar tabs and integrated improvements](.AI/reports/media/restored-interface-desktop.png)
+![CareerLens landing hero with the retained full workspace below](.AI/reports/media/hero-refinement-desktop.png)
 
 ## What you can do
 
@@ -17,7 +17,7 @@ Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksfor
 | Compare a résumé with a role | Start with pasted text, a PDF, or a built-in example. Review matched skills, gaps, required and preferred qualifications, and excerpts from the résumé. |
 | Request local AI feedback | Get ATS structure, technical evidence, and recruiter clarity perspectives from Gemma. The app checks quoted evidence against the source. |
 | Revise and export | Compare each suggested edit with the original, apply selected changes, and rerun the comparison. Download a paginated PDF or plain text. |
-| Explore related roles | Compare demonstrated skills with ESCO occupation profiles when the local career index is installed. |
+| Explore related roles | Rank ESCO occupations using work activities and skill evidence. Distinguish applied activities, skill mentions and learning interests, inspect source quotes and gaps, or compare a specific target. Local MiniLM adds semantic retrieval when installed. |
 | Compare an offer in India | Check a salary offer against dated references or a local benchmark. The comparison accounts for INR units, experience bands, and base pay versus total compensation. [Salary reference details](.AI/context/reference/SALARY_REFERENCES.md). |
 
 The score is the share of recognized job skills found in the résumé. Context such as proficiency, negation, and required versus preferred qualifications is shown alongside it. Treat the score as an aid for reviewing the documents. The project has no validated hiring probability or employer ATS benchmark.
@@ -55,6 +55,19 @@ Then run the model initializer in the foreground:
 The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. Use **Request local Gemma review** in the main workspace, or **Refresh connection** at `/local` to inspect readiness. The first review can spend time loading the model. Editing and export remain available during the separate review.
 
 Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
+
+To reuse an existing Docker model cache after changing the Compose project name, set `OLLAMA_VOLUME_NAME` to its exact volume name and `OLLAMA_VOLUME_EXTERNAL=true` in your local `.env` before starting Ollama. For example, this laptop reuses `resume-screen_ollama_data`. External mode requires that volume to exist, preventing a misspelled name from silently creating an empty cache. Leave the name blank and external mode false for a new installation. These settings persist across container rebuilds; avoid `down -v` when retaining models.
+
+### Add offline career matching
+
+Acquire the public ESCO profiles explicitly using the project's Python environment:
+
+```powershell
+.\.venv\Scripts\python.exe data/acquire_career_profiles.py
+docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml up -d --build --wait
+```
+
+The override mounts the existing `Datasets/esco` directory read-only. Career matching works on CPU without an API key, GPU, NumPy or language model. Add `--profile ai` before `up` to also start local Ollama on the GPU laptop. Native installations with the existing MiniLM encoder and matching career index use hybrid retrieval automatically. Public taxonomy files are not included in Git; acquisition retains provenance and checksums. See the [career validation report](.AI/reports/2026-12-20-career-recommendations.md) for measured development results and limitations.
 
 ## Run locally
 
@@ -110,11 +123,13 @@ Résumé and job-description analysis run within the local stack. Job import ret
 
 The public configuration exposes a bounded allowlist for the complete CPU interface and blocks arbitrary PDF export, local model generation/review and API documentation. Research controls stay visible with actual asset availability. Its typed-edit auditor approves only supported transformations. An unfamiliar paraphrase is marked **Needs review**; detected differences receive individual explanations. Existing signed model proposals retain their separate validation path. Independent accuracy and usability studies remain pending.
 
-The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Optional semantic retrieval, career matching, and trained research features require additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the reference available for the role and experience band.
+The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Career matching requires public occupation profiles and has a CPU fallback; optional semantic retrieval and trained research features require their additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the existing reference available for the role and experience band; expanded India salary coverage is outside the current scope.
 
 See [current capabilities](.AI/context/WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md), [data provenance](.AI/context/reference/DATA_SOURCES.md), and [validation gaps](.AI/context/gaps-and-next-steps.md).
 
 ## Development
+
+Reusable UI lives in `components/ui/`, with global styles in `app/globals.css` and `@/` imports mapped to the repository root. The landing page uses a local CSS aurora, subtle glass surfaces and shared metallic action buttons. See the [UI integration guide](.AI/context/reference/UI_COMPONENTS.md) for component props, shadcn-compatible setup and reduced-motion behavior.
 
 ```powershell
 npm test

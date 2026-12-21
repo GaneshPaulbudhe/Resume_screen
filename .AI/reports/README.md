@@ -2,6 +2,8 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Shared site theme](2026-12-20-site-theme.md) | General glass/metallic styling across maintained pages, hero-only aurora, responsive and retained workflow checks |
+| [Responsive floating header](2026-12-20-floating-header.md) | Scroll thresholds, 250 ms transition, stable layout, compact mobile menu and actual Chrome zoom checks |
 | [Landing hero refinement](2026-12-20-hero-refinement.md) | Centered hero, working workspace/sample actions, interactive fictional edit specimen and responsive workflow checks |
 | [Aurora interface integration](2026-12-20-aurora-interface.md) | Aurora/glass/metallic styling, shared UI setup, responsive/reduced-motion checks and preserved PDF workflow |
 | [Ollama cache recovery](2026-12-20-ollama-cache-recovery.md) | Persistent original-cache selection, live Gemma review, concurrent PDF export, GPU observation and repeat startup |

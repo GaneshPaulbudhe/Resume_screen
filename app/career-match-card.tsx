@@ -19,14 +19,14 @@ export default function CareerMatchCard({ role, semantic }: { role: CareerMatch;
     <h4 className="mt-4 font-medium">Evidence in your resume</h4>
     {role.matched_skills.length ? role.matched_skills.map(skill => <div key={`${skill.priority}-${skill.uri}`} className="mt-3">
       <p>{skill.name} · {skill.priority} · {skill.status === 'applied' ? 'activity described' : 'mentioned only'}</p>
-      {skill.evidence.map((quote, i) => <blockquote key={i} className="border-l-2 pl-3 text-neutral-600 mt-1 break-words">{quote}</blockquote>)}
+      {skill.evidence.map((quote, i) => <blockquote key={i} className="theme-evidence border-l-2 pl-3 text-neutral-600 mt-1 break-words">{quote}</blockquote>)}
     </div>) : <p className="mt-2 text-neutral-500">No direct taxonomy skill matches; inspect the role before pursuing it.</p>}
     <a href={`https://esco.ec.europa.eu/en/classification/occupation?uri=${encodeURIComponent(role.source_uri)}`} target="_blank" rel="noopener noreferrer" className="block underline mt-3">Occupation requirements source</a>
     <h4 className="mt-4 font-medium">Requirements to verify or develop</h4>
     {role.development.length ? <ul className="list-disc pl-5 mt-2 space-y-1">{role.development.map(skill => <li key={skill.uri}>{skill.name}{skill.status === 'learning' ? ' · learning only' : ''}</li>)}</ul> : <p className="mt-2">Each essential skill has a source mention or activity. Confirm depth, tenure and credentials separately.</p>}
     {!!role.learning_skills?.length && <details className="mt-4">
       <summary className="cursor-pointer">Learning interests — excluded from positive skill evidence</summary>
-      {role.learning_skills.map(skill => <div key={`${skill.priority}-${skill.uri}`} className="mt-3"><p>{skill.name}</p>{skill.learning_evidence?.map((quote, i) => <blockquote key={i} className="border-l-2 pl-3 text-neutral-600 mt-1">{quote}</blockquote>)}</div>)}
+      {role.learning_skills.map(skill => <div key={`${skill.priority}-${skill.uri}`} className="mt-3"><p>{skill.name}</p>{skill.learning_evidence?.map((quote, i) => <blockquote key={i} className="theme-evidence border-l-2 pl-3 text-neutral-600 mt-1">{quote}</blockquote>)}</div>)}
     </details>}
     {role.optional_skills.length > 0 && <details className="mt-4"><summary className="cursor-pointer">Optional skills</summary><ul className="list-disc pl-5 mt-2">{role.optional_skills.map(skill => <li key={skill.uri}>{skill.name}</li>)}</ul></details>}
   </details>

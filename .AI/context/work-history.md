@@ -1,5 +1,35 @@
 # Work history
 
+### Testing-branch delivery — floating header, shared theme and portable specification
+
+- Packaged all pending UI changes, root `theme.md`, updated task/context records, two verification reports and nine screenshots for the user-authorized `challenge/codex/testing` push. The fetched remote matched parent `f2cef86`; no history rewrite is required.
+- Confirmed repository-local Ganesh Paulbudhe author identity and explicit GaneshPaulbudhe challenge remote. Author and committer are selected explicitly for the delivery commit; other projects and global Git settings are unchanged.
+- Re-ran ESLint and TypeScript successfully. Prior browser, zoom, production-build and standalone-preview evidence remains in the reports with its original limits. No new model benchmark or public deployment is claimed.
+- The active handoff now covers the current delivery and safe next-machine pull. Confirm the containing commit against the remote ref after pushing; historical local/unpushed notes below describe their original task time.
+
+### 2026-12-20 — Portable theme reference created
+
+- Created root `theme.md` as a self-contained theme specification with source-derived colors/styles, typography and spacing, hero-only aurora, centered floating navigation, mobile/reduced-motion behavior, complete dependency-free CSS/HTML/JavaScript and optional framework/font integration guidance.
+- Extracted its code fences into an ignored standalone preview. Chromium checks passed at 320/390/768/1440 pixels without overflow, including header centering, sample switching, field focus, button/reset behavior and Escape dismissal. Code-fence/JavaScript syntax and self-contained CSS-variable/asset checks passed. System-font fallback is documented; exact Noto Sans metrics require an optional font installation.
+- Mapped the file in project context. No application implementation, runtime configuration, model data, commit or push was changed by this documentation task.
+
+### 2026-12-20 — General theme extended throughout the site
+
+- Followed the user's clarification to keep the aurora hero-specific. Applied shared glass/card, border, shadow, input, evidence, heading and metallic/secondary button styles to the main tools, guest workspace, review flow and optional supporting panels. Preserved semantic status colors and opaque document inputs.
+- Lint, TypeScript, native/Docker builds, responsive screens and existing workflow checks passed. Verified unchanged supporting callbacks, five career matches, 28 salary references, accurate main/guest PDF content, undo/clear and review progress round-trip. Saved [theme evidence](../reports/2026-12-20-site-theme.md) and screenshots.
+- Refreshed only the main frontend; no new dependencies, backend/model changes, additional containers, commit or push.
+
+### 2026-12-20 — Centered desktop tabs restored
+
+- Followed the user's correction to center Analyze/Results/Graphs/Resume in both expanded and floating headers. Moved desktop navigation into the middle of an equal-sided grid; logo and Clear session remain left/right. Retained scroll thresholds, transitions, layout stability and compact mobile menu.
+- Lint, TypeScript, Docker production build, desktop centering/no-overlap checks and actual Chrome 100/125/150/200% zoom passed. Mobile order/navigation/menu closure still work. Updated [header evidence](../reports/2026-12-20-floating-header.md) and screenshots. Only the frontend was refreshed; no push performed.
+
+### 2026-12-20 — Responsive floating workspace header
+
+- Added a full-width top header that becomes a centered compact surface at 64 pixels of scroll and expands below 32. Preserved section order, colors, typography and active states; links stay right-aligned. A permanent 80-pixel page slot prevents content jumps. Compact mobile navigation and Clear session share the same floating surface, with disclosure/keyboard/dismissal handling.
+- Lint, TypeScript, native/Docker builds and browser checks passed. Seven viewport widths, transition sampling, hysteresis and actual Chrome 100/125/150/200% zoom confirmed centering and no overflow. Mobile analysis/graphs/PDF/navigation/reset preserved the source; see [header evidence](../reports/2026-12-20-floating-header.md).
+- Refreshed only the main frontend and restored the browser's original zoom. No new dependencies, backend/model changes, commit or push. Parent publication remains `f2cef86`.
+
 ### 2026-12-20 — Complete career, UI and cache handoff packaged for testing branch
 
 - The user authorized committing and pushing all current changes to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local identity, explicit challenge remote and unchanged fetched parent `da81746`; publication can fast-forward without rewriting shared history.

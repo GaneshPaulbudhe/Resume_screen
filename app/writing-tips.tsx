@@ -21,10 +21,10 @@ export default function WritingTips({ headers }: { headers: Record<string, strin
     } catch(e) { if (!isCancelled(e)) setError(e instanceof Error ? e.message : 'Optional tips failed.') }
     finally { if (version === requests.version.current) setBusy(false) }
   }
-  return <section className="border border-neutral-200 rounded-lg p-5 space-y-3 text-sm">
+  return <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3 text-sm">
     <h3 className="font-medium">General AI Writing Tips</h3><p className="text-neutral-500">Optional Gemini tips use fixed general prompts. Your résumé, job description and edits are excluded. Tips cannot approve changes or alter coverage.</p>
-    <label className="block">Writing topic<select aria-label="Writing topic" value={topic} onChange={e => { requests.cancel(); setBusy(false); setText(''); setError(''); setTopic(e.target.value) }} className="block w-full border border-neutral-200 rounded-md p-2 mt-2"><option value="evidence">Describe demonstrated skills</option><option value="supporting-role">Describe a supporting contribution</option><option value="metrics">Preserve metrics and qualifiers</option></select></label>
-    <button className="border border-neutral-200 rounded-md px-4 py-2 disabled:opacity-40" disabled={!available || busy} onClick={generate}>{busy ? 'Requesting guidance…' : 'Get general AI tips'}</button>
+    <label className="block">Writing topic<select aria-label="Writing topic" value={topic} onChange={e => { requests.cancel(); setBusy(false); setText(''); setError(''); setTopic(e.target.value) }} className="theme-field block w-full border border-neutral-200 rounded-md p-2 mt-2"><option value="evidence">Describe demonstrated skills</option><option value="supporting-role">Describe a supporting contribution</option><option value="metrics">Preserve metrics and qualifiers</option></select></label>
+    <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 disabled:opacity-40" disabled={!available || busy} onClick={generate}>{busy ? 'Requesting guidance…' : 'Get general AI tips'}</button>
     {!available && <p className="text-xs text-neutral-500">Disabled until provider eligibility and an unbilled free-tier account/model are verified. All core features remain available.</p>}
     {text && <p className="whitespace-pre-wrap">{text}</p>}{error && <p role="alert">{error} You can retry.</p>}
   </section>

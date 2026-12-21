@@ -1,5 +1,21 @@
 # Active task handoff
 
+## Current testing-branch delivery
+
+- **Scope:** centered responsive floating header, compact mobile navigation, shared site theme with hero-only aurora, root `theme.md`, both verification reports and nine screenshots. Existing application features and backend/model configuration are preserved.
+- **Publication:** packaged on `codex/testing` for the authorized push to `challenge` (`GaneshPaulbudhe/Resume_screen`), with Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>` as author and committer. Parent: `f2cef86e561c9e492e69e3f5df2abac55d7fb7bd`. Resolve the delivery SHA with `git log -1 --format=%H -- theme.md` and compare it with `git ls-remote challenge refs/heads/codex/testing` before treating publication as confirmed.
+- **Verification:** lint and TypeScript passed again during packaging. Prior native/Docker builds, browser workflows, responsive/zoom checks and the extracted standalone theme preview are documented in the header/theme reports. This push does not constitute a new model benchmark or deployment acceptance.
+- **Next machine:** preserve any local changes, switch to `codex/testing`, then run `git pull --ff-only challenge codex/testing`. No history rewrite or reset is required. The dependency manifest is unchanged by this batch. Rebuild/restart that machine's frontend to use the updated interface; preserve its own environment and model-cache configuration.
+- **Remaining:** independent career/usefulness validation and release/submission items below remain Partial or Blocked. No features are removed and expanded salary coverage remains outside scope.
+
+**Portable theme reference:** root [theme.md](../../../theme.md) now contains the complete reusable visual specification and standalone CSS/HTML/JavaScript, with hero-only aurora, centered floating navigation, mobile rules and framework/font guidance. Its extracted preview passed responsive and interaction checks. This documentation addition changes no app runtime and is included in the current delivery.
+
+**Latest local task — general site theme:** applied shared glass surfaces, soft borders/shadows, consistent headings/fields and metallic primary controls across the main tools, guest and review flows. The user explicitly kept aurora animation limited to the hero. Existing features, centered floating header and mobile menu remain. Lint/type/build, responsive layouts, career/salary, export/edit/undo/reset and review progress checks passed; see the [theme report](../../reports/2026-12-20-site-theme.md). Included in the current delivery.
+
+**Latest header correction:** the user requested the four desktop tabs centered again. They are now centered in both full-width and floating states using equal outer grid columns. Compact mobile navigation, scroll thresholds and animation remain. Desktop/mobile and actual Chrome zoom checks passed; see the header report. Included in the current delivery.
+
+**Current local task — floating header complete:** on published parent `f2cef86`, added the responsive full-width/floating navigation with 64/32-pixel thresholds, 250 ms transitions and a compact mobile menu. Existing functionality is preserved. Seven viewport widths, actual Chrome zoom, stable-layout sampling, keyboard/dismissal and mobile PDF workflow passed; see the [header report](../../reports/2026-12-20-floating-header.md). Only the frontend was refreshed. Included in the current delivery; the older delivery below refers to the previous published batch.
+
 ## Complete testing-branch delivery — 20 December 2026
 
 - **Branch and remote** — `codex/testing` tracks `challenge/codex/testing` at `https://github.com/GaneshPaulbudhe/Resume_screen.git`. The user authorized committing and pushing the entire current batch with Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>` as author and committer. The fetched parent is `da81746b28f42275db9601cf3e6b5bed60350615`. Identify this handoff's containing commit with `git log -1 --format=%H -- .AI/tasks/active/TASK.md`; verify the remote ref before treating publication as complete.

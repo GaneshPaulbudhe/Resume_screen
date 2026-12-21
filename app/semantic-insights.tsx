@@ -7,7 +7,7 @@ export type SemanticReport = {
   synthetic_calibration?: {synthetic_label_estimate:number;note:string;test_brier:number;test_ece:number}|null
 }
 export default function SemanticInsights({report}:{report:SemanticReport}) {
-  return <section className="border border-neutral-200 rounded-lg p-5 space-y-3">
+  return <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3">
     <h3 className="font-medium">Experimental Semantic Similarity</h3><p className="text-sm">{report.available ? report.similarity : report.reason}</p><p className="text-xs text-neutral-500">{report.note}</p>
     {Object.entries(report.entity_graphs ?? {}).map(([name,graph])=><details key={name} className="text-sm"><summary className="cursor-pointer">{name} entity graph and observed relationships</summary><div className="mt-3 space-y-2">{graph.nodes.map((node,i)=><p key={i}>{i+1}. {node.kind} · {node.name}<span className="block text-xs text-neutral-500">“{node.quote}” · offsets {node.start}–{node.end} · {node.method}</span></p>)}{graph.relations.map((edge,i)=><p key={i} className="text-xs text-neutral-500">Node {edge.source+1} → {edge.target+1}: {edge.kind.replaceAll('_',' ')}</p>)}</div></details>)}
     {Object.entries(report.attention ?? {}).map(([name,chunks])=><details key={name}><summary className="text-sm cursor-pointer">{name} model attention (not causal attribution)</summary>{chunks.map((chunk,i)=><p key={i} className="text-sm mt-2">{chunk.attention.toFixed(3)} · {chunk.quote}</p>)}</details>)}

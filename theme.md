@@ -13,7 +13,8 @@ For an immediate standalone preview, create `theme-preview.html`, paste section 
 - White canvas; charcoal text and primary actions; restrained blue-gray borders and shadows. Avoid applying an animated background to tools, forms or every route.
 - Lightly translucent cards have a faint cool tint and a crisp one-pixel border. Keep inputs and document text opaque. Glass should not distort or reduce text readability.
 - Metallic pill buttons identify primary actions. Glass pills are secondary. Underlined text is tertiary. Native disabled, loading and focus states must remain meaningful.
-- Use a readable sans-serif for body, navigation and controls. Add a short italic serif phrase only to the hero headline. One clear page title; no repeated category badge above it.
+- Use a readable sans-serif for body, navigation and controls. Reserve a short italic serif phrase for the hero or a key introductory headline. One clear page title; no repeated category badge above it.
+- For paired document inputs, use a single editor surface per document, an integrated mode toolbar, sans-serif text and a word-count footer. Keep secondary experimental settings in an accessible disclosure with their availability and validation explanations.
 - Center the hero with generous space. Place the example card below the first screen, not half-visible at its edge. Keep the complete application workspace below it and offer a direct action to reach it.
 - Keep success, warning and rejection colors distinct. Never recolor a warning as an ordinary neutral card or hide it to make a screen look cleaner.
 - Show only truthful trust statements and metrics. Label fictional previews. Do not carry CareerLens-specific privacy or validation claims into a different product without implementing them.
@@ -280,9 +281,19 @@ a { color: inherit; text-decoration: none; }
 .hero-steps span { display: inline-flex; align-items: center; gap: 7px; }
 .hero-steps i { width: 3px; height: 3px; border-radius: 50%; background: #c5c9d6; }
 .workspace-anchor { scroll-margin-top: 112px; padding-top: 35px; border-top: 1px solid #edf0f6; }
-.workspace-introduction h2 { font-size: 24px; font-weight: 500; letter-spacing: -0.04em; color: #24262d; }
-.workspace-introduction p { font-size: 13px; color: #6a6e77; margin-top: 6px; }
-.workspace-privacy { max-width: 830px; font-size: 11px; color: #626774; line-height: 1.8; }
+.workspace-start { display: grid; justify-items: center; gap: 24px; max-width: 800px; margin-inline: auto; padding: 8px 0 12px; text-align: center; }
+.workspace-introduction h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.25; color: #242733; text-wrap: balance; }
+.workspace-introduction h2 span { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; color: #363a4b; white-space: nowrap; }
+.workspace-introduction p { font-size: 14px; color: #6a6e77; margin-top: 12px; line-height: 1.7; }
+.workspace-capabilities { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.workspace-capability { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-panel); box-shadow: inset 0 1px 0 #fff; font-size: 11px; }
+.workspace-capability svg { flex-shrink: 0; }
+.workspace-privacy { max-width: 680px; font-size: 12px; color: #626774; line-height: 1.85; text-wrap: pretty; }
+.workspace-samples { display: flex; justify-content: center; min-width: 0; max-width: 100%; }
+.workspace-sample-anchor { position: relative; min-width: 0; max-width: 100%; }
+.workspace-sample-trigger { min-height: 44px; padding-inline: 22px; font-size: 13px; }
+.workspace-sample-trigger svg { flex-shrink: 0; }
+.workspace-sample-options { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); z-index: 10; width: 290px; max-width: calc(100vw - 48px); margin-top: 10px; overflow: hidden; text-align: left; }
 
 .premium-header {
   background: rgba(255, 255, 255, 0.9);
@@ -424,7 +435,10 @@ a { color: inherit; text-decoration: none; }
   .hero-steps span { gap: 4px; }
   .hero-steps svg { width: 12px; height: 12px; }
   .hero-steps i { display: none; }
-  .workspace-introduction h2 { font-size: 22px; }
+  .workspace-start { gap: 20px; }
+  .workspace-introduction h2 { font-size: 26px; }
+  .workspace-introduction p { font-size: 13px; }
+  .workspace-capabilities { gap: 8px; }
 }
 
 .entity-graph { min-width: 0; display: grid; gap: 16px; }
@@ -591,7 +605,7 @@ Use the CSS above and the script below in the marked locations. Replace the mono
       </div>
     </section>
     <section id="surfaces" class="theme-demo-section"><h2 class="theme-section-title">Surfaces and states.</h2><div class="theme-panel"><p class="theme-demo-muted">Use metallic for primary actions, glass for secondary actions, and text for tertiary actions.</p><div class="theme-demo-actions"><button class="metallic-button" type="button" disabled>Unavailable</button><button class="theme-secondary" type="button" disabled>Unavailable</button><a href="#typography" style="text-decoration:underline">Typography details</a></div></div></section>
-    <section id="typography" class="theme-demo-section"><h2 class="theme-section-title">A restrained type system.</h2><div class="theme-panel theme-demo-stack"><h3>Sans-serif for everyday work.</h3><p class="theme-demo-muted">Use a serif accent for a short hero phrase, not for labels, controls, or entire paragraphs.</p><p style="font:italic 36px Georgia,serif;letter-spacing:-.045em">A little character.</p></div></section>
+    <section id="typography" class="theme-demo-section"><h2 class="theme-section-title">A restrained type system.</h2><div class="theme-panel theme-demo-stack"><h3>Sans-serif for everyday work.</h3><p class="theme-demo-muted">Use a serif accent for a short hero or introduction phrase, not for labels, controls, or entire paragraphs.</p><p style="font:italic 36px Georgia,serif;letter-spacing:-.045em">A little character.</p></div></section>
     <section id="examples" class="theme-demo-section"><h2 class="theme-section-title">Keep the distinction.</h2><div class="theme-panel"><p class="theme-demo-muted">Aurora is an optional hero treatment. This section and ordinary tools use the shared theme without animated backgrounds.</p><p class="theme-demo-note">This is a theme demonstration, not document analysis or a privacy guarantee.</p></div></section>
   </main>
   <script>/* Paste the JavaScript block here. */</script>

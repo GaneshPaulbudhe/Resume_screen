@@ -36,6 +36,10 @@ Follow the [proposed schedule](plan.md#proposed-schedule) toward submission on 1
 
 ## Current batch
 
+- **Approved document workspace, Implemented and verified locally.** Paired integrated editors, word counts, native PDF picker and advanced disclosure; original Analyze button retained exactly. Analyze-screen Gemma opt-in/automatic review removed; other features retained. Real analysis/PDF upload/job import/edit/undo/export and responsive checks passed. Optional-model fixture coverage is separate from unavailable stock-Docker inference. See [acceptance report](.AI/reports/2026-12-21-document-workspace.md). Included in the current authorized testing-branch delivery; see the active handoff to verify publication.
+
+- **Centered workspace introduction, Implemented and verified locally.** Heading, capability pills, privacy copy and sample control now share centered alignment and the general theme. Responsive dropdown, sample loading, keyboard, lint/type/build checks passed. See [theme evidence](.AI/reports/2026-12-20-site-theme.md#21-december-follow-up--centered-workspace-introduction). Included in the current authorized testing-branch delivery; see the active handoff to verify publication.
+
 - **Portable theme reference, Implemented and verified.** Root [theme.md](theme.md) includes complete dependency-free preview code, design values, integration guidance and responsive/accessibility rules. Extracted standalone checks passed; current app implementation is unchanged. Included in the current testing-branch delivery.
 
 - **General site theme, Implemented and verified locally.** Shared glass/card/control/heading styles now cover the main tools, guest and review workspaces; aurora remains hero-only. Existing workflows and status colors preserved. Responsive, analysis/edit/export, career/salary and review-progress checks passed; see [theme evidence](.AI/reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery.

@@ -30,3 +30,15 @@ No new dependencies or backend/model changes were introduced. Existing centered 
 Screenshots: [Results](media/site-theme-results.png), [Graphs](media/site-theme-graphs.png), [Resume](media/site-theme-resume.png), [mobile Resume](media/site-theme-resume-mobile.png), [guest](media/site-theme-guest.png), [review](media/site-theme-review.png).
 
 Optional research/model panels have the same explicit theme classes and pass type/lint/build checks, but their unavailable stock-Docker inference paths were not re-run for this visual-only task. Existing model provenance and validation limits remain unchanged. Main app: `http://localhost:3000`.
+
+## 21 December follow-up — centered workspace introduction
+
+Centered only the workspace introduction, capability labels, privacy explanation and sample selector. Added a restrained serif accent, outlined capability pills and the shared glass secondary control. The four sample choices and privacy wording remain intact; document cards stay left-aligned. The dropdown is centered beneath its trigger with a narrow-screen width constraint. `theme.md` mirrors the updated optional introduction styles.
+
+ESLint, TypeScript and the Docker frontend production build passed. Refreshed only the existing frontend service. Chromium checks at 320/390/768/1440 CSS pixels confirmed centered copy/button, no horizontal overflow and all four menu options inside the horizontal viewport. Sample selection populated both document fields and closed the menu at every width; keyboard Enter/Tab/Enter selection also passed. No page errors occurred. These are focused UI checks; no inference benchmark or new deployment acceptance was performed.
+
+Screenshots: [desktop](media/workspace-intro-centered-desktop.png), [mobile with open dropdown](media/workspace-intro-centered-mobile.png). Local/uncommitted on published parent `bc12421`; no push requested for this follow-up.
+
+## Publication follow-up — paired document workspace delivery
+
+The earlier centered-introduction follow-up is included with the approved paired document workspace in the current authorized `codex/testing` delivery on parent `bc12421`. The approved mockup supersedes its earlier sample-control placement. See the [new acceptance report](2026-12-21-document-workspace.md) for final behavior and verification limits. Earlier local/unpushed notes retain their original task-time meaning; use the active handoff for delivery/remote verification.

@@ -16,7 +16,7 @@ import { MetallicButton } from '@/components/ui/metallic-button'
 import { LandingIntro } from '@/components/landing-intro'
 import { WorkspaceHeader } from '@/components/workspace-header'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
-import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown } from 'lucide-react'
+import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown, AlignLeft, PanelsTopLeft, SlidersHorizontal, LockKeyhole } from 'lucide-react'
 
 type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
@@ -265,7 +265,6 @@ export default function CareerLens() {
   const [optimization, setOptimization] = useState<Optimization>(null)
   const [reviewMethod, setReviewMethod] = useState('Rule_Based')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [useAI, setUseAI] = useState(false)
   const [accessToken, setAccessToken] = useState('')
   const authHeaders: Record<string, string> = accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
   const [useSemantic, setUseSemantic] = useState(false)
@@ -293,7 +292,6 @@ export default function CareerLens() {
   const requests = usePrivateRequests()
   const statusRequests = usePrivateRequests()
   const options = {
-    useAI: useAI && !!systemStatus?.local_ai?.available,
     useSemantic: useSemantic && !!systemStatus?.semantic_model?.available,
     useResearch: useResearch && !!systemStatus?.capabilities?.job_wording_experiment,
     useEvidence: useEvidence && !!systemStatus?.capabilities?.semantic_evidence_retrieval,
@@ -337,7 +335,7 @@ export default function CareerLens() {
   const loadSample = (key: string) => {
     const sample = SAMPLE_DATASETS[key as keyof typeof SAMPLE_DATASETS]
     if (!sample) return
-    clearResults(); setPdfPassword(''); setUseAI(false)
+    clearResults(); setPdfPassword('')
     setResume(sample.resume); setJobDescription(sample.jd); setSelectedSample(key); setShowSampleMenu(false); setUploadMode('text'); setSelectedFile(null)
     if (key === 'editDemo') { setUseSemantic(false); setUseEvidence(false); setUseResearch(false) }
   }
@@ -385,16 +383,16 @@ export default function CareerLens() {
   const runAnalysis = async () => {
     if (uploadMode === 'pdf') { if (selectedFile && jobDescription.trim()) await runPDF(selectedFile); return }
     if (!resume.trim() || !jobDescription.trim()) return
-    const target = jobDescription, includeAI = options.useAI
+    const target = jobDescription
     resetResults(); setAnalyzedJob(target); const version = requests.version.current
     try {
       const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({ resume, jobDescription: target, ...options, useAI: false }) }, 90000)
-      if (applyData(response, data) && includeAI) void requestLocalReview(data.optimizedResume, target)
+      applyData(response, data)
     } catch (e) { showError(e, 'Analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
   const runPDF = async (file: File) => {
-    const target = jobDescription, includeAI = options.useAI
+    const target = jobDescription
     resetResults(); setAnalyzedJob(target); const version = requests.version.current
     try {
       const form = new FormData(); form.append('file', file); form.append('jobDescription', target)
@@ -402,7 +400,7 @@ export default function CareerLens() {
       form.append('useEvidence', String(options.useEvidence)); form.append('useOCR', String(useOCR && !!systemStatus?.capabilities?.ocr))
       form.append('pdfPassword', pdfPassword); setPdfPassword('')
       const { response, data } = await requests.json<AnalysisResponse>('/api/analyze-pdf', { method: 'POST', headers: authHeaders, body: form }, 90000)
-      if (applyData(response, data) && includeAI) void requestLocalReview(data.optimizedResume, target)
+      applyData(response, data)
       setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''
     } catch (e) { showError(e, 'PDF analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
@@ -453,6 +451,7 @@ export default function CareerLens() {
     } catch (e) { showError(e, 'PDF export failed') }
   }
 
+  const countWords = (value: string) => value.trim() ? value.trim().split(/\s+/u).length : 0
   const isOnline = systemStatus?.status === 'healthy'
   const sampleLabels: Record<string, string> = {
     editDemo: 'SQL reporting and safe edits', software_engineer: 'Software Engineer', data_scientist: 'Data Scientist', devops_engineer: 'DevOps Engineer' }
@@ -477,86 +476,103 @@ export default function CareerLens() {
             {systemStatus?.authentication_required === true && (<details className="text-xs text-neutral-500"><summary className="cursor-pointer">Private deployment access</summary><label className="block mt-2">Access token (only if required)<input type="password" autoComplete="off" value={accessToken} onChange={e => setAccessToken(e.target.value)} className="theme-field block border border-neutral-200 rounded-md p-2 mt-1 w-full max-w-md" /></label><p className="mt-2">Kept in memory for this page only. Use HTTPS outside local development.</p></details>)}
             <LandingIntro onStart={() => openWorkspace()} onSample={() => openWorkspace(true)} />
             <div id="resume-workspace" tabIndex={-1} className="workspace-anchor space-y-8">
+            <div className="workspace-start">
               <div className="workspace-introduction">
-                <h2>Let’s bring your next role into focus.</h2>
-                <p>Start with your résumé and the job you have in mind.</p>
+                <h2>Your next role, <span>in focus.</span></h2>
+                <p>Start with your experience and the role you have in mind.</p>
               </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {[{ icon: <Brain className="w-3.5 h-3.5" />, label: 'Skill Coverage', on: isOnline }, { icon: <Zap className="w-3.5 h-3.5" />, label: 'Local Gemma', on: systemStatus?.local_ai?.available }, { icon: <Network className="w-3.5 h-3.5" />, label: 'Entity Graphs', on: isOnline }, { icon: <Shield className="w-3.5 h-3.5" />, label: 'JD Phrase Screening', on: isOnline }].map(({ icon, label, on }, i) => (<div key={i} className={`flex items-center gap-1.5 text-xs ${on ? 'text-neutral-800' : 'text-neutral-500'}`}>{icon}{label}</div>))}
+              <div className="workspace-capabilities">
+                {[{ icon: <Brain className="w-3.5 h-3.5" />, label: 'Skill Coverage', on: isOnline }, { icon: <Network className="w-3.5 h-3.5" />, label: 'Entity Graphs', on: isOnline }, { icon: <Shield className="w-3.5 h-3.5" />, label: 'JD Phrase Screening', on: isOnline }].map(({ icon, label, on }, i) => (<div key={i} className={`workspace-capability ${on ? 'text-neutral-800' : 'text-neutral-500'}`}>{icon}{label}</div>))}
+              </div>
             </div>
 
-            <p className="workspace-privacy">Your documents are processed on this server. Work is kept in this tab without saved history; clear or reload to start fresh. Download before leaving. Local Gemma receives both documents only when you request its review.</p>
-
-            {/* Sample Dataset Selector */}
-            <div className="flex">
-              <div className="relative">
-                <button onClick={() => setShowSampleMenu(!showSampleMenu)} className="glass-button flex items-center gap-2 text-neutral-800 text-sm font-medium px-5 py-2.5 rounded-full">
-                  <Play className="w-3.5 h-3.5 text-neutral-500" />
-                  {selectedSample ? sampleLabels[selectedSample] : 'Try an example'}
-                  <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
-                </button>
-                {showSampleMenu && (
-                  <div className="absolute top-full mt-2 left-0 bg-white border border-neutral-200 rounded-md z-10 min-w-56 overflow-hidden">
-                    {Object.entries(sampleLabels).map(([key, label]) => (
-                      <button key={key} onClick={() => loadSample(key)} className="w-full text-left px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-3 border-b border-neutral-50 last:border-0">
-                        <div className="w-7 h-7 rounded-lg bg-neutral-100 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-neutral-500" /></div>
-                        <div><p className="font-medium">{label}</p><p className="text-xs text-neutral-500">Resume + Job Description</p></div>
+            <div className="document-workspace">
+              <div className="document-toolbar">
+                <h3><PanelsTopLeft size={15} aria-hidden="true" />Your documents</h3>
+                <div className="workspace-samples">
+                  <div className="workspace-sample-anchor">
+                    <button type="button" aria-expanded={showSampleMenu} aria-controls="workspace-sample-options" onClick={() => setShowSampleMenu(!showSampleMenu)} className="theme-secondary glass-button workspace-sample-trigger">
+                      <Play className="w-3.5 h-3.5 text-neutral-500" aria-hidden="true" />
+                      <span>{selectedSample ? sampleLabels[selectedSample] : 'Try an example'}</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-neutral-500" aria-hidden="true" />
+                    </button>
+                    {showSampleMenu && (
+                      <div id="workspace-sample-options" className="workspace-sample-options theme-panel">
+                        {Object.entries(sampleLabels).map(([key, label]) => (
+                          <button key={key} onClick={() => loadSample(key)} className="w-full text-left px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-3 border-b border-neutral-50 last:border-0">
+                            <div className="w-7 h-7 rounded-lg bg-neutral-100 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-neutral-500" /></div>
+                            <div><p className="font-medium">{label}</p><p className="text-xs text-neutral-500">Resume + Job Description</p></div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="document-editors">
+                <section className="document-editor" aria-labelledby="resume-editor-title">
+                  <div className="document-editor-header">
+                    <div className="document-editor-title">
+                      <span className="document-editor-icon"><FileText size={18} aria-hidden="true" /></span>
+                      <div><h3 id="resume-editor-title">Résumé</h3><p>Your experience, in your words.</p></div>
+                    </div>
+                    <div className="document-input-modes" aria-label="Resume input mode">
+                      {(['text', 'pdf'] as const).map(m => (<button type="button" key={m} aria-pressed={uploadMode === m} onClick={() => { if (uploadMode !== m) { clearResults(); setUploadMode(m); setSelectedFile(null); setPdfPassword('') } }}>{m === 'text' ? 'Paste text' : 'PDF'}</button>))}
+                    </div>
+                  </div>
+                  {uploadMode === 'text' ? (
+                    <textarea aria-label="Resume text" maxLength={50000} value={resume} onChange={e => { clearResults(); setResume(e.target.value) }} placeholder={'Paste your résumé here…\n\nInclude your experience, skills and projects.'} className="document-textarea" />
+                  ) : (
+                    <div className="document-upload-area">
+                      <button type="button" onClick={() => fileInputRef.current?.click()} className="document-upload-button">
+                        <Upload size={28} aria-hidden="true" />
+                        <span>{selectedFile ? selectedFile.name : 'Choose a PDF resume'}</span>
+                        <small>Click to browse · text PDFs up to 5 MB</small>
                       </button>
-                    ))}
+                      <input aria-label="PDF resume" ref={fileInputRef} type="file" accept=".pdf" onChange={e => {
+                        const f = e.target.files?.[0]; clearResults()
+                        if (!f) return
+                        if (!f.name.toLowerCase().endsWith('.pdf') || f.size > 5 * 1024 * 1024) { setError('Choose a PDF of 5 MB or smaller.'); setSelectedFile(null); return }
+                        setSelectedFile(f)
+                      }} className="hidden" />
+                    </div>
+                  )}
+                  {uploadMode === 'pdf' && <div className="document-pdf-options space-y-3 text-sm"><label className="flex gap-2"><input type="checkbox" disabled={!systemStatus?.capabilities?.ocr} checked={useOCR} onChange={e => setUseOCR(e.target.checked)} />Local OCR for scanned pages {systemStatus?.capabilities?.ocr ? '(review recognized text)' : '(not installed)'}</label><input aria-label="PDF password" type="password" autoComplete="off" maxLength={200} value={pdfPassword} onChange={e => setPdfPassword(e.target.value)} className="theme-field border border-neutral-200 rounded-md p-2 w-full" placeholder="PDF password, if needed (not stored)" /></div>}
+                  <div className="document-editor-footer">
+                    <span className="document-word-count"><AlignLeft size={13} aria-hidden="true" />{uploadMode === 'text' ? `${countWords(resume)} words` : selectedFile ? `${Math.max(1, Math.ceil(selectedFile.size / 1024))} KB selected` : 'No PDF selected'}</span>
+                    <span>Text or PDF · up to 5 MB</span>
                   </div>
-                )}
+                </section>
+                <section className="document-editor" aria-labelledby="job-editor-title">
+                  <div className="document-editor-header">
+                    <div className="document-editor-title">
+                      <span className="document-editor-icon"><Target size={18} aria-hidden="true" /></span>
+                      <div><h3 id="job-editor-title">Job description</h3><p>The opportunity you’re aiming for.</p></div>
+                    </div>
+                    <span className="document-role-label">Target role</span>
+                  </div>
+                  <textarea aria-label="Job description" maxLength={50000} value={jobDescription} onChange={e => { clearResults(); setJobDescription(e.target.value) }} placeholder={'Paste the job description here…\n\nInclude the responsibilities and requirements.'} className="document-textarea" />
+                  <JobBoard key={sessionKey} wordCount={countWords(jobDescription)} accessToken={accessToken} onSelect={description => { clearResults(); setJobDescription(description); setSelectedSample('') }} />
+                </section>
               </div>
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-6">
-              <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-md bg-neutral-50 flex items-center justify-center"><FileText className="w-4 h-4 text-neutral-900" /></div>
-                    <div><p className="font-semibold text-sm text-neutral-900">Resume</p><p className="text-neutral-500 text-xs">Paste text or upload PDF</p></div>
-                  </div>
-                  <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-1">
-                    {(['text', 'pdf'] as const).map(m => (<button key={m} onClick={() => { if (uploadMode !== m) { clearResults(); setUploadMode(m); setSelectedFile(null); setPdfPassword('') } }} className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${uploadMode === m ? 'bg-white text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`}>{m.toUpperCase()}</button>))}
-                  </div>
-                </div>
-                {uploadMode === 'text' ? (
-                  <textarea aria-label="Resume text" maxLength={50000} value={resume} onChange={e => { clearResults(); setResume(e.target.value) }} placeholder="Paste your resume here or load a sample above..." className="theme-field w-full h-72 bg-white border border-neutral-200 rounded-md p-4 text-sm text-neutral-800 placeholder-neutral-400 resize-none focus:outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 transition-colors font-mono" />
-                ) : (
-                  <div role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click() }} onClick={() => fileInputRef.current?.click()} className="h-72 border-2 border-dashed border-neutral-200 rounded-md flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-neutral-900 hover:bg-neutral-50 transition-colors group">
-                    <div className="w-14 h-14 rounded-lg bg-neutral-100 flex items-center justify-center group-hover:bg-neutral-50 transition-colors"><Upload className="w-6 h-6 text-neutral-500 group-hover:text-neutral-900" /></div>
-                    <div className="text-center"><p className="font-semibold text-sm text-neutral-700">{selectedFile ? selectedFile.name : 'Choose a PDF resume'}</p><p className="text-neutral-500 text-xs mt-1">click to browse — text PDFs up to 5 MB</p></div>
-                    <input aria-label="PDF resume" ref={fileInputRef} type="file" accept=".pdf" onChange={e => {
-                      const f = e.target.files?.[0]; clearResults()
-                      if (!f) return
-                      if (!f.name.toLowerCase().endsWith('.pdf') || f.size > 5 * 1024 * 1024) { setError('Choose a PDF of 5 MB or smaller.'); setSelectedFile(null); return }
-                      setSelectedFile(f)
-                    }} className="hidden" />
-                  </div>
-                )}
-                {uploadMode === 'pdf' && <div className="space-y-3 text-sm"><label className="flex gap-2"><input type="checkbox" disabled={!systemStatus?.capabilities?.ocr} checked={useOCR} onChange={e => setUseOCR(e.target.checked)} />Local OCR for scanned pages {systemStatus?.capabilities?.ocr ? '(review recognized text)' : '(not installed)'}</label><input aria-label="PDF password" type="password" autoComplete="off" maxLength={200} value={pdfPassword} onChange={e => setPdfPassword(e.target.value)} className="theme-field border border-neutral-200 rounded-md p-2 w-full" placeholder="PDF password, if needed (not stored)" /></div>}
+            <details className="workspace-advanced theme-panel">
+              <summary><span><SlidersHorizontal size={17} aria-hidden="true" />Advanced analysis</span><span className="workspace-advanced-caption">3 experimental options<ChevronDown size={16} aria-hidden="true" /></span></summary>
+              <div className="workspace-advanced-content">
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span><span className="workspace-option-title">Find related resume passages<span className="workspace-option-status">{systemStatus?.capabilities?.semantic_evidence_retrieval ? 'Optional' : 'Unavailable'}</span></span><span className="workspace-option-description">Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Local encoder unavailable.'}</span></span></label>
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span><span className="workspace-option-title">BERT wording analysis<span className="workspace-option-status">{systemStatus?.capabilities?.job_wording_experiment ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Local model unavailable.'}</span></span></label>
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.semantic_model?.available} checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span><span className="workspace-option-title">Local semantic matching<span className="workspace-option-status">{systemStatus?.semantic_model?.available ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental local semantic matching. Evaluated on synthetic data only; the baseline score stays separate. {!systemStatus?.semantic_model?.available && 'Local model unavailable.'}</span></span></label>
+                <button type="button" onClick={() => checkStatus()} className="workspace-refresh">Refresh connection</button>
               </div>
-              <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-md bg-neutral-50 flex items-center justify-center"><Target className="w-4 h-4 text-neutral-900" /></div>
-                  <div><p className="font-semibold text-sm text-neutral-900">Job Description</p><p className="text-neutral-500 text-xs">Target role requirements</p></div>
-                </div>
-                <textarea aria-label="Job description" maxLength={50000} value={jobDescription} onChange={e => { clearResults(); setJobDescription(e.target.value) }} placeholder="Paste the job description here or load a sample above..." className="theme-field w-full h-72 bg-white border border-neutral-200 rounded-md p-4 text-sm text-neutral-800 placeholder-neutral-400 resize-none focus:outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 transition-colors font-mono" />
-                <JobBoard key={sessionKey} accessToken={accessToken} onSelect={description => { clearResults(); setJobDescription(description); setSelectedSample('') }} />
-              </div>
-            </div>
-            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span>Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Local encoder unavailable.'}</span></label>
-            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span>Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Local model unavailable.'}</span></label>
-            <label className="flex gap-3 text-sm text-neutral-600"><input type="checkbox" disabled={!systemStatus?.semantic_model?.available} checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span>Include experimental local semantic matching. Evaluated on synthetic data only; the baseline score stays separate. {!systemStatus?.semantic_model?.available && ' Local model unavailable.'}</span></label>
-            <section className="glass-panel rounded-2xl p-5 space-y-3 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-medium">Detailed AI review</h2><button onClick={() => checkStatus()} className="underline text-neutral-600">Refresh connection</button></div>
-              <p>{systemStatus?.local_ai?.model ?? 'Gemma via Ollama'} · {systemStatus?.local_ai?.reason ?? 'Waiting for backend connection'}</p>
-              <label className="flex items-start gap-3 text-neutral-600"><input type="checkbox" disabled={!systemStatus?.local_ai?.available} checked={options.useAI} onChange={e => setUseAI(e.target.checked)} className="mt-1 accent-black" /><span><span className="block font-medium text-neutral-900">Include detailed AI review</span><span className="block mt-1">Add ATS, technical, and recruiter feedback, contextual qualification review, and career ideas using Gemma on this computer. This runs separately after baseline analysis. You can edit and export while it works. Skill coverage and qualification checks run on every analysis.</span></span></label>
-            </section>
+            </details>
             <div className="flex justify-center pt-4">
               <MetallicButton onClick={runAnalysis} disabled={loading || (uploadMode === 'text' ? !resume.trim() : !selectedFile) || !jobDescription.trim()} className="px-8">
                 {loading ? (<><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>Analyzing...</span></>) : (<><Brain className="w-5 h-5" /><span>Analyze Resume</span><Zap className="w-4 h-4" /></>)}
               </MetallicButton>
             </div>
+            <p className="document-analysis-note">Skill coverage and qualification checks are included in every analysis.</p>
+            <p className="workspace-privacy document-privacy"><LockKeyhole size={12} aria-hidden="true" />Your documents are processed on this server. Work is kept in this tab without saved history; clear or reload to start fresh. Download before leaving.</p>
             </div>
           </div></AuroraBackground>
         )}

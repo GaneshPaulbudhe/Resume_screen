@@ -1,5 +1,23 @@
 # Work history
 
+### 2026-12-21 — Document workspace delivery packaged for testing
+
+- User authorized pushing all pending changes. Confirmed branch `codex/testing`, explicit `challenge` remote, repository-local Ganesh Paulbudhe identity and fetched parent `bc12421` matching HEAD. Package includes the approved document workspace, earlier centered introduction, updated documentation/task status, acceptance evidence and six screenshots.
+- Retained existing lint/TypeScript/build/browser evidence and its optional-model limits; checked the final diff for whitespace errors. No application code changed during packaging, so no new inference or deployment acceptance is claimed.
+- Updated the active handoff with safe next-machine pull and remote-SHA confirmation. Author/committer are selected explicitly for this commit; no history rewrite or global Git configuration changes are required. Confirm the remote ref and GitHub account attribution after pushing. Historical local/unpushed notes below describe their original task time.
+
+### 2026-12-21 — Approved paired document workspace implemented
+
+- Integrated the approved mockup: paired single-surface editors, readable sans-serif text, live word counts, original input modes/keyboard PDF picker, integrated job search/import and native advanced-options disclosure. Kept the original Analyze button exactly; removed only its screen's Gemma opt-in/pill and automatic review dispatch. Retained manually requested review, suggestions, all other tools and model/cache data.
+- ESLint, TypeScript, Docker frontend build, PDF regression and 320–1440-pixel browser checks passed. Actual text/PDF analysis, mobile navigation/export, source-exact PDF/text, safe/unsafe edits, undo, graphs, four samples, five career matches, 28 salary references and real job import passed. Fixture-only optional toggle checks and unchanged stock-Docker dependency limits are explicit in [acceptance evidence](../reports/2026-12-21-document-workspace.md).
+- Refreshed only the existing frontend. Updated the UI reference, README and task/plan handoff. Local and unpushed on `bc12421`; no public deployment or new inference validation claimed.
+
+### 2026-12-21 — Centered workspace introduction
+
+- Centered the requested workspace heading, capability pills, complete privacy explanation and example selector. Added the shared glass/graphite styling and a short serif accent; retained document alignment, sample handlers and all existing features. Centered the dropdown with a mobile width limit and exposed its expanded state.
+- ESLint, TypeScript, Docker frontend build and focused Chromium checks passed at 320/390/768/1440 pixels. Verified no overflow, menu bounds, sample population/closure and keyboard selection; saved screenshots and details in the [site theme report](../reports/2026-12-20-site-theme.md#21-december-follow-up--centered-workspace-introduction).
+- Updated the portable theme and UI reference. Refreshed only the main frontend. Local and unpushed on `bc12421`; no model, data or backend changes.
+
 ### Testing-branch delivery — floating header, shared theme and portable specification
 
 - Packaged all pending UI changes, root `theme.md`, updated task/context records, two verification reports and nine screenshots for the user-authorized `challenge/codex/testing` push. The fetched remote matched parent `f2cef86`; no history rewrite is required.

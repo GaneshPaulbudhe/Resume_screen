@@ -44,6 +44,9 @@ requirements/              Base, development, OCR and optional research dependen
 scripts/archive/           Retired scripts kept for reference
 .AI/                       Project context, current task and verification evidence
 .AI/context/reference/     Detailed module map, data sources, benchmarks and product plans
+.AI/context/reference/theme.md Portable visual theme and reusable integration examples
+.AI/tasks/plan.md          Main delivery plan and acceptance criteria
+.AI/tasks/tasks.md         Task register and implementation status
 .AI/context/history/       Historical delivery and verification notes
 ```
 

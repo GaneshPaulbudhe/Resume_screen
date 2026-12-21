@@ -315,7 +315,8 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
             raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
         if len(pdfPassword) > 200:
             raise HTTPException(status_code=422, detail='PDF password is too long.')
-        document = await asyncio.to_thread(extract_pdf_isolated, content, useOCR, pdfPassword)
+        # Automatic scan detection is authoritative, including for older clients.
+        document = await asyncio.to_thread(extract_pdf_isolated, content, True, pdfPassword)
         text = document['text']
         if not text.strip():
             raise HTTPException(status_code=400, detail="No readable text found. Scanned PDFs need OCR; paste the text instead.")

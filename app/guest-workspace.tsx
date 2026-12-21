@@ -1,6 +1,8 @@
 'use client'
+import { usePrivateRequests } from '../lib/use-private-requests'
 import { ThemedSelect } from '@/components/ui/themed-select'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
+import { requestError } from '../lib/request-errors'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Download, FileText, RotateCcw, ShieldCheck } from 'lucide-react'
 import demo from '../data/edit_demo.json'
@@ -28,6 +30,7 @@ export default function CareerLens() {
   const [aiBusy, setAiBusy] = useState(false), [aiError, setAiError] = useState('')
   const epoch = useRef(0), requests = useRef(new Set<AbortController>())
   const upload = useRef<HTMLInputElement>(null), output = useRef<HTMLDivElement>(null)
+  const uploads = usePrivateRequests()
   useEffect(() => {
     const controller = new AbortController(), pending = requests.current
     const restore = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload() }
@@ -36,6 +39,7 @@ export default function CareerLens() {
     return () => { window.removeEventListener('pageshow', restore); controller.abort(); pending.forEach(c => c.abort()) }
   }, [])
   const invalidate = () => {
+    uploads.cancel()
     epoch.current++; requests.current.forEach(c => c.abort()); requests.current.clear()
     setBusy(''); setAiBusy(false); setReview(null); setTip(''); setAiError(''); setVerdict(null)
   }
@@ -48,7 +52,14 @@ export default function CareerLens() {
     setNotice('Session cleared. Start again or load a fictional example.')
   }
   const payload = () => ({ resume, jobDescription: job, edits, template, confirmResume: confirmed })
-  const request = async (path: string, body: object | FormData, timeout = 60000) => {
+  const request = async (path: string, body: object | FormData, timeout = 180000) => {
+    if (body instanceof FormData) {
+      const current = epoch.current
+      const { response, data } = await uploads.upload<{ text: string; detail?: string }>(`/api/workspace/${path}`, body, {}, (sent, total) => setBusy(total && sent < total ? `Uploading PDF · ${Math.round(sent / total * 100)}%` : 'Reading PDF'))
+      if (current !== epoch.current) throw new DOMException('Cancelled', 'AbortError')
+      if (!response.ok) throw new Error(data.detail || 'PDF could not be read. Try a smaller PDF or paste text.')
+      return data
+    }
     const controller = new AbortController(), current = epoch.current
     requests.current.add(controller)
     try {
@@ -61,12 +72,12 @@ export default function CareerLens() {
         if (data?.detail?.code === 'review_resume_input') { setInputWarning(data.detail.message); throw new Error('Review the input warning before continuing.') }
         throw new Error(typeof data?.detail === 'string' ? data.detail : `Request failed (${response.status}). Check inputs or retry.`)
       }
-      const data = path === 'export' ? await response.blob() : await response.json()
+      const data = path === 'export' ? await response.blob() : await response.json().catch(() => { throw new Error('The response was interrupted. Your inputs are still here. Please retry.') })
       if (current !== epoch.current) throw new DOMException('Outdated response', 'AbortError')
       return data
     } finally { requests.current.delete(controller) }
   }
-  const failed = (e: unknown) => { if (!(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : 'Please retry.') }
+  const failed = (e: unknown) => { if (!(e instanceof DOMException && e.name === 'AbortError')) setError(requestError(e).message) }
   const selectBullet = (bullet: { line: number; original: string }, data = result) => {
     setLine(bullet.line); setProposed(data?.proposals.find(p => p.line === bullet.line)?.proposed ?? bullet.original); setVerdict(null)
   }
@@ -119,7 +130,7 @@ export default function CareerLens() {
         <div className="flex items-start gap-2 text-sm leading-relaxed text-neutral-600"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /><p>No account or saved history. Documents are processed on this server. Work stays in this tab until you clear or reload; download before leaving. Local Gemma receives both documents only when you request its review.</p></div></section>
       <div className="flex flex-wrap gap-3"><button className={secondary} onClick={() => { clearSession(); setResume(demo.resume); setJob(demo.jd); setNotice('Fictional SQL example loaded.') }}>Try the SQL example<ArrowRight className="h-4 w-4" /></button><button className={secondary} onClick={() => { clearSession(); setResume('Asha Rao\nExperience\n- Assisted with patient scheduling for 6 clinics.\nSkills\nExcel'); setJob('Clinic administrator\nRequired: Excel and patient scheduling.'); setNotice('Fictional clinic example loaded.') }}>Try a clinic example</button></div>
       <section className={surface} aria-label="Your documents"><div className="grid gap-6 md:grid-cols-2"><div className="min-w-0 space-y-3"><label htmlFor="resume" className="block font-medium">Your résumé</label><textarea id="resume" className={`${field} h-64 resize-y`} maxLength={50000} value={resume} onChange={e => { clearResults(); setResume(e.target.value) }} placeholder="Paste your résumé or extract a PDF below." />
-        <details className="text-sm"><DisclosureSummary className="cursor-pointer underline underline-offset-4">Extract text from a PDF</DisclosureSummary><div className="mt-3 space-y-3"><p className="text-neutral-500">Readable PDFs up to 5 MB. Review extracted text before analysis. Scanned PDFs need the local OCR workspace.</p><label className="block">PDF password, if needed<input type="password" autoComplete="off" maxLength={200} className={`${field} mt-1`} value={password} onChange={e => setPassword(e.target.value)} /></label><input ref={upload} aria-label="Upload PDF résumé" type="file" accept=".pdf,application/pdf" disabled={!!busy} className="block w-full text-sm" onChange={e => { const file = e.target.files?.[0]; if (file) extract(file) }} /></div></details>
+        <details className="text-sm"><DisclosureSummary className="cursor-pointer underline underline-offset-4">Extract text from a PDF</DisclosureSummary><div className="mt-3 space-y-3"><p className="text-neutral-500">Readable PDFs up to 5 MB. Review extracted text before analysis. Scanned pages are detected and read automatically.</p><label className="block">PDF password, if needed<input type="password" autoComplete="off" maxLength={200} className={`${field} mt-1`} value={password} onChange={e => setPassword(e.target.value)} /></label><input ref={upload} aria-label="Upload PDF résumé" type="file" accept=".pdf,application/pdf" disabled={!!busy} className="block w-full text-sm" onChange={e => { const file = e.target.files?.[0]; if (file) extract(file) }} /></div></details>
       </div><div className="min-w-0 space-y-3"><label htmlFor="job" className="block font-medium">Target job description</label><textarea id="job" className={`${field} h-64 resize-y`} maxLength={50000} value={job} onChange={e => { clearResults(); setJob(e.target.value) }} placeholder="Paste the requirements for your target role." /><p className="text-sm text-neutral-500">A job requirement can reveal a gap. It cannot establish experience missing from your résumé.</p></div></div>
         {inputWarning && <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm"><p>{inputWarning}</p><label className="mt-3 flex gap-2"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed this text and want to analyze it as a résumé.</label></div>}
         <button className={`${primary} mt-5`} disabled={!!busy || !resume.trim() || !job.trim()} onClick={() => analyze()}>Analyze and review evidence<ArrowRight className="h-4 w-4" /></button>

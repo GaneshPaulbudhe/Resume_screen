@@ -1,6 +1,6 @@
 # TASK-2 — Build with Codex challenge readiness
 
-Use the [delivery plan](../../plan.md) and [task register](../../tasks.md) for the coding and verification handoffs. This document records the original challenge priorities.
+Use the [delivery plan](plan.md) and [task register](tasks.md) for the coding and verification handoffs. This document records the original challenge priorities.
 
 Status: Planned. Priorities and targets come from the [challenge review](../reports/2026-12-19-challenge-review.md). They are proposed project goals. The organizer's criteria take precedence when available.
 

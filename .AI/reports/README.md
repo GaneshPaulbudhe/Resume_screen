@@ -2,6 +2,9 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Automatic OCR](2026-12-21-automatic-ocr.md) | Scanned/mixed/encrypted uploads, no checkbox, native fast path and bounded offline CPU verification |
+| [Responsiveness implementation](2026-12-21-performance-implementation.md) | Navigation/drafts, first paint, asset caching, slow uploads, skeleton/error recovery and local acceptance measurements |
+| [Responsiveness audit](2026-12-21-performance.md) | Simulated slow 4G, repeated visits, tab navigation, drafts, failure states and PDF upload observations |
 | [Themed select menus and spacing](2026-12-21-themed-selects.md) | All option-picker popups, preserved values/guards, keyboard/focus, responsive spacing and retained workflow checks |
 | [Shared right-chevron disclosures](2026-12-21-right-chevrons.md) | Consistent expandable sections, native keyboard/nested state, responsive/motion/high-contrast checks and unchanged callbacks |
 | [Docker advanced models](2026-12-21-docker-advanced-models.md) | Real MiniLM/BERT/GAT inference, CPU runtime/read-only mounts, health/path fixes, responsive controls and preserved workflow checks |

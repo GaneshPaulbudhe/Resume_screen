@@ -1,5 +1,29 @@
 # Work history
 
+### 2026-12-21 — Testing-branch delivery
+
+Prepared the user-authorized complete batch for `challenge/codex/testing`, preserving the verified parent `c210cb0` without rewriting history. Includes performance work, automatic OCR, hero repair, planning-document relocation, task status and verification reports. Final checks passed 119 Python tests, four request-error tests, ESLint, TypeScript and all documentation links/anchors. Author and committer are Ganesh Paulbudhe. The active handoff identifies the delivery commit and remaining public-host/device acceptance. Earlier local/unpushed entries retain their dated context.
+
+### 2026-12-21 — Planning and theme document relocation
+
+Moved the delivery plan and task register into `.AI/tasks/` and the theme guide into `.AI/context/reference/`. Rebased 73 links within the moved documents and inbound references, including reports and handoffs. Updated `AGENTS.md`, the workspace guide, structure map and README navigation. Verified 388 local links across 64 Markdown documents and 13 anchors into the moved documents, with zero broken targets or anchors. Code-fence counts were preserved and the three old root files are absent. Earlier unpushed application work remains. Documentation changes require no Docker rebuild.
+
+### 2026-12-21 — Automatic scanned-PDF recognition
+
+Enabled bundled OCR by default in Docker and guest uploads. Removed the checkbox, retained native text extraction and fixed OpenCV thread allocation under parser isolation. [Real uploads, offline resource probe and retained models passed](../reports/2026-12-21-automatic-ocr.md). Existing services refreshed, with all earlier performance/UI changes preserved. Local/unpushed.
+
+### 2026-12-21 — Hero action spacing repair
+
+Restored the primary hero anchor’s flex, spacing, typography and padding utilities lost during the performance conversion. Kept the anchor and workspace focus behavior. Lint/type/Docker build passed. Browser checks at 320/390/768/1440 confirmed 12-pixel icon gap, centered arrow, no clipping or horizontal overflow, and click focus on the résumé field. [Screenshot](../reports/media/hero-button-fixed.png). Frontend refreshed in the existing Docker stack. Local/unpushed.
+
+### 2026-12-21 — Responsiveness implementation
+
+Implemented navigation and draft retention, first-paint and cache improvements, compressed font, progressive optional analysis, upload progress/deadlines, skeletons, cancellation and recoverable errors. See [acceptance and remaining limits](../reports/2026-12-21-performance-implementation.md). Verified local Docker and core workflows, including near-limit slow upload and real model smoke. Updated plan/task status. Changes remain local/unpushed.
+
+### 2026-12-21 — Navigation and slow-network audit
+
+Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](../tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
+
 ### 2026-12-21 — Themed select menus and form spacing
 
 - Added shared Radix-backed `ThemedSelect` and migrated all 13 option pickers across seven modules. Retained option lists, controlled values, empty selections, guards and state/reset logic. Introduced padded portaled menus, neutral selected/focused rows and consistent chevrons. Added 8-pixel label gaps and responsive 16-pixel field/action gaps, including Writing Tips and Local Wording Suggestions.
@@ -45,14 +69,14 @@
 
 ### Testing-branch delivery — floating header, shared theme and portable specification
 
-- Packaged all pending UI changes, root `theme.md`, updated task/context records, two verification reports and nine screenshots for the user-authorized `challenge/codex/testing` push. The fetched remote matched parent `f2cef86`; no history rewrite is required.
+- Packaged all pending UI changes, `.AI/context/reference/theme.md`, updated task/context records, two verification reports and nine screenshots for the user-authorized `challenge/codex/testing` push. The fetched remote matched parent `f2cef86`; no history rewrite is required.
 - Confirmed repository-local Ganesh Paulbudhe author identity and explicit GaneshPaulbudhe challenge remote. Author and committer are selected explicitly for the delivery commit; other projects and global Git settings are unchanged.
 - Re-ran ESLint and TypeScript successfully. Prior browser, zoom, production-build and standalone-preview evidence remains in the reports with its original limits. No new model benchmark or public deployment is claimed.
 - The active handoff now covers the current delivery and safe next-machine pull. Confirm the containing commit against the remote ref after pushing; historical local/unpushed notes below describe their original task time.
 
 ### 2026-12-20 — Portable theme reference created
 
-- Created root `theme.md` as a self-contained theme specification with source-derived colors/styles, typography and spacing, hero-only aurora, centered floating navigation, mobile/reduced-motion behavior, complete dependency-free CSS/HTML/JavaScript and optional framework/font integration guidance.
+- Created `.AI/context/reference/theme.md` as a self-contained theme specification with source-derived colors/styles, typography and spacing, hero-only aurora, centered floating navigation, mobile/reduced-motion behavior, complete dependency-free CSS/HTML/JavaScript and optional framework/font integration guidance.
 - Extracted its code fences into an ignored standalone preview. Chromium checks passed at 320/390/768/1440 pixels without overflow, including header centering, sample switching, field focus, button/reset behavior and Escape dismissal. Code-fence/JavaScript syntax and self-contained CSS-variable/asset checks passed. System-font fallback is documented; exact Noto Sans metrics require an optional font installation.
 - Mapped the file in project context. No application implementation, runtime configuration, model data, commit or push was changed by this documentation task.
 

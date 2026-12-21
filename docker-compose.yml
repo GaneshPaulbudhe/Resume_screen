@@ -75,7 +75,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.backend
       args:
-        INSTALL_OCR: ${INSTALL_OCR:-false}
+        INSTALL_OCR: ${INSTALL_OCR:-true}
     ports:
       - "127.0.0.1:8001:8001"
     environment:

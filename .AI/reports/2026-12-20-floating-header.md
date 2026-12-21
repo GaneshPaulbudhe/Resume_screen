@@ -1,6 +1,6 @@
 # Responsive floating header verification
 
-**Delivery follow-up:** included with the centered header, shared theme and portable `theme.md` in the current testing-branch delivery on parent `f2cef86`. Lint and TypeScript passed again during packaging. Local/unpushed wording below records the original verification time; use the active handoff to resolve the delivery commit and verify the remote. No fresh model benchmark or deployment claim is added.
+**Delivery follow-up:** included with the centered header, shared theme and portable `.AI/context/reference/theme.md` in the current testing-branch delivery on parent `f2cef86`. Lint and TypeScript passed again during packaging. Local/unpushed wording below records the original verification time; use the active handoff to resolve the delivery commit and verify the remote. No fresh model benchmark or deployment claim is added.
 
 20 December 2026. Branch `codex/testing`, working tree based on published commit `f2cef86e561c9e492e69e3f5df2abac55d7fb7bd`. This header change is local, uncommitted and unpushed.
 

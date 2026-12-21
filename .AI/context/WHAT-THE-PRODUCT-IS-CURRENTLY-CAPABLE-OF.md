@@ -1,5 +1,7 @@
 # Current capabilities
 
+**Automatic OCR update, 21 December 2026.** Native and scanned PDFs now work through the same upload flow without an OCR checkbox. Both main and guest APIs use bounded CPU recognition when needed. Real scan/mixed/password tests and a restricted offline probe passed. See [evidence and limits](../reports/2026-12-21-automatic-ocr.md).
+
 | Capability | Status | What it does |
 | --- | --- | --- |
 | Restored complete interface | Implemented | Analyze, Results, Graphs and Resume tabs remain the main UI with all original tools. Typed claim checks, undo, validated export, session cleanup and separate AI review are integrated. `/local` aliases it; the simplified view is preserved at `/guest`. |

@@ -1,10 +1,10 @@
 # Shared site theme
 
-**Delivery follow-up:** included with the centered header, shared theme and portable `theme.md` in the current testing-branch delivery on parent `f2cef86`. Lint and TypeScript passed again during packaging. Local/unpushed wording below records the original verification time; use the active handoff to resolve the delivery commit and verify the remote. No fresh model benchmark or deployment claim is added.
+**Delivery follow-up:** included with the centered header, shared theme and portable `.AI/context/reference/theme.md` in the current testing-branch delivery on parent `f2cef86`. Lint and TypeScript passed again during packaging. Local/unpushed wording below records the original verification time; use the active handoff to resolve the delivery commit and verify the remote. No fresh model benchmark or deployment claim is added.
 
 ## Portable theme follow-up
 
-Root `theme.md` now contains a self-contained source-derived visual specification and runnable dependency-free HTML/CSS/JavaScript example. Its code fences were extracted for verification; syntax, resolved local CSS variables and absence of required repository asset imports passed. Standalone Chromium checks covered 320/390/768/1440 widths without overflow, centered floating header, sample switching, focus, action/reset behavior and mobile Escape dismissal, without page errors. This validates the portable example, not a fresh application deployment. Exact self-hosted Noto Sans rendering is optional and is explicitly distinguished from its system-font fallback. No app rebuild or model test was required for this documentation-only change.
+`.AI/context/reference/theme.md` now contains a self-contained source-derived visual specification and runnable dependency-free HTML/CSS/JavaScript example. Its code fences were extracted for verification; syntax, resolved local CSS variables and absence of required repository asset imports passed. Standalone Chromium checks covered 320/390/768/1440 widths without overflow, centered floating header, sample switching, focus, action/reset behavior and mobile Escape dismissal, without page errors. This validates the portable example, not a fresh application deployment. Exact self-hosted Noto Sans rendering is optional and is explicitly distinguished from its system-font fallback. No app rebuild or model test was required for this documentation-only change.
 
 20 December 2026. Branch `codex/testing`, local changes on published parent `f2cef86e561c9e492e69e3f5df2abac55d7fb7bd`. This batch includes the previously unpushed floating-header work and is not committed or pushed.
 
@@ -33,7 +33,7 @@ Optional research/model panels have the same explicit theme classes and pass typ
 
 ## 21 December follow-up — centered workspace introduction
 
-Centered only the workspace introduction, capability labels, privacy explanation and sample selector. Added a restrained serif accent, outlined capability pills and the shared glass secondary control. The four sample choices and privacy wording remain intact; document cards stay left-aligned. The dropdown is centered beneath its trigger with a narrow-screen width constraint. `theme.md` mirrors the updated optional introduction styles.
+Centered only the workspace introduction, capability labels, privacy explanation and sample selector. Added a restrained serif accent, outlined capability pills and the shared glass secondary control. The four sample choices and privacy wording remain intact; document cards stay left-aligned. The dropdown is centered beneath its trigger with a narrow-screen width constraint. `.AI/context/reference/theme.md` mirrors the updated optional introduction styles.
 
 ESLint, TypeScript and the Docker frontend production build passed. Refreshed only the existing frontend service. Chromium checks at 320/390/768/1440 CSS pixels confirmed centered copy/button, no horizontal overflow and all four menu options inside the horizontal viewport. Sample selection populated both document fields and closed the menu at every width; keyboard Enter/Tab/Enter selection also passed. No page errors occurred. These are focused UI checks; no inference benchmark or new deployment acceptance was performed.
 

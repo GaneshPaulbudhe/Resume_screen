@@ -1,6 +1,6 @@
 # UI components and styling
 
-The root [theme.md](../../../theme.md) packages the visual system for use outside this repository. It contains literal color values, complete standalone CSS/HTML/JavaScript, layout/interaction rules, optional font guidance and framework integration notes. No source-repository assets are required for its system-font preview. It is a portable reference, not a second stylesheet imported by the application.
+The [theme.md](theme.md) packages the visual system for use outside this repository. It contains literal color values, complete standalone CSS/HTML/JavaScript, layout/interaction rules, optional font guidance and framework integration notes. No source-repository assets are required for its system-font preview. It is a portable reference, not a second stylesheet imported by the application.
 
 CareerLens uses Next.js App Router, TypeScript and Tailwind CSS 4. The application's global styles are in `app/globals.css`, with existing theme extensions in root `tailwind.config.js`. Route-specific tools remain in `app/`; reusable UI now lives in `components/ui/`.
 

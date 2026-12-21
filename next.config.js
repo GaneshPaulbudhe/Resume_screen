@@ -4,7 +4,7 @@ const nextConfig = {
   experimental: { proxyTimeout: 650000 },
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   async headers() {
-    return [{ source: '/:path*', headers: [
+    return [{ source: '/((?!_next/static/).*)', headers: [
       { key: 'Cache-Control', value: 'no-store' },
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'X-Content-Type-Options', value: 'nosniff' },

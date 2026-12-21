@@ -113,3 +113,7 @@ class OllamaClient:
 
 
 local_model = OllamaClient()
+
+
+def document_ai_enabled():
+    return os.getenv('CAREERLENS_PUBLIC') != 'true' or os.getenv('CAREERLENS_HOSTED_AI') == 'true'

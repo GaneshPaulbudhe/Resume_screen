@@ -21,7 +21,8 @@ from ml.input_suitability import suitability_warning
 from ml.rewrite_workflow import apply_edits
 from ml.local_rewriter import generate_proposals, apply_local_edits, read_token
 from ml.local_review import review_locally
-from integrations.local_llm import local_model, LocalModelError
+from integrations.local_llm import local_model, LocalModelError, document_ai_enabled
+from integrations.writing_tips import tip_status
 from ml.semantic_matching import SemanticMatcher
 from integrations.job_boards import Arbeitnow, RemoteOK
 from ml.pdf_processing import extract_pdf, extract_pdf_isolated, ocr_available
@@ -153,54 +154,59 @@ async def root():
 @app.get("/health")
 async def health_check():
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
-    local_status = ({'available': False, 'model': local_model.model,
-                     'reason': 'Local Gemma is available in the private stack; this server exposes the CPU workflow.'}
-                    if public else await asyncio.to_thread(local_model.status))
+    model_status = (await asyncio.to_thread(local_model.status)) if document_ai_enabled() else {'available': False}
+    local_status = {'available': model_status['available']} if public else model_status
     research_models = await asyncio.to_thread(lambda: {
         'rewriter': artifact_status('ml/models/t5_rewriter', 'resume_rewriting'),
         'bias': artifact_status('ml/models/jd_bias', 'job_bias'),
         'weak_labels': artifact_status('ml/models/weak_labels', 'job_weak_labels'),
         'career': artifact_status('ml/models/career', 'career_trajectory'),
     })
-    has_research_runtime = all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
+    has_research_runtime = not public and all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
-            "analysis_mode": "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,
-            "groq_available": False, "local_ai": local_status, "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
-            "semantic_model": semantic_matcher.status(),
+            "analysis_mode": "Evidence_Rules" if public else "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,
+            "groq_available": False, "local_ai": local_status, "ai_demo": tip_status(), "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
+            "semantic_model": {"available": False} if public else semantic_matcher.status(),
             "research_models": {} if public else research_models,
             "capabilities": {"text_analysis": True, "pdf_text_extraction": True,
                              "job_wording_experiment": has_research_runtime and bool(research_models['bias'].get('trained')),
                              "t5_rewrite_experiment": has_research_runtime and local_status['available'] and bool(research_models['rewriter'].get('trained')),
-                             "formatting_cleanup": True, "trained_matching": semantic_matcher.status()['available'],
+                             "formatting_cleanup": True, "trained_matching": not public and semantic_matcher.status()['available'],
                              "career_prediction": False, "generative_rewriting": local_status['available'], "local_rewrite_proposals": local_status['available'],
-                             "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
+                             "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":not public and evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
 
 
 async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_research=False,use_evidence=False):
+    public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if public:
+        use_ai = use_semantic = use_research = use_evidence = False
     try:
         result = await asyncio.to_thread(careerlens_engine.analyze_resume_jd_pair, resume, jd)
+        if public:
+            result['warnings'] = [
+                'This measures recognized-skill coverage. Hiring and ATS outcomes depend on additional factors.'
+                if warning == 'This is recognized-skill coverage, not an ATS acceptance probability or a trained GAT score.' else warning
+                for warning in result.get('warnings', [])
+            ]
         result['reviewedRevision'] = {'resume': resume, 'jobDescription': jd, 'acceptedEdits': [],
                                       'customEdits': [], 'template': 'original', 'proposalToken': ''}
-        if use_ai and os.getenv('CAREERLENS_PUBLIC') == 'true':
-            use_ai = False
-            result['warnings'].append('Local Gemma review is available in the private stack. Baseline evidence is ready.')
         if use_evidence:
             from ml.evidence_matching import analyze
             try:
                 result['detailed_results']['evidence_matching']=await asyncio.to_thread(analyze,resume,jd)
             except Exception:
-                result['detailed_results']['evidence_matching']={'available':False,'reason':'Local semantic passage retrieval failed. Baseline evidence checks remain available.'}
+                result['detailed_results']['evidence_matching']={'available':False,'reason':'Semantic passage retrieval failed. Baseline evidence checks remain available.'}
         if use_research:
             from ml.research_inference import jd_experiment
             try:
                 result['detailed_results']['jd_experiment'] = await asyncio.to_thread(jd_experiment, jd)
             except Exception:
-                result['detailed_results']['jd_experiment'] = {'available': False, 'reason': 'Local BERT experiment failed; rule and Gemma reviews remain separate.'}
+                result['detailed_results']['jd_experiment'] = {'available': False, 'reason': 'BERT wording analysis could not complete. The standard wording checks remain available.'}
         if use_semantic:
             try:
                 result['detailed_results']['semantic_matching'] = await asyncio.to_thread(semantic_matcher.analyze, resume, jd)
             except Exception:
-                result['detailed_results']['semantic_matching'] = {'available': False, 'reason': 'Local semantic inference failed; skill coverage remains available.'}
+                result['detailed_results']['semantic_matching'] = {'available': False, 'reason': 'Semantic matching could not complete. Skill coverage remains available.'}
             result['warnings'].append('Semantic matching is experimental and has only been evaluated on synthetic relevance labels; it does not change the baseline score.')
         if use_ai:
             try:
@@ -210,14 +216,14 @@ async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_res
                 fields = {'ATS & structure': 'atsFeedback', 'Technical evidence': 'techFeedback', 'Recruiter clarity': 'hrFeedback'}
                 for reviewer in report['reviewers']:
                     notes = [f['statement'] for f in reviewer['strengths']+reviewer['concerns']]+reviewer['recommendations']
-                    result['analysis'][fields[reviewer['persona']]] = ' '.join(notes) or 'No supported local findings were returned; review the evidence checklist.'
+                    result['analysis'][fields[reviewer['persona']]] = ' '.join(notes) or 'Review the evidence checklist for supported findings.'
                 result["review_method"] = "Local_Ollama"
                 if report['rejected_unverified_items']:
-                    result['warnings'].append(f"Discarded {report['rejected_unverified_items']} local AI items whose source evidence could not be verified.")
+                    result['warnings'].append(f"Discarded {report['rejected_unverified_items']} AI findings whose source evidence could not be verified.")
             except Exception:
                 logger.warning("Local reviewer unavailable; returning rule-based results.")
-                result['detailed_results']['local_review'] = {'available': False, 'reason': 'Local AI could not complete this review. Check Ollama, model availability, and input length, then retry.'}
-                result["warnings"].append("Local AI review is unavailable; the results use rule-based checks. No cloud fallback was used.")
+                result['detailed_results']['local_review'] = {'available': False, 'reason': 'The AI review could not complete. Try again or continue with the evidence checklist.'}
+                result["warnings"].append("The results use rule-based checks because AI review is unavailable.")
         return result
     except HTTPException:
         raise
@@ -284,12 +290,17 @@ async def export_reviewed(request: RewriteRequest):
 
 @app.post('/api/rewrite-proposals')
 async def local_rewrite_proposals(request: ProposalRequest):
+    if not document_ai_enabled():
+        raise HTTPException(404, 'AI writing suggestions are unavailable on this deployment.')
+    public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if public and request.engine != 'gemma':
+        raise HTTPException(422, 'This AI option is unavailable on this deployment.')
     try:
-        return await asyncio.to_thread(generate_proposals, request.resume, request.jobDescription, request.engine)
+        return await asyncio.to_thread(generate_proposals, request.resume, request.jobDescription, request.engine, exact_only=public)
     except LocalModelError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
+        raise HTTPException(status_code=503, detail='AI writing suggestions are busy or unavailable. Try again or use the existing suggestions.') from exc
     except Exception:
-        raise HTTPException(status_code=502, detail='Local rewrite generation or validation failed. Existing proposals remain available.')
+        raise HTTPException(status_code=502, detail='AI writing suggestions could not be validated. Existing proposals remain available.')
 
 
 @app.post('/api/export-pdf')

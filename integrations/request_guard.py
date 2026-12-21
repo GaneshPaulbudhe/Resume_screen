@@ -7,7 +7,7 @@ import time
 from starlette.responses import JSONResponse
 
 PUBLIC_ROUTES = {'/api/workspace/capabilities', '/api/workspace/analyze', '/api/workspace/audit',
-                 '/api/workspace/export', '/api/workspace/extract', '/api/workspace/tips',
+                 '/api/workspace/export', '/api/workspace/extract', '/api/workspace/tips', '/api/workspace/ai-demo',
                  '/api/analyze', '/api/analyze-pdf', '/api/optimize-preview', '/api/export-reviewed',
                  '/api/jobs', '/api/career-roles', '/api/career-recommendations', '/api/career-explore',
                  '/api/salary-references', '/api/salary-compare'}
@@ -24,7 +24,8 @@ class RequestGuard:
     async def __call__(self, scope, receive, send):
         public = os.getenv('CAREERLENS_PUBLIC') == 'true'
         path = scope.get('path', '')
-        if public and scope['type'] == 'http' and path not in PUBLIC_ROUTES | {'/', '/health'}:
+        hosted_ai = os.getenv('CAREERLENS_HOSTED_AI') == 'true' and path in {'/api/workspace/review', '/api/rewrite-proposals'} and scope.get('method') == 'POST'
+        if public and scope['type'] == 'http' and not hosted_ai and path not in PUBLIC_ROUTES | {'/', '/health'}:
             return await JSONResponse({'detail': 'Not available on the guest service.'}, 404)(scope, receive, send)
         if scope['type'] != 'http' or not scope['path'].startswith('/api/') or scope['method'] == 'OPTIONS':
             return await self.app(scope, receive, send)

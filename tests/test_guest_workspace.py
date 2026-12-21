@@ -1,6 +1,8 @@
 """Fictional regression fixtures, not an independently labeled evaluation."""
 import io
+import json
 import os
+from pathlib import Path
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -117,6 +119,18 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(self.client.get('/health').json()['research_models'], {})
             self.assertEqual(self.client.post('/api/analyze', json=INPUTS).status_code, 200)
 
+    def test_public_without_key_runs_core_and_ignores_model_flags(self):
+        with patch.dict(os.environ, {'CAREERLENS_PUBLIC': 'true', 'GEMINI_API_KEY': ''}), patch('main.semantic_matcher.analyze') as semantic, patch('main.review_locally') as reviewer:
+            response = self.client.post('/api/analyze', json={**INPUTS, 'useAI': True, 'useSemantic': True, 'useResearch': True, 'useEvidence': True})
+            self.assertEqual(response.status_code, 200)
+            semantic.assert_not_called()
+            reviewer.assert_not_called()
+            detail = response.json()['detailed_results']
+            self.assertNotIn('jd_experiment', detail)
+            self.assertNotIn('evidence_matching', detail)
+            self.assertFalse(self.client.get('/api/workspace/capabilities').json()['tips'])
+            self.assertEqual(self.client.post('/api/workspace/tips', json={'topic': 'evidence'}).status_code, 503)
+
     def test_public_limits_are_bounded_and_ignore_forwarded_header(self):
         from fastapi import FastAPI
         app = FastAPI()
@@ -164,6 +178,48 @@ class TipTests(unittest.TestCase):
             for _ in range(3):
                 with self.assertRaises(main.HTTPException): writing_tips.get_tip('metrics')
             self.assertEqual(session.return_value.__enter__.return_value.post.call_count, 2)
+
+    def test_demo_rejects_visitor_documents_and_dispatches_only_fixture(self):
+        fixture = json.loads(Path('data/edit_demo.json').read_text(encoding='utf-8'))
+        client = TestClient(main.app)
+        with patch('integrations.writing_tips.requests.Session') as factory:
+            session = factory.return_value.__enter__.return_value
+            response = session.post.return_value
+            response.status_code = 200
+            response.content = b'{}'
+
+            def reply(text):
+                response.json.return_value = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': json.dumps(text)}]}}]}
+
+            self.assertEqual(client.post('/api/workspace/ai-demo', json={'operation': 'review', 'resume': 'PRIVATE_MARKER'}).status_code, 422)
+            session.post.assert_not_called()
+            reply({'reviewers': [{'persona': persona, 'rubric': 'Source evidence', 'strengths': [], 'concerns': [], 'recommendations': ['Check the source.']}
+                                 for persona in ('ATS & structure', 'Technical evidence', 'Recruiter clarity')],
+                   'alignment': [], 'job_flags': [], 'career_options': [], 'entities': []})
+            result = client.post('/api/workspace/ai-demo', json={'operation': 'review'})
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertEqual(len(result.json()['review']['reviewers']), 3)
+            sent = session.post.call_args.kwargs['json']['contents'][0]['parts'][0]['text']
+            self.assertEqual(json.loads(sent)['resume'], fixture['resume'])
+            self.assertEqual(json.loads(sent)['job'], fixture['jd'])
+            reply({'edits': [{'line': 5, 'original': fixture['source'], 'proposed': '- Supported SQL reporting for 4 internal teams.', 'reason': 'Clarify supporting contribution.'}]})
+            result = client.post('/api/workspace/ai-demo', json={'operation': 'rewrite'})
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertTrue(any('Supported SQL' in item['proposed'] for item in result.json()['proposals']))
+            self.assertNotIn('proposalToken', result.json())
+            sent = session.post.call_args.kwargs['json']['contents'][0]['parts'][0]['text']
+            self.assertEqual(json.loads(sent)['resume'], fixture['resume'])
+            self.assertEqual(session.post.call_count, 2)
+
+    def test_hosted_rewrite_only_signs_exact_transformations(self):
+        from ml.local_rewriter import generate_proposals, read_token
+        fixture = json.loads(Path('data/edit_demo.json').read_text(encoding='utf-8'))
+        generated = MagicMock(return_value={'edits': [{'line': 5, 'original': fixture['source'],
+            'proposed': '- Provided help with SQL reporting for 4 internal teams.', 'reason': 'Rephrase supporting work.'}]})
+        result = generate_proposals(fixture['resume'], fixture['jd'], generate=generated, exact_only=True)
+        self.assertEqual(generated.call_count, 1)
+        self.assertEqual(len(result['advisory']), 1)
+        self.assertEqual(read_token(result['proposalToken'], fixture['resume'], fixture['jd']), [])
 
 
 if __name__ == '__main__':

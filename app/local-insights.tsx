@@ -12,7 +12,7 @@ export type LocalReport = {
 export default function LocalInsights({ report }: { report: LocalReport }) {
   if (!report.available) return <p className="text-sm border border-neutral-200 rounded-lg p-5">{report.reason}</p>
   return <div className="space-y-5">
-    <p className="text-sm text-neutral-500">Local model: {report.model}. {report.note}</p>
+    <p className="text-sm text-neutral-500">AI feedback. {report.note}</p>
     <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
       <h3 className="font-medium">Contextual Qualification Matching</h3>
       {report.alignment?.length ? report.alignment.map((item, i) => <details key={i} className="border-t border-neutral-100 pt-3">

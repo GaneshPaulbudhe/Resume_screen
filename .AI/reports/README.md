@@ -2,6 +2,9 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Privacy confirmations and storage audit](2026-12-21-privacy-confirmations.md) | Pre-upload notices, Cancel/confirm network checks, accessible dialogs, configurable contact, bounded logs and local storage boundaries |
+| [Hosted AI providers](2026-12-21-hosted-ai-providers.md) | Internal self-hosted review and rewrite, Gemini fixture isolation, privacy, no-provider workflow and research-model checks |
+| [Hosted no-key build](2026-12-21-hosted-no-key.md) | Public model-control gating, retained review page, optional Gemini and full no-key edit/export/browser workflow |
 | [Automatic OCR](2026-12-21-automatic-ocr.md) | Scanned/mixed/encrypted uploads, no checkbox, native fast path and bounded offline CPU verification |
 | [Responsiveness implementation](2026-12-21-performance-implementation.md) | Navigation/drafts, first paint, asset caching, slow uploads, skeleton/error recovery and local acceptance measurements |
 | [Responsiveness audit](2026-12-21-performance.md) | Simulated slow 4G, repeated visits, tab navigation, drafts, failure states and PDF upload observations |

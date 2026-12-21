@@ -1,5 +1,6 @@
 'use client'
 import { ThemedSelect } from '@/components/ui/themed-select'
+import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { RequestProgress } from '@/components/request-progress'
@@ -22,7 +23,7 @@ import { WorkspaceHeader } from '@/components/workspace-header'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
 import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown, AlignLeft, PanelsTopLeft, SlidersHorizontal, LockKeyhole } from 'lucide-react'
 
-type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
+type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; ai_demo?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
 type GraphNode = { id: string; type: string; weight: number }
 type GraphEdge = { source: string; target: string; weight: number }
@@ -250,7 +251,7 @@ RESPONSIBILITIES
   },
 }
 
-export default function CareerLens() {
+export default function CareerLens({ publicDeployment = false }: { publicDeployment?: boolean }) {
   const [resume, setResume] = useState('')
   const [jobDescription, setJobDescription] = useState('')
   const [analyzedJob, setAnalyzedJob] = useState('')
@@ -302,6 +303,7 @@ export default function CareerLens() {
   const [proposalLoading, setProposalLoading] = useState(false)
   const [sourceDraft, setSourceDraft] = useState('')
   const [proposalNote, setProposalNote] = useState('')
+  const [advisoryEdits, setAdvisoryEdits] = useState<EditProposal[]>([])
   const [comparison, setComparison] = useState<{ before: number | null; after: number | null; delta: number | null } | null>(null)
   const [inputReview, setInputReview] = useState<{ message: string; resume: string } | null>(null)
   const [confirmedResume, setConfirmedResume] = useState(false)
@@ -313,11 +315,13 @@ export default function CareerLens() {
   const [sessionKey, setSessionKey] = useState(0)
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
+  const privacy = usePrivacyConfirmation()
+  const processingAccepted = useRef(false)
   const statusRequests = usePrivateRequests()
   const options = {
-    useSemantic: useSemantic && !!systemStatus?.semantic_model?.available,
-    useResearch: useResearch && !!systemStatus?.capabilities?.job_wording_experiment,
-    useEvidence: useEvidence && !!systemStatus?.capabilities?.semantic_evidence_retrieval,
+    useSemantic: !publicDeployment && useSemantic && !!systemStatus?.semantic_model?.available,
+    useResearch: !publicDeployment && useResearch && !!systemStatus?.capabilities?.job_wording_experiment,
+    useEvidence: !publicDeployment && useEvidence && !!systemStatus?.capabilities?.semantic_evidence_retrieval,
   }
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -336,6 +340,7 @@ export default function CareerLens() {
     } catch (e) { if (!isCancelled(e)) setSystemStatus({ status: 'offline', ml_engine: false }) }
   }
   const cancelPending = () => {
+    privacy.cancel()
     requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setAiLoading(false); setEditLoading(false); setProposalLoading(false); setAiError('')
     setSessionKey(key => key + 1)
   }
@@ -346,10 +351,11 @@ export default function CareerLens() {
   const clearResults = () => {
     cancelPending(); setLoading(false); setError(''); setWarnings([]); setAnalysis(null); setOptimizedResume('')
     setDetailedResults(null); setGraphData(null); setOptimization(null); setReviewedRevision(null)
-    setAcceptedEdits([]); setCustomEdits([]); setTemplate('original'); setComparison(null); setProposalNote(''); setSourceDraft('')
+    setAcceptedEdits([]); setCustomEdits([]); setTemplate('original'); setComparison(null); setProposalNote(''); setAdvisoryEdits([]); setSourceDraft('')
     setInputReview(null); setConfirmedResume(false); setAiReviewStale(false); setNotice('')
   }
   const clearSession = () => {
+    processingAccepted.current = false
     clearResults(); setResume(''); setJobDescription(''); setAnalyzedJob(''); setSelectedFile(null); setPdfPassword('')
     setAccessToken(''); setSelectedSample(''); setShowSampleMenu(false); setUploadMode('text'); positions.current = {}; setVisited(new Set(['input'])); navigate('input', true)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -387,11 +393,13 @@ export default function CareerLens() {
   const showError = (e: unknown, fallback: string) => { if (!isCancelled(e)) setError(e instanceof Error ? e.message : fallback) }
   const requestLocalReview = async (source = optimizedResume, target = analyzedJob) => {
     if (!source || !target) return
+    const permissionVersion = requests.version.current
+    if (!await privacy.confirm('review') || permissionVersion !== requests.version.current) return
     setAiLoading(true); setAiError(''); const version = requests.version.current
     try {
       const { response, data } = await requests.json<LocalReport & { reviewers: Reviewer[]; detail?: string }>('/api/workspace/review', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume: source, jobDescription: target }) }, 630000)
-      if (!response.ok) throw new Error(data.detail || 'Local review unavailable. Editing and export remain available.')
+      if (!response.ok) throw new Error(data.detail || 'AI review unavailable. Editing and export remain available.')
       setDetailedResults(current => current ? { ...current, local_review: data, reviewers: data.reviewers } : current)
       const feedback = (persona: string) => {
         const reviewer = data.reviewers.find(item => item.persona === persona)
@@ -400,7 +408,7 @@ export default function CareerLens() {
       setAnalysis(current => current ? { ...current, atsFeedback: feedback('ATS & structure') || current.atsFeedback,
         techFeedback: feedback('Technical evidence') || current.techFeedback, hrFeedback: feedback('Recruiter clarity') || current.hrFeedback } : current)
       setReviewMethod('Local_Ollama'); setAiReviewStale(false)
-    } catch (e) { if (!isCancelled(e)) setAiError(e instanceof Error ? e.message : 'Local review failed. Retry when the model is ready.') }
+    } catch (e) { if (!isCancelled(e)) setAiError(e instanceof Error ? e.message : 'AI review failed. Please try again.') }
     finally { if (version === requests.version.current) setAiLoading(false) }
   }
   const runOptional = async (source: string, target: string) => {
@@ -418,6 +426,11 @@ export default function CareerLens() {
     finally { if (version === optionalRequests.version.current) setOptionalBusy(false) }
   }
   const runAnalysis = async () => {
+    if (!processingAccepted.current) {
+      const version = requests.version.current
+      if (!await privacy.confirm('process') || version !== requests.version.current) return
+      processingAccepted.current = true
+    }
     if (uploadMode === 'pdf') { if (selectedFile && jobDescription.trim()) await runPDF(selectedFile); return }
     if (!resume.trim() || !jobDescription.trim()) return
     const target = jobDescription
@@ -458,15 +471,17 @@ export default function CareerLens() {
   }
   const generateLocalEdits = async () => {
     if (!optimization?.sourceResume) return
-    setProposalLoading(true); setError(''); setProposalNote(''); const version = requests.version.current
+    const permissionVersion = requests.version.current
+    if (!await privacy.confirm('rewrite') || permissionVersion !== requests.version.current) return
+    setProposalLoading(true); setError(''); setProposalNote(''); setAdvisoryEdits([]); const version = requests.version.current
     try {
-      const { response, data } = await requests.json<{ proposals: EditProposal[]; proposalToken: string; note: string; rejected: number; detail?: string }>('/api/rewrite-proposals', {
+      const { response, data } = await requests.json<{ proposals: EditProposal[]; advisory?: EditProposal[]; proposalToken: string; note: string; rejected: number; detail?: string }>('/api/rewrite-proposals', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob,
           engine: systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma' }) }, 630000)
-      if (!response.ok) throw new Error(data.detail || 'Local proposals unavailable')
+      if (!response.ok) throw new Error(data.detail || 'AI suggestions unavailable')
       setOptimization(current => current ? { ...current, proposals: data.proposals, proposalToken: data.proposalToken } : current)
-      setAcceptedEdits([]); setProposalNote(`${data.note} Rejected proposals: ${data.rejected}.`)
-    } catch (e) { showError(e, 'Local proposals unavailable') } finally { if (version === requests.version.current) setProposalLoading(false) }
+      setAdvisoryEdits(data.advisory ?? []); setAcceptedEdits([]); setProposalNote(`${data.note} Rejected proposals: ${data.rejected}.`)
+    } catch (e) { showError(e, 'AI suggestions unavailable') } finally { if (version === requests.version.current) setProposalLoading(false) }
   }
   const reanalyzeSource = async (confirmResume = false) => {
     if (!sourceDraft.trim()) return
@@ -515,6 +530,7 @@ export default function CareerLens() {
           <AuroraBackground className="landing-aurora"><div className="space-y-8">
             {systemStatus?.authentication_required === true && (<details className="text-xs text-neutral-500"><DisclosureSummary className="cursor-pointer">Private deployment access</DisclosureSummary><label className="block mt-2">Access token (only if required)<input type="password" autoComplete="off" value={accessToken} onChange={e => { clearResults(); setAccessToken(e.target.value) }} className="theme-field block border border-neutral-200 rounded-md p-2 mt-1 w-full max-w-md" /></label><p className="mt-2">Kept in memory for this page only. Use HTTPS outside local development.</p></details>)}
             <LandingIntro onStart={() => openWorkspace()} onSample={() => openWorkspace(true)} />
+            {systemStatus?.ai_demo && <p className="text-center text-sm"><Link href="/ai-demo" target="_blank" rel="noopener noreferrer" className="underline">Try AI with a fictional sample</Link></p>}
             <div id="resume-workspace" tabIndex={-1} className="workspace-anchor space-y-8">
             <div className="workspace-start">
               <div className="workspace-introduction">
@@ -526,6 +542,7 @@ export default function CareerLens() {
               </div>
             </div>
 
+            <DocumentPrivacyNotice />
             <div className="document-workspace">
               <div className="document-toolbar">
                 <h3><PanelsTopLeft size={15} aria-hidden="true" />Your documents</h3>
@@ -597,15 +614,15 @@ export default function CareerLens() {
               </div>
             </div>
 
-            <details className="workspace-advanced theme-panel">
+            {!publicDeployment && <details className="workspace-advanced theme-panel">
               <DisclosureSummary><span><SlidersHorizontal size={17} aria-hidden="true" />Advanced analysis</span><span className="workspace-advanced-caption">3 experimental options</span></DisclosureSummary>
               <div className="workspace-advanced-content">
-                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span><span className="workspace-option-title">Find related resume passages<span className="workspace-option-status">{systemStatus?.capabilities?.semantic_evidence_retrieval ? 'Optional' : 'Unavailable'}</span></span><span className="workspace-option-description">Find related resume passages for each job requirement with the local semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Local encoder unavailable.'}</span></span></label>
-                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span><span className="workspace-option-title">BERT wording analysis<span className="workspace-option-status">{systemStatus?.capabilities?.job_wording_experiment ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Local model unavailable.'}</span></span></label>
-                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.semantic_model?.available} checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span><span className="workspace-option-title">Local semantic matching<span className="workspace-option-status">{systemStatus?.semantic_model?.available ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental local semantic matching. Evaluated on synthetic data only; the baseline score stays separate. {!systemStatus?.semantic_model?.available && 'Local model unavailable.'}</span></span></label>
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.semantic_evidence_retrieval} checked={options.useEvidence} onChange={e=>setUseEvidence(e.target.checked)}/><span><span className="workspace-option-title">Find related resume passages<span className="workspace-option-status">{systemStatus?.capabilities?.semantic_evidence_retrieval ? 'Optional' : 'Unavailable'}</span></span><span className="workspace-option-description">Find related resume passages for each job requirement with the semantic encoder. Source quotes need qualification review. {!systemStatus?.capabilities?.semantic_evidence_retrieval && 'Encoder unavailable.'}</span></span></label>
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.capabilities?.job_wording_experiment} checked={options.useResearch} onChange={e => setUseResearch(e.target.checked)} /><span><span className="workspace-option-title">BERT wording analysis<span className="workspace-option-status">{systemStatus?.capabilities?.job_wording_experiment ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental BERT wording analysis. Trained on AI-reviewed fictional examples. {!systemStatus?.capabilities?.job_wording_experiment && 'Model unavailable.'}</span></span></label>
+                <label className="workspace-option"><input type="checkbox" disabled={!systemStatus?.semantic_model?.available} checked={useSemantic} onChange={e => setUseSemantic(e.target.checked)} /><span><span className="workspace-option-title">Semantic matching<span className="workspace-option-status">{systemStatus?.semantic_model?.available ? 'Experimental' : 'Unavailable'}</span></span><span className="workspace-option-description">Include experimental semantic matching. Evaluated on synthetic data only; the baseline score stays separate. {!systemStatus?.semantic_model?.available && 'Model unavailable.'}</span></span></label>
                 <button type="button" onClick={() => checkStatus()} className="workspace-refresh">Refresh connection</button>
               </div>
-            </details>
+            </details>}
             <div className="flex justify-center pt-4">
               <MetallicButton onClick={runAnalysis} disabled={loading || (uploadMode === 'text' ? !resume.trim() : !selectedFile) || !jobDescription.trim()} className="px-8">
                 {loading ? (<><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>Analyzing...</span></>) : (<><Brain className="w-5 h-5" /><span>Analyze Resume</span><Zap className="w-4 h-4" /></>)}
@@ -643,7 +660,7 @@ export default function CareerLens() {
                   <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-4xl font-black text-neutral-900">{analysis.atsScore ?? 'N/A'}</span><span className="text-neutral-500 text-xs font-medium">/100</span></div>
                 </div>
                 <div className="flex-1 space-y-4">
-                  <div><h2 className="text-2xl font-bold text-neutral-900">Recognized Skill Coverage</h2><p className="text-neutral-500 text-sm mt-1">{reviewMethod === 'Local_Ollama' ? 'Rule-based coverage with local AI reviewer perspectives' : 'Coverage uses evidence rules. Optional semantic results are separate.'}</p></div>
+                  <div><h2 className="text-2xl font-bold text-neutral-900">Recognized Skill Coverage</h2><p className="text-neutral-500 text-sm mt-1">{reviewMethod === 'Local_Ollama' ? 'Rule-based coverage with AI reviewer perspectives' : 'Coverage is based on recognized skills and supporting evidence.'}</p></div>
                   {detailedResults?.matching && (<div className="grid grid-cols-3 gap-3">{[{ label: 'Skill-set Similarity', value: `${(detailedResults.matching.graph_similarity*100).toFixed(0)}%` }, { label: 'Skill Matches', value: detailedResults.matching.skill_overlap?.length??0 }, { label: 'Skill Gaps', value: detailedResults.matching.missing_skills?.length??0 }].map(({ label, value }, i) => (<div key={i} className="bg-neutral-50 border border-neutral-100 rounded-md p-4 text-center"><div className="text-2xl font-bold text-neutral-900">{value}</div><div className="text-neutral-500 text-xs mt-1">{label}</div></div>))}</div>)}
                 </div>
               </div>
@@ -669,7 +686,7 @@ export default function CareerLens() {
               {(analysis.skillGaps?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><AlertCircle className="w-4 h-4" />Skill Gaps ({analysis.skillGaps.length})</div><div className="flex flex-wrap gap-2">{analysis.skillGaps.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1.5 rounded-md font-medium">{s}</span>)}</div></div>)}
               {(analysis.recommendations?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><CheckCircle className="w-4 h-4" />Recommendations</div><div className="space-y-2">{analysis.recommendations.map((r,i)=>(<div key={i} className="flex items-start gap-3 text-sm text-neutral-600"><div className="w-5 h-5 rounded-full bg-neutral-50 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold text-neutral-900">{i+1}</div>{r}</div>))}</div></div>)}
               {detailedResults?.bias_detection && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-semibold text-neutral-900">Job Wording Review</h3><p className="text-sm text-neutral-500">{detailedResults.bias_detection.note}</p>{detailedResults.bias_detection.flags.length ? detailedResults.bias_detection.flags.map((flag, i) => <p key={i} className="text-sm text-neutral-900">“{flag.phrase}” — {flag.type}</p>) : <p className="text-sm text-neutral-600">No phrases from the screening list were found.</p>}</div>)}
-              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Review the current resume with local Gemma. All three reviewer perspectives, qualification explanations and career ideas remain available. Editing and exports can continue during the request.</p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'Local review running…' : 'Request detailed local AI review'}</button>{aiLoading && <p role="status" className="text-sm">Gemma is reviewing. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">{systemStatus?.local_ai?.reason || 'Connect the private local model service to use Gemma.'}</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>
+              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Send the current résumé and job description to CareerLens’s AI service for ATS, technical and recruiter feedback. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'AI review running…' : 'Request detailed AI review'}</button>{aiLoading && <p role="status" className="text-sm">AI review is in progress. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">AI review is unavailable on this deployment.</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>}
               {detailedResults?.matching?.skill_overlap.length ? <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Resume Evidence for Matched Skills</h3>{detailedResults.matching.skill_overlap.map(skill => <details key={skill} className="py-2 border-b border-neutral-100"><DisclosureSummary className="cursor-pointer text-sm font-medium">{skill}</DisclosureSummary>{detailedResults.skill_evidence?.[skill]?.map((line, i) => <p key={i} className="mt-2 pl-3 border-l-2 text-sm text-neutral-600">{line}</p>)}</details>)}</div> : null}
 
               {detailedResults?.reviewers?.map((reviewer, i) => <section key={i} className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">{reviewer.persona}</h3><p className="text-xs text-neutral-500">{reviewer.method} · {reviewer.rubric}</p>{[...reviewer.strengths, ...reviewer.concerns].map((finding, j) => <div key={j}><p className="text-sm">{finding.statement}</p>{finding.evidence.map((quote, k) => <blockquote key={k} className="theme-evidence mt-2 pl-3 border-l-2 text-sm text-neutral-500">{quote}</blockquote>)}</div>)}{reviewer.recommendations.map((rec, j) => <p key={j} className="text-sm text-neutral-600">{rec}</p>)}</section>)}
@@ -677,7 +694,7 @@ export default function CareerLens() {
               {detailedResults?.jd_experiment && <ResearchInsights report={detailedResults.jd_experiment} />}
               {detailedResults?.semantic_matching && <SemanticInsights report={detailedResults.semantic_matching} />}
               <MarketTools key={`market-${sessionKey}`} resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={authHeaders} />
-              <CareerExplorer key={`career-${sessionKey}`} headers={authHeaders} />
+              {!publicDeployment && <CareerExplorer key={`career-${sessionKey}`} headers={authHeaders} />}
               {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
               {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setAiReviewStale(true); setReviewedRevision(null); setOptimizedResume(''); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
 
@@ -729,12 +746,12 @@ export default function CareerLens() {
               )}
               {aiReviewStale && <p role="status" className="text-sm text-neutral-600">The earlier AI review used the original wording. Reanalysis uses baseline checks.</p>}
               <WritingTips key={`tips-${sessionKey}`} headers={authHeaders} />
-              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Local Wording Suggestions</h3><p className="text-sm text-neutral-500">Generate alternatives locally, then review both versions. Exact approved transformations preserve the factual suffix; free-form edits also require model comparison.</p>
+              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">AI Rewrite Suggestions</h3><p className="text-sm text-neutral-500">Send your source résumé and job description to CareerLens’s AI service for wording suggestions. Review both versions before accepting an edit. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p>
                 <div className="theme-form-row">
-                  <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => setRewriteEngine(value)} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Local Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</ThemedSelect></label>
-                  <button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate local suggestions'}</button>
+                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => setRewriteEngine(value)} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</ThemedSelect></label>}
+                  <button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate AI suggestions'}</button>
                 </div>
-                {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}</section>
+                {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}{advisoryEdits.map(edit => <div key={edit.id} className="theme-evidence p-3 text-sm space-y-1"><p className="font-medium">Needs human review</p><p>Original: {edit.original}</p><p>Suggestion: {edit.proposed}</p></div>)}</section>}
               {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
                 <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><MetallicButton disabled={exporting || editLoading} onClick={downloadAsPDF} className="px-5 py-3">
                   <Download className="w-4 h-4" />{exporting ? 'Preparing PDF…' : 'Download as PDF'}
@@ -757,10 +774,14 @@ export default function CareerLens() {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-neutral-500 text-sm"><div className="w-5 h-5 rounded-lg bg-neutral-900 flex items-center justify-center"><Brain className="w-3 h-3 text-white" /></div>CareerLens - Resume Analysis</div>
           <div className="flex flex-wrap justify-center items-center gap-3 text-xs text-neutral-500"><span>Entity Graphs</span><span>Skill Coverage</span><span>Job Wording Review</span></div>
-          <Link href="/review" className="text-xs underline text-neutral-600">Review training examples</Link>
+          <div className="flex flex-wrap gap-4 text-xs text-neutral-600">
+            <Link href="/review" className="underline">Review training examples</Link>
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link>
+          </div>
         </div>
       </footer>
     </div>
+    {privacy.dialog}
     </>
   )
 }

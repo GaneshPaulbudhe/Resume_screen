@@ -9,8 +9,6 @@ import torch.nn.functional as F
 from torch_geometric.nn import SAGEConv, global_mean_pool
 from torch_geometric.data import Data
 import networkx as nx
-import pandas as pd
-import numpy as np
 from typing import List, Dict, Tuple
 from sklearn.metrics import roc_auc_score, average_precision_score
 

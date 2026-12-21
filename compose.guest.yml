@@ -1,6 +1,11 @@
 # Full guest application for private staging; publish only through approved HTTPS ingress.
 services:
   backend:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
@@ -29,6 +34,11 @@ services:
       retries: 6
       start_period: 15s
   frontend:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
     build:
       context: .
       dockerfile: docker/Dockerfile.frontend
@@ -37,6 +47,8 @@ services:
     environment:
       CAREERLENS_PUBLIC: 'true'
       BACKEND_URL: http://backend:8001
+      PRIVACY_CONTACT_NAME: ${PRIVACY_CONTACT_NAME:-}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
     ports:
       - '127.0.0.1:3010:3000'
     read_only: true

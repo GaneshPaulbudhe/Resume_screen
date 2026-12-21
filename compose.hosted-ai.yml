@@ -1,0 +1,15 @@
+# Optional overlay for compose.guest.yml. The existing Ollama service joins this
+# internal network with the alias ollama. No model port is published.
+services:
+  backend:
+    environment:
+      CAREERLENS_HOSTED_AI: 'true'
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e4b}
+    networks:
+      - default
+      - document_ai
+networks:
+  document_ai:
+    external: true
+    name: ${CAREERLENS_AI_NETWORK:-careerlens-document-ai}

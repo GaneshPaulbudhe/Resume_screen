@@ -3,9 +3,12 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 import asyncio
+import json
 import os
+from pathlib import Path
 import re
 from threading import BoundedSemaphore
+from typing import Literal
 
 from ml.claim_auditor import audit_claim
 from ml.careerlens_engine import CareerLensEngine
@@ -13,7 +16,8 @@ from ml.pdf_processing import extract_pdf_isolated
 from ml.pdf_export import create_pdf
 from ml.rewrite_workflow import proposals, reorder_sections, TEMPLATES
 from ml.input_suitability import suitability_warning
-from integrations.writing_tips import get_tip, tip_status
+from integrations.writing_tips import generate_demo_json, get_tip, tip_status
+from integrations.local_llm import document_ai_enabled, local_model
 
 router = APIRouter(prefix='/api/workspace')
 engine = CareerLensEngine()
@@ -64,6 +68,11 @@ class Tip(BaseModel):
     topic: str = Field(pattern=r'^(evidence|supporting-role|metrics)$')
 
 
+class DemoRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    operation: Literal['review', 'rewrite']
+
+
 def source_line(resume, edit):
     lines = resume.splitlines()
     if edit.line > len(lines) or lines[edit.line - 1] != edit.original:
@@ -95,8 +104,9 @@ def reconstruct(request):
 
 @router.get('/capabilities')
 async def capabilities():
-    return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(),
-            'local_review': os.getenv('CAREERLENS_PUBLIC') != 'true',
+    ai_available = document_ai_enabled() and (await asyncio.to_thread(local_model.status))['available']
+    return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(), 'ai_demo': tip_status(),
+            'ai_review': ai_available, 'local_review': ai_available,
             'privacy': 'Documents are processed on this server without a saved history. Download your work before clearing or reloading.'}
 
 
@@ -155,10 +165,29 @@ async def tips(request: Tip):
 
 @router.post('/review')
 async def review(request: Inputs):
-    if os.getenv('CAREERLENS_PUBLIC') == 'true':
-        raise HTTPException(404, 'Local review is only available on the private local stack.')
+    if not document_ai_enabled():
+        raise HTTPException(404, 'AI review is unavailable on this deployment.')
     from ml.local_review import review_locally
     try:
         return await asyncio.to_thread(review_locally, request.resume, request.jobDescription)
     except Exception:
-        raise HTTPException(503, 'Local Gemma review is unavailable. You can continue editing and exporting.')
+        raise HTTPException(503, 'AI review could not complete. You can continue editing and exporting.')
+
+
+@router.post('/ai-demo')
+async def ai_demo(request: DemoRequest):
+    if not tip_status():
+        raise HTTPException(503, 'The Gemini demo is unavailable. You can still explore the sample without AI.')
+    from ml.local_review import review_documents
+    from ml.local_rewriter import generate_proposals
+
+    fixture = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'edit_demo.json').read_text(encoding='utf-8'))
+    resume, job = fixture['resume'], fixture['jd']
+    try:
+        if request.operation == 'review':
+            review_result = await asyncio.to_thread(review_documents, resume, job, generate_demo_json, 'Gemini')
+            return {'review': review_result}
+        result = await asyncio.to_thread(generate_proposals, resume, job, generate=generate_demo_json, model='Gemini', exact_only=True)
+        return {'proposals': result['proposals'], 'advisory': result['advisory'], 'note': result['note']}
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(502, 'The AI demo returned invalid output. Please try again.') from exc

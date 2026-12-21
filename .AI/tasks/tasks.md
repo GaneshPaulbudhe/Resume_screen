@@ -1,5 +1,13 @@
 # CareerLens task register
 
+**Current authorized delivery — hosted AI and privacy.** All pending implementation, task/context updates and reports are packaged for `challenge/codex/testing` with Ganesh Paulbudhe as author and committer, based on fetched parent `81665ae`. See [handoff](active/TASK.md) for the delivery identifier and other-machine instructions. The batch has 124 passing Python tests, lint/type and Docker builds, with browser and live self-hosted AI evidence. Earlier local/unpushed notes are historical checkpoints. Public launch remains blocked on a monitored contact and pending actual-host/legal acceptance; live eligible Gemini remains unverified.
+
+**Privacy controls — Implemented locally, launch Partial.** Pre-upload notices and confirmation gates passed desktop/mobile cancellation, focus, error, edit and export checks. Live self-hosted review/rewrite and fictional-marker log/storage probes passed. Upload cleanup covers success/failure/timeout and incomplete-body interruption in regression tests. **Blocked:** monitored privacy contact not supplied. **Pending:** actual public-host logs/retention/backups, HTTPS, operator/legal review and live eligible Gemini acceptance. See [privacy evidence](../reports/2026-12-21-privacy-confirmations.md). Local/unpushed.
+
+**Hosted AI providers — Implemented locally.** Self-hosted review and AI rewrite/export were verified without Gemini credentials. The free Gemini demo passed mocked transport and browser validation. Live provider acceptance remains pending until eligible credentials are configured. See [the verification report](../reports/2026-12-21-hosted-ai-providers.md).
+
+**Hosted competition build — Implemented locally.** Public model controls are hidden, training review navigation is retained, and optional Gemini tips have a verified no-key fallback. Main analysis/edit/undo/export and hosted OCR checks passed. [Evidence](../reports/2026-12-21-hosted-no-key.md). Public-host acceptance remains pending.
+
 **Current delivery.** The implementation and evidence below are included in the user-authorized testing-branch release. See the [active handoff](active/TASK.md) for the containing commit, startup and cross-machine instructions. Final checks passed 119 Python tests, four request-error tests, lint/type and documentation links. UX-07 public-host/physical-device acceptance and broader independent model validation remain pending.
 
 **Automatic OCR — Implemented locally.** Main and guest uploads detect scans automatically, with default Docker dependencies enabled and bounded processing. Real native/mixed/encrypted/scan and offline CPU checks passed. [Evidence](../reports/2026-12-21-automatic-ocr.md). Public-host resource acceptance remains pending.

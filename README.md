@@ -6,6 +6,8 @@ CareerLens helps people tailor a résumé while preserving its source facts. The
 
 Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
 
+Before public launch, configure a monitored privacy contact with `PRIVACY_CONTACT_NAME` and `PRIVACY_CONTACT_EMAIL`. Document submission and AI actions have separate confirmation steps. See the [privacy and storage verification](.AI/reports/2026-12-21-privacy-confirmations.md) and [hosted runbook](deploy/GUEST-APP.md) for temporary processing, diagnostics and remaining hosting checks. Missing contact information remains a launch blocker.
+
 [Quick start](#run-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
 
 ![CareerLens landing hero with the retained full workspace below](.AI/reports/media/hero-refinement-desktop.png)
@@ -136,7 +138,7 @@ Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python 
 
 Résumé and job-description analysis run within the local stack. Job import retrieves public feeds and filters the cached listings by the entered keywords; résumés are excluded from those requests. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and all upload routes share a bounded PDF worker slot.
 
-The public configuration exposes a bounded allowlist for the complete CPU interface and blocks arbitrary PDF export, local model generation/review and API documentation. Research controls stay visible with actual asset availability. Its typed-edit auditor approves only supported transformations. An unfamiliar paraphrase is marked **Needs review**; detected differences receive individual explanations. Existing signed model proposals retain their separate validation path. Independent accuracy and usability studies remain pending.
+The competition build runs analysis, editing and export without an API key. Its optional self-hosted service provides detailed AI review and rewrite suggestions for user documents. Gemini receives only the built-in fictional demo and fixed writing topics. The training-example review link remains available. The typed-edit auditor approves supported transformations and explains changed facts. Independent accuracy and usability studies remain pending. See the [hosted runbook](deploy/GUEST-APP.md).
 
 The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Career matching requires public occupation profiles and has a CPU fallback; optional semantic retrieval and trained research features require their additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the existing reference available for the role and experience band; expanded India salary coverage is outside the current scope.
 

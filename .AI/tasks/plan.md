@@ -1,5 +1,13 @@
 # CareerLens challenge plan
 
+**Authorized testing-branch delivery — hosted AI and privacy.** The complete current batch is prepared for `challenge/codex/testing` on fetched parent `81665ae`. [Active handoff](active/TASK.md) maps the containing commit, cross-machine pull/startup and evidence. Source verification passed 124 Python tests, lint/type and Docker builds; reports distinguish real self-hosted inference from mocked Gemini acceptance. Historical local/unpushed entries retain their checkpoint meaning. Contact configuration, public-host acceptance and applicable operator/legal review remain launch requirements.
+
+**Privacy confirmation follow-up — Implemented locally / public launch Partial.** Pre-upload notices, initial document-processing acknowledgement, separate AI review/rewrite confirmations and provider-specific fictional-demo confirmations are in both Docker previews. Runtime contact configuration is ready but awaits a monitored address. Docker logs now rotate by size. [Privacy audit](../reports/2026-12-21-privacy-confirmations.md) separates successful local storage/log checks from unverified host infrastructure and legal readiness. Do not treat UI acknowledgement as a durable consent register or compliance certificate.
+
+**Hosted AI follow-up.** Optional document review and rewriting use the self-hosted service over an internal network. Gemini is limited to a separate fictional demo and fixed writing topics. Privacy notices precede each optional action. See [verification](../reports/2026-12-21-hosted-ai-providers.md). Live Gemini and public host acceptance remain pending.
+
+**Hosted-build follow-up.** Local implementation hides private model controls in public mode, keeps the training review page, and limits Gemini to optional general tips. The complete workflow passed with an empty key. See [acceptance](../reports/2026-12-21-hosted-no-key.md). Public hosting acceptance remains pending.
+
 **Testing-branch delivery update.** Responsiveness, automatic OCR, hero repair and document relocation are included in the current authorized release. Final checks passed 119 Python tests, four request-error tests, ESLint, TypeScript and documentation links. The [active handoff](active/TASK.md) identifies the containing commit and repeatable Docker startup. Original local/unpushed markers below record earlier checkpoints. Public-host/device and independent model acceptance remain pending.
 
 **Automatic OCR follow-up, 21 December 2026.** Implemented in the running Docker stack for main and guest uploads, with native text fast path and no checkbox. [Verification](../reports/2026-12-21-automatic-ocr.md) includes offline CPU operation and existing-model regression checks. Public-host acceptance remains pending.

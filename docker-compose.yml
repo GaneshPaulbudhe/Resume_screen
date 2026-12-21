@@ -1,5 +1,10 @@
 services:
   ollama:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
     profiles: [ai]
     # Includes the Gemma 4 think=false structured-output fix.
     image: &ollama-image ollama/ollama:0.21.1@sha256:cd33c5656285ca365c9c5495fe0240a70aef642088c6427c461fd54b62f80ffb
@@ -58,6 +63,8 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       - BACKEND_URL=http://backend:8001
+      - PRIVACY_CONTACT_NAME=${PRIVACY_CONTACT_NAME:-}
+      - PRIVACY_CONTACT_EMAIL=${PRIVACY_CONTACT_EMAIL:-}
     init: true
     restart: unless-stopped
     healthcheck:

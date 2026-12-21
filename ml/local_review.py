@@ -91,14 +91,18 @@ def recover_quote(quote, text):
 
 
 def review_locally(resume, job):
+    return review_documents(resume, job, local_model.generate, local_model.model, local_model.status().get('digest'))
+
+
+def review_documents(resume, job, generate, model, digest=None):
     evidence = skill_evidence(resume)
-    raw = local_model.generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
+    raw = generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
     report = LocalReport.model_validate(raw).model_dump()
     if {item['persona'] for item in report['reviewers']} != {'ATS & structure', 'Technical evidence', 'Recruiter clarity'}:
         raise ValueError('Local reviewers must provide three distinct perspectives.')
     rejected = 0
     for reviewer in report['reviewers']:
-        reviewer.update(method=f"Local Ollama / {local_model.model}", outcome='review_needed')
+        reviewer.update(method='AI review', outcome='review_needed')
         for key in ('strengths', 'concerns'):
             accepted = []
             for finding in reviewer[key]:
@@ -142,9 +146,9 @@ def review_locally(resume, job):
             entities.append(entity)
     rejected += len(report['entities'])-len(entities)
     report['entities'] = entities
-    report.update(available=True, model=local_model.model, model_digest=local_model.status().get('digest'),
+    report.update(available=True, model=model, model_digest=digest,
                   rejected_unverified_items=rejected,
-                  note='Local foundation-model suggestions with checked source quotations. Meaning and completeness need human review; task-specific accuracy is not benchmarked.',
-                  career_note='Exploratory role ideas based on supplied evidence. These are not validated GraphSAGE predictions.',
-                  salary_analysis={'available': False, 'reason': 'Use the separate India salary comparison with an explicit sourced reference and compensation basis; the local wording reviewer does not estimate salary.'})
+                  note='AI feedback uses checked source quotations. Review the interpretation and completeness before acting on it.',
+                  career_note='Explore these role ideas using the supporting evidence.',
+                  salary_analysis={'available': False, 'reason': 'Use India Salary Comparison for sourced pay ranges.'})
     return report

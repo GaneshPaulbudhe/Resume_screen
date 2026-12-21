@@ -1,0 +1,83 @@
+{
+  "analysis_export_no_store": true,
+  "spooled_upload_success_and_parser_failure": true,
+  "validation_failure": true,
+  "real_document_ai_calls": true,
+  "document_marker_log_matches": {
+    "careerlens-guest-backend-1": 0,
+    "careerlens-guest-frontend-1": 0,
+    "careerlens-testing-ollama-1": 0
+  },
+  "backend_temporary_storage": {
+    "tmp_entries": 0,
+    "deleted_tmp_open_descriptors": 0
+  },
+  "ai_volume_and_runtime_cache_marker_matches": 0,
+  "privacy_contact_configured": false,
+  "configurations": {
+    "careerlens-guest-backend-1": {
+      "image": "sha256:3b7af15af3ab57bb78cf97293e28c5ecd75955da519447434e7b672a63104e2a",
+      "read_only": true,
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "tmpfs": {
+        "/tmp": "size=32m,noexec,nosuid"
+      },
+      "mounts": [
+        {
+          "destination": "/app/Datasets/esco",
+          "type": "bind",
+          "writable": false
+        }
+      ]
+    },
+    "careerlens-guest-frontend-1": {
+      "image": "sha256:21b1bcfc0122c2cdc751e458a2d71e5e9ccaf3d9b98d024d0a054fce74891dee",
+      "read_only": true,
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "tmpfs": {
+        "/app/.next/cache": "size=32m",
+        "/tmp": "size=16m,noexec,nosuid"
+      },
+      "mounts": []
+    },
+    "careerlens-testing-ollama-1": {
+      "image": "sha256:cd33c5656285ca365c9c5495fe0240a70aef642088c6427c461fd54b62f80ffb",
+      "read_only": false,
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "tmpfs": null,
+      "mounts": [
+        {
+          "destination": "/root/.ollama",
+          "type": "volume",
+          "writable": true
+        }
+      ]
+    }
+  },
+  "limits": [
+    "No public ingress/provider logs, host swap/backups, or crash dumps inspected.",
+    "A marker spot-check is not proof of zero possible retention.",
+    "Active requests and AI prompt caches may retain data in memory.",
+    "Interrupted/timeout cleanup needs separate coverage; success/failure exercised here."
+  ],
+  "status": "passed",
+  "duration_seconds": 50.46
+}

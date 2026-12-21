@@ -1,5 +1,20 @@
 # Work history
 
+### 2026-12-21 — Authorized hosted AI/privacy delivery
+
+Prepared all pending source, configuration, tests, task status, three verification reports and privacy screenshots for `challenge/codex/testing` at `GaneshPaulbudhe/Resume_screen`. Fetched parent `81665ae` matches the local parent. Author/committer are Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>`. The [active handoff](../tasks/active/TASK.md) identifies this delivery and the other-machine pull/rebuild steps. Verification remains at 124 Python tests, lint/type, Docker builds and the recorded real/browser workflows. Contact selection and actual public-host acceptance remain pending; no public deployment is claimed. Earlier unpushed markers record prior checkpoints.
+
+### 2026-12-21 — Privacy confirmations and hosted storage checks
+Added notices before document inputs and in-tab confirmation before the first analysis, before each guest PDF upload, and before every document AI review/rewrite or fictional Gemini demo request. Native themed dialogs contain keyboard focus, support Cancel/Escape, preserve drafts, and invalidate pending permission on clear/unmount. Configurable public privacy contact is implemented but has no approved address; public launch remains blocked on that input. Updated the policy to describe temporary files, memory, AI caches, diagnostics and limits of clearing a session. Hosted frontend/API and shared AI logs now rotate at 10 MB × 3 files each. Existing model volume retained and AI service reattached to its internal network after recreation. Both previews refreshed. [Acceptance and storage boundaries](../reports/2026-12-21-privacy-confirmations.md). No push or public deployment.
+
+### 2026-12-21 — Hosted AI review, rewriting and disclosure
+
+Connected hosted document AI to the existing model over an internal Docker network. Added a separate fictional Gemini demo, neutral AI labels and privacy disclosures. Verified self-hosted review and approved AI rewrite/PDF with Gemini disabled, the no-provider workflow, and fixture-only Gemini requests in mocks. Repaired a missing dependency regression in historical GraphSAGE. [Evidence and limits](../reports/2026-12-21-hosted-ai-providers.md).
+
+### 2026-12-21 — Hosted build and no-key acceptance
+
+Added server-supplied public-mode UI gates, public backend model-flag suppression and neutral coverage copy. Retained training review navigation per the user's follow-up. Verified the restricted hosted Docker build on port 3010 with no Gemini credentials and the full edit/export workflow. [Evidence](../reports/2026-12-21-hosted-no-key.md). Local/unpushed.
+
 ### 2026-12-21 — Testing-branch delivery
 
 Prepared the user-authorized complete batch for `challenge/codex/testing`, preserving the verified parent `c210cb0` without rewriting history. Includes performance work, automatic OCR, hero repair, planning-document relocation, task status and verification reports. Final checks passed 119 Python tests, four request-error tests, ESLint, TypeScript and all documentation links/anchors. Author and committer are Ganesh Paulbudhe. The active handoff identifies the delivery commit and remaining public-host/device acceptance. Earlier local/unpushed entries retain their dated context.

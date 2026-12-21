@@ -1,5 +1,9 @@
 # Work history
 
+### Project-origin
+
+The owner clarified that CareerLens is a new project created for the challenge and did not exist before it. Corrected the earlier unsupported pre-challenge-project assertion in the historical review, product context, README. This is a documentation correction; no application behavior, commit history or recorded test results changed. Checked the diff and searched for the superseded claims. Local/unpushed after `5ca100f`.
+
 ### 2026-12-21 — Authorized hosted AI/privacy delivery
 
 Prepared all pending source, configuration, tests, task status, three verification reports and privacy screenshots for `challenge/codex/testing` at `GaneshPaulbudhe/Resume_screen`. Fetched parent `81665ae` matches the local parent. Author/committer are Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>`. The [active handoff](../tasks/active/TASK.md) identifies this delivery and the other-machine pull/rebuild steps. Verification remains at 124 Python tests, lint/type, Docker builds and the recorded real/browser workflows. Contact selection and actual public-host acceptance remain pending; no public deployment is claimed. Earlier unpushed markers record prior checkpoints.

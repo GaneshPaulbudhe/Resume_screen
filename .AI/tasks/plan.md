@@ -118,7 +118,7 @@ If the schedule slips, preserve privacy checks, accurate claims and the rehearsa
 
 ### 1. Confirm the entry and start recruiting reviewers
 
-Run CL-00 and CL-08 preparation in parallel. The entrant should check the [official page](https://www.geeksforgeeks.org/build-with-codex), invitation and form for eligibility, permitted prior work, participation and credit rules, dates with time zone, visibility, recording limits and submission fields. Record which terms are confirmed and where. If reuse is restricted, settle the permitted contribution before committing to the entry.
+Run CL-00 and CL-08 preparation in parallel. CareerLens is a new challenge project, as confirmed by the owner. The entrant should check the [official page](https://www.geeksforgeeks.org/build-with-codex), invitation and form for remaining eligibility, participation and credit rules, dates with time zone, visibility, recording limits and submission fields. Record which terms are confirmed and where.
 
 Identify two independent labelers, an adjudicator and first-time users early. Agree on data permission and tests before selecting evaluation examples. Reserve the test set before tuning. Continue development with fictional examples while access is pending.
 
@@ -184,7 +184,7 @@ Before committing to a host for CL-15, verify a free HTTPS address, no billable 
 
 Prepare a full application runbook and obtain publication approval. Build the selected revision, check each scenario before deployment and retain the prior image for rollback. From a separate network, verify trusted HTTPS, health, a newly typed edit, intended routes, blocked APIs and PDF content. Record URL, revision, time, environment and failures. Restore the previous image and repeat checks if release verification fails.
 
-CL-09 should make the first README screen useful to judges. Include the tested link, a preview, CPU startup, feature limits, evidence and credits. Identify prior work and show specific Codex contributions with a problem, engineering decision, relevant diff, failed case and verification. Remove private prompts, logs and candidate data. Verify access from a signed-out browser and repeat the walkthrough on the submission revision. Keep publication and submission approvals separate.
+CL-09 should make the first README screen useful to judges. Include the tested link, a preview, CPU startup, feature limits, evidence and credits. Credit third-party dependencies and show specific Codex contributions with a problem, engineering decision, relevant diff, failed case and verification. Remove private prompts, logs and candidate data. Verify access from a signed-out browser and repeat the walkthrough on the submission revision. Keep publication and submission approvals separate.
 
 | Proposed recording time | What the judge sees |
 | --- | --- |
@@ -247,4 +247,4 @@ Run the baseline first with fictional fixtures. [Start Ollama and initialize the
 - An unrelated input prompts a review before displaying headline coverage. Real but unusual résumés have a way to continue.
 - The accepted edit keeps the metric and responsibility intact. The exaggerated alternative is explained and excluded from export.
 - Record evidence on independent permitted examples and first-time users. Treat the proposed targets as internal goals and publish measured outcomes with limitations.
-- Confirm the organizer’s requirements from the entrant materials before submitting. Credit prior CareerLens work and clearly identify the entrant’s challenge work. Add reproducible instructions and proof tied to the final revision.
+- Confirm the organizer’s requirements from the entrant materials before submitting. Describe CareerLens as a new project created for the challenge, record genuine contributions and credit third-party dependencies. Add reproducible instructions and proof tied to the final revision.

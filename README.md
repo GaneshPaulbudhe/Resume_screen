@@ -4,7 +4,7 @@
 
 CareerLens helps people tailor a résumé while preserving its source facts. The familiar **Analyze, Results, Graphs and Resume** tabs combine requirement evidence, career and salary tools, local models, reviewable proposals and exports. The Resume tab also checks typed edits, explains changed facts, supports undo and revalidates the downloaded PDF on the server. The core workflow runs on CPU without a generative model. Optional models require their local assets and runtime.
 
-Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
+Created for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
 
 Before public launch, configure a monitored privacy contact with `PRIVACY_CONTACT_NAME` and `PRIVACY_CONTACT_EMAIL`. Document submission and AI actions have separate confirmation steps. See the [privacy and storage verification](.AI/reports/2026-12-21-privacy-confirmations.md) and [hosted runbook](deploy/GUEST-APP.md) for temporary processing, diagnostics and remaining hosting checks. Missing contact information remains a launch blocker.
 

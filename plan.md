@@ -2,6 +2,14 @@
 
 ## Implementation checkpoint — 20 December 2026
 
+Root [theme.md](theme.md) packages the current theme for replication elsewhere, including a verified standalone preview and framework/font guidance. The portable specification keeps the aurora hero-only and desktop tabs centered. No runtime changes are part of this documentation addition.
+
+The landing's general glass/metallic visual theme is applied across existing tools and workspaces. Per the user's clarification, the aurora animation remains hero-specific. All existing features and semantic status colors remain; see [theme verification](.AI/reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery; see the active handoff for remote verification.
+
+Header follow-up: desktop tabs are centered again in both expanded and floating states per the user's latest instruction. The compact mobile menu and floating transition remain; desktop/mobile and actual Chrome zoom verification passed.
+
+The responsive workspace header now transitions from full width to a centered floating surface after scroll, preserving all navigation actions and providing a compact mobile menu. Stable-layout, hysteresis, responsive and actual Chrome zoom checks passed. See [header evidence](.AI/reports/2026-12-20-floating-header.md). This is a new local batch on published parent `f2cef86`.
+
 Screenshot follow-up: the top hero badge is removed, and the preview begins below the first screen with viewport-aware spacing. Five responsive viewport checks and both workspace actions pass; the complete feature set remains available.
 
 The landing hero is refined from the user's visual references: centered headline and serif accent, clear workspace/sample actions, a fictional interactive edit preview and a subtle grid. The existing aurora, metallic buttons and complete workspace remain. See [hero evidence](.AI/reports/2026-12-20-hero-refinement.md) for local checks and screenshots.

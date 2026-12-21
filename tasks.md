@@ -36,6 +36,12 @@ Follow the [proposed schedule](plan.md#proposed-schedule) toward submission on 1
 
 ## Current batch
 
+- **Portable theme reference, Implemented and verified.** Root [theme.md](theme.md) includes complete dependency-free preview code, design values, integration guidance and responsive/accessibility rules. Extracted standalone checks passed; current app implementation is unchanged. Included in the current testing-branch delivery.
+
+- **General site theme, Implemented and verified locally.** Shared glass/card/control/heading styles now cover the main tools, guest and review workspaces; aurora remains hero-only. Existing workflows and status colors preserved. Responsive, analysis/edit/export, career/salary and review-progress checks passed; see [theme evidence](.AI/reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery.
+
+- **Responsive floating header, Implemented and verified locally on `f2cef86`.** Full-width top state, compact centered scrolled state, stable layout, centered desktop tabs, 64/32-pixel hysteresis, 250 ms/reduced-motion behavior and compact mobile menu. Seven widths, actual Chrome 100/125/150/200% zoom, menu accessibility and mobile PDF flow passed. See [header evidence](.AI/reports/2026-12-20-floating-header.md). Included in the current testing-branch delivery; verify its remote SHA using the active handoff.
+
 - **Hero spacing correction, Implemented and verified.** Removed the top pill and moved the preview below the first screen per screenshot feedback. Five desktop/tablet/mobile viewport checks, primary workspace focus, sample loading, lint, TypeScript and frontend build passed; see the updated hero report. Included in the current testing-branch delivery.
 
 - **Landing hero refinement, Implemented and verified.** Centered hero, working workspace/sample actions, fictional Original/Refined specimen and decorative grid build on the retained aurora/glass/metallic treatment. Full original workspace preserved; 320/390/768/1440 layouts, motion preferences, keyboard interaction, source audit and real PDF workflow passed. See [verification](.AI/reports/2026-12-20-hero-refinement.md). Included in the current testing-branch delivery.

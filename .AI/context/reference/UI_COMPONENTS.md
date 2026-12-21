@@ -1,5 +1,7 @@
 # UI components and styling
 
+The root [theme.md](../../../theme.md) packages the visual system for use outside this repository. It contains literal color values, complete standalone CSS/HTML/JavaScript, layout/interaction rules, optional font guidance and framework integration notes. No source-repository assets are required for its system-font preview. It is a portable reference, not a second stylesheet imported by the application.
+
 CareerLens uses Next.js App Router, TypeScript and Tailwind CSS 4. The application's global styles are in `app/globals.css`, with existing theme extensions in root `tailwind.config.js`. Route-specific tools remain in `app/`; reusable UI now lives in `components/ui/`.
 
 ## Paths and setup
@@ -8,6 +10,7 @@ CareerLens uses Next.js App Router, TypeScript and Tailwind CSS 4. The applicati
 - `components/ui/metallic-button.tsx`: native button attributes and click handling, with the shared metallic treatment. Existing analysis and PDF actions keep their handlers and disabled states.
 - `components/landing-intro.tsx`: product heading, copy and reduced-motion-aware entrance animation.
 - `components/landing-preview.tsx`: interactive Original/Refined wording specimen using the existing fictional SQL source; independent of the user's document session.
+- `components/workspace-header.tsx`: full-width/floating workspace navigation, scroll hysteresis and accessible compact disclosure menu. Receives the existing item list, active section and navigation/reset callbacks.
 - `components/ui/demo.tsx`: optional isolated component preview; no application route or core feature is replaced.
 - `lib/utils.ts`: standard `cn` class merging using `clsx` and `tailwind-merge`.
 - `components.json`: shadcn-compatible component aliases and CSS location. `@/*` resolves to the repository root in `tsconfig.json`.
@@ -18,9 +21,13 @@ No Tailwind/TypeScript reinstallation or shadcn initialization is needed for thi
 
 ## Visual and behavior contract
 
+The site's general theme is shared through `app/globals.css`: `theme-panel` supplies lightly tinted glass surfaces, cool borders, rounded corners and soft shadows; `metallic-button` marks primary actions; `theme-secondary` and `theme-field` style secondary controls and opaque inputs. Evidence excerpts and document previews use inset surfaces. These styles are explicitly applied across the Results/Graphs/Resume tools, guest view, review workflow and supporting model/career/salary widgets. Status colors remain semantic. The animated aurora is hero-specific and is not added to other pages or tabs. See the [site theme report](../../reports/2026-12-20-site-theme.md).
+
 The main Analyze view opens with a centered hero, serif headline accent and two workspace actions. At the user's request the small top badge is removed, and viewport-aware introductory spacing places the fictional wording specimen below the first screen. Its floor grid and the full original workspace follow. `LandingIntro` accepts optional `onStart` and `onSample` callbacks. In the application these respectively scroll/focus the existing document inputs and load the existing SQL sample before doing so. Neither action runs inference automatically. The original feature controls and privacy explanation remain present. The hero preview changes only its own local display state and never rewrites a visitor's document.
 
 A CSS aurora sits behind the landing content and fades before the detailed controls. Glass is restrained to surfaces and shared chrome; dark metallic buttons mark primary actions. Text fields retain opaque backgrounds for reading. The hero uses system serif fonts and existing Lucide icons; no remote assets or new dependencies are required for this refinement. No ratings, customer counts or outcome statistics are presented as evidence.
+
+The shared header reserves 80 pixels in page flow and fixes its animated surface to the viewport. It collapses at 64 pixels of scroll and expands at 32, using 250 ms transitions and the existing reduced-motion rule. The four desktop tabs remain centered in both expanded and floating states, with the logo left and Clear session right. Below 900 pixels a compact disclosure replaces the duplicate mobile row, with the same navigation and Clear session inside one surface. Browser checks include actual Chrome 100/125/150/200% zoom; see the [header report](../../reports/2026-12-20-floating-header.md).
 
 The supplied Tailwind 3 private color-flattening helper is unnecessary: this version uses public Tailwind 4 palette variables, scoped aliases and the existing theme animation extension. The reusable wrapper supports `.dark` styling without adding a theme provider or a theme toggle to the light-only application. CSS stops the aurora animation for reduced motion; the heading uses Motion's reduced-motion hook. Overlays ignore pointer events and are hidden from assistive technology. Glass has an opaque fallback for browsers without backdrop filtering.
 

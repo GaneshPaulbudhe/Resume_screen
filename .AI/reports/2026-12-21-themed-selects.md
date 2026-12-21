@@ -8,7 +8,7 @@ All **13 select controls across seven modules** use `components/ui/themed-select
 
 Writing-topic and proposal-model controls have consistent label gaps and a **16-pixel field/action gap**. They sit alongside their actions on desktop and stack on mobile. The original Analyze button and action handlers remain. Application values, empty choices, numeric source-line IDs, option order, resets and disabled gates are retained; internal popup IDs are decoded before application callbacks.
 
-Updated `theme.md` with the reusable CSS, complete React component and dependency setup. Run `npm ci` on the other machine after these changes are published and pulled.
+Updated `.AI/context/reference/theme.md` with the reusable CSS, complete React component and dependency setup. Run `npm ci` on the other machine after these changes are published and pulled.
 
 ## Verification
 

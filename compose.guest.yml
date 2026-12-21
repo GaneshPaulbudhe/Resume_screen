@@ -5,11 +5,11 @@ services:
       context: .
       dockerfile: docker/Dockerfile.backend
       args:
-        INSTALL_OCR: 'false'
+        INSTALL_OCR: 'true'
     environment:
       CAREERLENS_PUBLIC: 'true'
       PYTHONDONTWRITEBYTECODE: '1'
-      DOCUMENT_MEMORY_MB: '512'
+      DOCUMENT_MEMORY_MB: '3072'
       CORS_ORIGINS: http://localhost:3010
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}

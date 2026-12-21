@@ -34,7 +34,7 @@ Proposal generation considers up to 20 existing bullets and returns at most six 
 
 - `GET /health`: actual baseline/OCR/local-model/semantic/research capability states.
 - `POST /api/analyze`: resume, jobDescription, optional useAI (local Gemma), useSemantic (GAT experiment), useResearch (BERT/Snorkel experiments), useEvidence (semantic passage retrieval). The UI enables passage retrieval by default.
-- `POST /api/analyze-pdf`: multipart file, jobDescription, useAI, useSemantic, useResearch, useEvidence, useOCR, pdfPassword.
+- `POST /api/analyze-pdf`: multipart file, jobDescription, useAI, useSemantic, useResearch, useEvidence, pdfPassword. Scanned pages trigger OCR automatically. Legacy useOCR is accepted for compatibility and does not disable recognition.
 - `POST /api/export-pdf`: resume text; returns a clean embedded-font, shaped PDF. Unsupported characters/scripts fail visibly.
 - `POST /api/rewrite-proposals`: resume, jobDescription, and optional engine (gemma or t5); returns reviewable edits and an expiring signed proposalToken.
 - `POST /api/optimize-preview`: source resume/jobDescription, acceptedEdits, template, optional proposalToken. Checks signature, expiry, source/job binding, duplicate/conflicting/stale IDs, and factual invariants.

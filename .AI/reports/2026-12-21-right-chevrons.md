@@ -8,7 +8,7 @@ Added `components/ui/disclosure-summary.tsx`: a native summary element with the 
 
 Shared CSS suppresses the native triangle, reserves space for wrapping text, keeps 44-pixel minimum targets, rotates only the immediate native parent's icon on open, and retains focus, reduced-motion and forced-colors behavior. The sample popup uses its existing `aria-expanded` state for the same rotation. Removed duplicate Advanced analysis/job-search arrow icons while retaining their existing metadata/layout. Mobile navigation and native selection fields keep their existing interaction patterns.
 
-No new dependencies, state manager or manual disclosure event handling were added. Original content, surfaces, colors, typography, source data and controls remain. `theme.md` includes complete framework-neutral CSS and native HTML for the pattern.
+No new dependencies, state manager or manual disclosure event handling were added. Original content, surfaces, colors, typography, source data and controls remain. `.AI/context/reference/theme.md` includes complete framework-neutral CSS and native HTML for the pattern.
 
 ## Verification
 

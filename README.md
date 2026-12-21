@@ -40,7 +40,7 @@ The default Compose stack runs the frontend and API on CPU. Docker Desktop on Wi
 
     docker compose up -d --build --wait
 
-Open [CareerLens](http://localhost:3000). Text and readable PDFs work in the default stack. Set `INSTALL_OCR=true` before building if you also want scanned PDF OCR.
+Open [CareerLens](http://localhost:3000). Text and PDFs work in the default stack. Scanned pages are recognized automatically with bundled CPU OCR; no checkbox or paid OCR API is required. Review extracted text for recognition errors.
 
 ### Add local Gemma
 
@@ -80,7 +80,7 @@ docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml
 .\.venv\Scripts\python.exe scripts/docker_models_smoke.py
 ```
 
-Keep `-f compose.models.yml` in subsequent startup/rebuild commands to retain the ML runtime and mounts. Omit `--profile ai` for a CPU-only host. The career override also needs the public ESCO profiles described above; it can be omitted if career matching is not needed. `compose.models.yml` uses CPU-only PyTorch and a pinned inference dependency set; the default Compose path remains the smaller baseline image. OCR still requires its separate installation option.
+Keep `-f compose.models.yml` in subsequent startup/rebuild commands to retain the ML runtime and mounts. Omit `--profile ai` for a CPU-only host. The career override also needs the public ESCO profiles described above; it can be omitted if career matching is not needed. `compose.models.yml` uses CPU-only PyTorch and a pinned inference dependency set; the default Compose path remains the smaller baseline image. OCR is installed by default and runs only for detected scanned pages.
 
 Open **Advanced analysis**, refresh the connection if needed, and select the models you want. For a complete GAT demonstration use an explicitly supported title such as **Software Engineer** or **Data Analyst**. Existing fictional samples can use titles outside the GAT's recorded role families; those retain baseline results and show the explicit scope message. Passage retrieval and BERT are independent. BERT has a 510-token input limit; these experiments remain distinct from baseline coverage and are not validated hiring probabilities. No automatic Gemma review was added.
 
@@ -157,4 +157,6 @@ With the app running and the local Python development dependencies installed, `.
 
 - [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md) — configuration, API endpoints, review workflow, and research reproduction.
 - [Project context](.AI/context/index.md) — product scope, runtime map, and pending work.
+- [Delivery plan](.AI/tasks/plan.md) and [task register](.AI/tasks/tasks.md) — priorities, implementation status and acceptance work.
+- [Portable theme guide](.AI/context/reference/theme.md) — reusable styles, components and responsive behavior.
 - [Evidence index](.AI/reports/README.md) — recorded experiments and verification results.

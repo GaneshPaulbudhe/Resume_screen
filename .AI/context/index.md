@@ -9,13 +9,13 @@ Open the [active task](../tasks/active/TASK.md) after this page. Read only the c
 | [Codebase and runtime](codebase-and-runtime.md) | Where code lives, how to start it, and what was observed |
 | [Current capabilities](WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md) | User-visible features and optional components |
 | [Gaps and next steps](gaps-and-next-steps.md) | What evidence and product work remain |
-| [Challenge entry proposal](../../plan.md#challenge-entry-proposal) and [tasks](../../tasks.md#proposed-challenge-improvements) | Proposed judge experience, decisions, owners and verification order |
+| [Challenge entry proposal](../tasks/plan.md#challenge-entry-proposal) and [tasks](../tasks/tasks.md#proposed-challenge-improvements) | Proposed judge experience, decisions, owners and verification order |
 | [Gotchas](gotchas.md) | Constraints that are easy to miss |
 | [Work history](work-history.md) | Dated changes with evidence links |
 | [Project structure](reference/PROJECT_STRUCTURE.md) | Detailed module map |
 | [Developer reference](reference/DEVELOPER_REFERENCE.md) | Configuration, API, examples, and research reproduction |
 | [UI components and styling](reference/UI_COMPONENTS.md) | Reusable UI paths, aurora/glass integration and theme conventions |
-| [Portable theme](../../theme.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
+| [Portable theme](reference/theme.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
 | [Data sources](reference/DATA_SOURCES.md) and [salary references](reference/SALARY_REFERENCES.md) | Provenance, experiments, and benchmark rules |
 | [Mobile scope](reference/MOBILE_SCOPE.md) | Proposed native mobile release |
 | [Original brief](reference/FUTURE_IMPLEMENTATION_PROMPT.md) and [historical scope status](history/STAGE_STATUS.md) | Original requirements and dated implementation evidence |

@@ -24,7 +24,7 @@ def parse_guest_pdf(content, password):
     if not _pdf_slot.acquire(blocking=False):
         raise HTTPException(429, 'Another PDF is being processed. Retry shortly.')
     try:
-        return extract_pdf_isolated(content, False, password)
+        return extract_pdf_isolated(content, True, password)
     finally:
         _pdf_slot.release()
 

@@ -59,7 +59,7 @@ class RequestGuard:
                 if oversized:
                     return await JSONResponse({'detail': 'Request body exceeds 6 MB.'}, 413)(scope, receive, send)
             body, total = [], 0
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 120
             while True:
                 try:
                     message = await asyncio.wait_for(receive(), timeout=max(0.001, deadline-time.monotonic()))

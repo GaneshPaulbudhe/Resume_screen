@@ -1,4 +1,5 @@
 'use client'
+import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 
 import Link from 'next/link'
 import { useState, useRef } from 'react'
@@ -79,6 +80,6 @@ export default function ReviewWorkspace() {
     </section>}
     <div className="flex flex-wrap items-center justify-between gap-3"><button disabled={index === 0} onClick={() => setIndex(index-1)} className="theme-secondary text-sm border border-neutral-200 px-4 py-2 rounded-md disabled:opacity-40">Previous</button><div className="flex gap-3"><button onClick={() => decide('rejected')} className="theme-secondary text-sm border border-neutral-200 px-4 py-2 rounded-md">Reject example</button><button onClick={() => decide('approved')} className="metallic-button text-sm bg-black text-white px-4 py-2 rounded-md">Approve example</button></div><button disabled={index === rows.length-1} onClick={() => setIndex(index+1)} className="theme-secondary text-sm border border-neutral-200 px-4 py-2 rounded-md disabled:opacity-40">Next</button></div>
     <p role="status" className="text-sm min-h-6 text-neutral-600">{message}</p>
-    <details className="border-t border-neutral-200 pt-5 text-sm text-neutral-500"><summary className="cursor-pointer">Using your decisions</summary><p className="mt-3">Download the decisions before leaving this page. The project’s review-data tool imports that file and exports a training dataset only after every example in a task has an explicit decision. Reviewer names record your attestation; no identity verification is performed.</p></details>
+    <details className="border-t border-neutral-200 pt-5 text-sm text-neutral-500"><DisclosureSummary className="cursor-pointer">Using your decisions</DisclosureSummary><p className="mt-3">Download the decisions before leaving this page. The project’s review-data tool imports that file and exports a training dataset only after every example in a task has an explicit decision. Reviewer names record your attestation; no identity verification is performed.</p></details>
   </main>
 }

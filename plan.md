@@ -2,6 +2,14 @@
 
 ## Implementation checkpoint — 20 December 2026
 
+21 December form follow-up: all 13 option pickers now have themed accessible popups, consistent field/action spacing and mobile stacking. Values, options, guards and state logic are preserved; lint/type/build and actual keyboard/selection/workflow checks pass. See [evidence](.AI/reports/2026-12-21-themed-selects.md). Local/unpushed; package/lock changed, so the next machine needs `npm ci` after pulling.
+
+21 December disclosure follow-up: shared option-one right chevrons cover all native expandable sections and the sample popup, preserving keyboard/content/handlers. Lint/type/frontend build and desktop/mobile main/guest/review/model/career checks passed. See [evidence](.AI/reports/2026-12-21-right-chevrons.md); local/unpushed.
+
+21 December UI follow-up: analysis notes are scoped to Results; desktop/mobile return navigation and clear behavior, lint/type/frontend build passed. Existing Docker model work is preserved. See the document workspace report; local/unpushed.
+
+21 December model-runtime follow-up: the optional `compose.models.yml` now enables real CPU MiniLM passage retrieval, BERT wording and semantic GAT inference in the same Docker stack, reusing existing weights offline. Windows-path portability and blocking/repeated artifact checks were corrected. All 112 tests, cold/warm API inference, browser model controls, repeat startup and retained core workflows passed; see [acceptance evidence](.AI/reports/2026-12-21-docker-advanced-models.md). Experimental accuracy/role limits remain; changes are local and unpushed on `9a61ac1`.
+
 21 December approved mockup: integrated paired document editors, job-search footer and advanced options with the original Analyze button. Removed the initial Gemma opt-in and automatic review; retained the other tools and model data. Real desktop/mobile input/edit/export and regression checks passed; [acceptance evidence](.AI/reports/2026-12-21-document-workspace.md) records limits. Included in the current authorized testing-branch delivery; verify its remote SHA using the active handoff.
 
 21 December follow-up: the workspace introduction, capability pills, privacy copy and example selector are centered and themed, with a responsive centered dropdown. Focused browser and lint/type/build checks passed. This follow-up is included in the current delivery; the approved mockup supersedes the earlier sample-control placement.

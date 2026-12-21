@@ -56,6 +56,7 @@ class SemanticMatcher:
         self.directory = Path(directory)
         self.model = None
         self.encoder = None
+        self.encoder_path = None
         self.lock = Lock()
         self.metadata = None
         self.reason = 'No evaluated semantic checkpoint is installed.'
@@ -69,8 +70,12 @@ class SemanticMatcher:
                 checkpoint = self.directory / 'model.pt'
                 if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != metadata['checkpoint_sha256']:
                     raise ValueError('Checkpoint checksum does not match its manifest.')
-                if not Path(metadata['encoder_path']).is_dir():
+                # Training manifests may have been written on Windows. Resolve
+                # the same local encoder in Linux without rewriting provenance.
+                encoder_path = Path(metadata['encoder_path'].replace('\\', '/'))
+                if not encoder_path.is_dir():
                     raise ValueError('The local sentence encoder is missing.')
+                self.encoder_path = encoder_path
                 self.metadata = metadata
                 self.reason = None
             except Exception as exc:
@@ -98,7 +103,7 @@ class SemanticMatcher:
         with self.lock, torch.inference_mode():
             if self.model is None:
                 torch.set_num_threads(4)
-                self.encoder = SemanticGraphEncoder(self.metadata['encoder_path'], self.metadata.get('graph_mode', 'text'))
+                self.encoder = SemanticGraphEncoder(self.encoder_path, self.metadata.get('graph_mode', 'text'))
                 self.model = SiameseGAT(self.metadata['model_config'])
                 checkpoint = torch.load(self.directory / 'model.pt', map_location='cpu', weights_only=True)
                 self.model.load_state_dict(checkpoint['model_state_dict'])

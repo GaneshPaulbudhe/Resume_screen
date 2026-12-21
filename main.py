@@ -156,12 +156,12 @@ async def health_check():
     local_status = ({'available': False, 'model': local_model.model,
                      'reason': 'Local Gemma is available in the private stack; this server exposes the CPU workflow.'}
                     if public else await asyncio.to_thread(local_model.status))
-    research_models = {
+    research_models = await asyncio.to_thread(lambda: {
         'rewriter': artifact_status('ml/models/t5_rewriter', 'resume_rewriting'),
         'bias': artifact_status('ml/models/jd_bias', 'job_bias'),
         'weak_labels': artifact_status('ml/models/weak_labels', 'job_weak_labels'),
         'career': artifact_status('ml/models/career', 'career_trajectory'),
-    }
+    })
     has_research_runtime = all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
             "analysis_mode": "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,

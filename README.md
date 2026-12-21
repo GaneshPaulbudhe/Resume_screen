@@ -69,6 +69,21 @@ docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml
 
 The override mounts the existing `Datasets/esco` directory read-only. Career matching works on CPU without an API key, GPU, NumPy or language model. Add `--profile ai` before `up` to also start local Ollama on the GPU laptop. Native installations with the existing MiniLM encoder and matching career index use hybrid retrieval automatically. Public taxonomy files are not included in Git; acquisition retains provenance and checksums. See the [career validation report](.AI/reports/2026-12-20-career-recommendations.md) for measured development results and limitations.
 
+### Enable the three Advanced analysis models
+
+The optional model override adds CPU inference for MiniLM passage retrieval, experimental BERT wording analysis and the synthetic-trained semantic GAT. It reuses local model files through read-only mounts and disables Hugging Face network downloads at runtime. It needs no API key or GPU; the existing Ollama service remains separate.
+
+On this laptop the artifacts already exist. A fresh checkout must first acquire/reproduce the local files following the [model reproduction instructions](.AI/context/reference/DEVELOPER_REFERENCE.md#reproduce-research-models): `Datasets/models/minilm` and the evaluated artifacts under `ml/models` (including `gat_entities`, `jd_bias` and the BERT weak-label comparison). Weights/tokenizers are ignored by Git. Missing, incomplete or mismatched checkpoints remain unavailable; the override does not train or download them.
+
+```powershell
+docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait
+.\.venv\Scripts\python.exe scripts/docker_models_smoke.py
+```
+
+Keep `-f compose.models.yml` in subsequent startup/rebuild commands to retain the ML runtime and mounts. Omit `--profile ai` for a CPU-only host. The career override also needs the public ESCO profiles described above; it can be omitted if career matching is not needed. `compose.models.yml` uses CPU-only PyTorch and a pinned inference dependency set; the default Compose path remains the smaller baseline image. OCR still requires its separate installation option.
+
+Open **Advanced analysis**, refresh the connection if needed, and select the models you want. For a complete GAT demonstration use an explicitly supported title such as **Software Engineer** or **Data Analyst**. Existing fictional samples can use titles outside the GAT's recorded role families; those retain baseline results and show the explicit scope message. Passage retrieval and BERT are independent. BERT has a 510-token input limit; these experiments remain distinct from baseline coverage and are not validated hiring probabilities. No automatic Gemma review was added.
+
 ## Run locally
 
 Use Node.js 22 or later and Python 3. The commands below use Windows PowerShell. On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.

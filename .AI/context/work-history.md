@@ -1,5 +1,30 @@
 # Work history
 
+### 2026-12-21 — Themed select menus and form spacing
+
+- Added shared Radix-backed `ThemedSelect` and migrated all 13 option pickers across seven modules. Retained option lists, controlled values, empty selections, guards and state/reset logic. Introduced padded portaled menus, neutral selected/focused rows and consistent chevrons. Added 8-pixel label gaps and responsive 16-pixel field/action gaps, including Writing Tips and Local Wording Suggestions.
+- ESLint, TypeScript, Docker frontend build and dependency install audit passed. AST comparison verified all 13 option lists/selection bodies and 80 other event handlers preserved. Browser checks covered keyboard/focus/dismissal, long and cleared choices, all control families, real edit/undo/export and career/salary/job/guest flows. See [evidence](../reports/2026-12-21-themed-selects.md).
+- Updated the portable theme with complete CSS/component/dependency guidance. Only the frontend was refreshed; prior model and Results-note work remains. Changes are local/unpushed on `9a61ac1`; another machine will need `npm ci` after an authorized publication/pull.
+
+### 2026-12-21 — Shared right-chevron expandable sections
+
+- Applied the chosen right-chevron style to all 25 summary locations across 11 modules through `DisclosureSummary`. Preserved native details/summary semantics, content, classes and handlers; sample popup follows its existing expanded state. Removed duplicate Advanced analysis/job-search indicator icons and retained their layouts.
+- Lint, TypeScript and Docker frontend build passed. Source comparison confirmed 97 existing event handlers unchanged. Browser checks exercised 36 real Results disclosures (including model/career/nested panels), main keyboard/popup/job-search controls, guest/review disclosures, 320–1440 layouts, reduced motion and forced colors. See [evidence](../reports/2026-12-21-right-chevrons.md).
+- Updated the portable theme with complete native markup/CSS. Refreshed only the frontend; existing Docker model/runtime and Results-note fixes remain intact. All current changes remain local/unpushed on `9a61ac1`.
+
+### 2026-12-21 — Confine analysis notes to Results
+
+- Moved API warning paragraphs into the Results branch instead of the shared page wrapper. Kept their content/state for return navigation; fixed the note leaking onto Analyze, Graphs and Resume.
+- Lint, TypeScript, Docker frontend build and actual sample-analysis/tab-switch checks passed at 1440/390 pixels, including returning to Results and session clear. No overflow/page errors. Evidence is appended to the [document workspace report](../reports/2026-12-21-document-workspace.md#follow-up--analysis-notes-stay-in-results).
+- Refreshed only the frontend with the current model override. Earlier model-runtime work is preserved; all current changes remain local/unpushed.
+
+### 2026-12-21 — Three advanced models enabled in Docker
+
+- Added a separate optional CPU inference dependency/mount override to the existing stack. Reused local MiniLM, BERT and semantic-GAT artifacts through read-only mounts, with offline Hugging Face settings. Preserved all services, UI, model/cache data and baseline startup; no retraining or automatic Gemma review.
+- Fixed Windows-style manifest encoder paths on Linux without rewriting provenance. Real testing exposed unhealthy status polling from repeated large checkpoint reads; streamed/cached digests by changing file metadata and moved research status work off the event loop. Added four regression cases for portability and cache invalidation plus a reusable API smoke verifier.
+- Final 112 tests and Docker build/dependency check passed. All three real reports passed cold (12.70 s) and warm (0.32 s), baseline/source stayed unchanged, health returned in 0.053 s, and browser/retained workflows passed. Repeat startup left only the existing three services healthy with read-only mounts. See [evidence](../reports/2026-12-21-docker-advanced-models.md) for limits and screenshots.
+- Updated startup and handoff documentation. Local and unpushed on `9a61ac1`; weights/tokenizers remain ignored. Independent usefulness validation and unsupported GAT job-title coverage remain separate limits, and OCR stays unavailable.
+
 ### 2026-12-21 — Document workspace delivery packaged for testing
 
 - User authorized pushing all pending changes. Confirmed branch `codex/testing`, explicit `challenge` remote, repository-local Ganesh Paulbudhe identity and fetched parent `bc12421` matching HEAD. Package includes the approved document workspace, earlier centered introduction, updated documentation/task status, acceptance evidence and six screenshots.

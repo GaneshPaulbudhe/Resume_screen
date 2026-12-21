@@ -1,4 +1,5 @@
 'use client'
+import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 
 export type JDExperiment = {
   available: boolean; reason?: string; note?: string; version?: string
@@ -11,10 +12,10 @@ export default function ResearchInsights({ report }: { report: JDExperiment }) {
     <h3 className="font-medium">Experimental BERT Wording Analysis</h3>
     <p className="text-sm text-neutral-500">{report.available ? report.note : report.reason}</p>
     {report.labels?.map(item => <details key={item.category} className="border-t border-neutral-100 pt-3 text-sm">
-      <summary className="cursor-pointer">{item.category.replaceAll('_',' ')} · {item.flagged ? 'Flagged by experimental model' : 'Below experimental threshold'}</summary>
+      <DisclosureSummary className="cursor-pointer">{item.category.replaceAll('_',' ')} · {item.flagged ? 'Flagged by experimental model' : 'Below experimental threshold'}</DisclosureSummary>
       <p className="mt-3 text-neutral-500">Raw activation: {item.activation.toFixed(3)}. This is not a fairness probability.</p>
       {item.sentence_removal.map((evidence,i) => <blockquote key={i} className="theme-evidence mt-3 pl-3 border-l-2"><p>{evidence.quote}</p><p className="text-xs text-neutral-500 mt-1">Activation change when removed: {evidence.activation_drop.toFixed(4)}</p></blockquote>)}
     </details>)}
-    {report.weak_supervision && <details className="text-sm border-t border-neutral-100 pt-3"><summary className="cursor-pointer">Experimental weak supervision comparison</summary><p className="mt-3 text-neutral-500">{report.weak_supervision.note || report.weak_supervision.reason}</p>{report.weak_supervision.labels?.map(item=><p key={item.category} className="mt-2">{item.category.replaceAll('_',' ')} · {item.weak_probability===null?'Unlabeled':`Weak probability ${item.weak_probability.toFixed(3)}`} · votes {item.votes.join(', ')}</p>)}</details>}
+    {report.weak_supervision && <details className="text-sm border-t border-neutral-100 pt-3"><DisclosureSummary className="cursor-pointer">Experimental weak supervision comparison</DisclosureSummary><p className="mt-3 text-neutral-500">{report.weak_supervision.note || report.weak_supervision.reason}</p>{report.weak_supervision.labels?.map(item=><p key={item.category} className="mt-2">{item.category.replaceAll('_',' ')} · {item.weak_probability===null?'Unlabeled':`Weak probability ${item.weak_probability.toFixed(3)}`} · votes {item.votes.join(', ')}</p>)}</details>}
   </section>
 }

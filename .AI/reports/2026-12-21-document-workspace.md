@@ -36,3 +36,11 @@ An isolated browser fixture advertised optional model availability, checked all 
 Only the existing frontend service was rebuilt/refreshed. API, Ollama and their data/cache configuration were preserved. No new containers were added. Test documents and downloaded files are fictional and remain in ignored temporary storage.
 
 Screenshots: [desktop workspace](media/document-workspace-desktop.png), [mobile editors](media/document-workspace-mobile.png), [mobile advanced controls](media/document-workspace-advanced-mobile.png), [mobile PDF picker](media/document-workspace-pdf-mobile.png). Main app: `http://localhost:3000`.
+
+## Follow-up — analysis notes stay in Results
+
+Moved the analysis `warnings` rendering from the shared main wrapper into the existing Results branch. The warning text/state is retained, so returning to Results still shows the score interpretation; Analyze, Graphs and Resume no longer inherit it.
+
+ESLint, TypeScript and the Docker frontend production build passed. Refreshed only the frontend using the current model override. After real HTTP-200 sample analysis, browser navigation at 1440 and 390 pixels recorded note counts Results=1, Analyze=0, Graphs=0, Resume=0, then Results=1 again. Session clear removed the note; no overflow or page errors occurred. Existing local Docker-model changes remain intact and unpushed.
+
+Screenshots: [Analyze without the note](media/results-note-clean-analyze.png), [Results retains the note](media/results-note-visible.png).

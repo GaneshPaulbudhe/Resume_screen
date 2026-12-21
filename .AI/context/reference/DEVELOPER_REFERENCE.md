@@ -2,6 +2,12 @@
 
 For setup, a demo walkthrough, and the project overview, start with the [README](../../../README.md).
 
+## Optional Docker model runtime
+
+Use `compose.models.yml` with the existing base/career overrides to enable the three Advanced analysis controls on CPU. It builds `requirements/inference.txt` after the pinned CPU PyTorch wheel and mounts `Datasets/models/minilm` plus `ml/models` read-only. Existing artifacts and provenance are reused; no runtime training or Hugging Face downloads occur. Keep the override in later startup commands. `scripts/docker_models_smoke.py` checks actual API inference twice; restart the backend first when measuring a cold run. See the [acceptance report](../../reports/2026-12-21-docker-advanced-models.md) and root README for commands.
+
+Training manifests can retain Windows separators: the semantic loader normalizes its resolved local encoder path without altering recorded provenance. Artifact hashes are streamed and cached by file identity/size/timestamps, with manifest rereads and cache invalidation on weight changes. Research-artifact health checks run off the async event loop so model mounts do not stall other requests.
+
 ## Runtime configuration
 
 | Variable | Purpose |

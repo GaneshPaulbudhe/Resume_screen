@@ -1,0 +1,27 @@
+# Add the three Advanced analysis models to the existing stack. Provision the
+# local artifacts first; missing bind sources fail instead of creating folders.
+# docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait
+services:
+  backend:
+    build:
+      args:
+        INSTALL_ML: "true"
+    environment:
+      - GAT_MODEL_DIR=${GAT_MODEL_DIR:-ml/models/gat_entities}
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+      - HF_HUB_DISABLE_TELEMETRY=1
+      - TOKENIZERS_PARALLELISM=false
+    volumes:
+      - type: bind
+        source: ./Datasets/models/minilm
+        target: /app/Datasets/models/minilm
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./ml/models
+        target: /app/ml/models
+        read_only: true
+        bind:
+          create_host_path: false

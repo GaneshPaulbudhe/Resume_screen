@@ -12,6 +12,7 @@ For an immediate standalone preview, create `theme-preview.html`, paste section 
 
 - White canvas; charcoal text and primary actions; restrained blue-gray borders and shadows. Avoid applying an animated background to tools, forms or every route.
 - Lightly translucent cards have a faint cool tint and a crisp one-pixel border. Keep inputs and document text opaque. Glass should not distort or reduce text readability.
+- Expandable rows use one thin right-aligned chevron: down when collapsed, up when expanded. Keep native details/summary keyboard behavior, hide the default triangle and make the icon decorative.
 - Metallic pill buttons identify primary actions. Glass pills are secondary. Underlined text is tertiary. Native disabled, loading and focus states must remain meaningful.
 - Use a readable sans-serif for body, navigation and controls. Reserve a short italic serif phrase for the hero or a key introductory headline. One clear page title; no repeated category badge above it.
 - For paired document inputs, use a single editor surface per document, an integrated mode toolbar, sans-serif text and a word-count footer. Keep secondary experimental settings in an accessible disclosure with their availability and validation explanations.
@@ -84,6 +85,61 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 640px) { .theme-demo-container { padding: 56px 32px; } }
 @media (max-width: 639px) { .theme-demo-grid { grid-template-columns: minmax(0, 1fr); } .theme-panel { padding: 18px; } }
 @keyframes aurora { from { background-position: 50% 50%, 50% 50%; } to { background-position: 350% 50%, 350% 50%; } }
+
+/* One right-aligned, decorative chevron; native summary owns open/focus state. */
+.disclosure-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+.disclosure-summary::-webkit-details-marker { display: none; }
+.disclosure-summary::marker { content: ''; }
+.disclosure-summary-content { display: block; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.disclosure-chevron { flex-shrink: 0; color: #737d93; transition: transform 180ms ease; }
+details[open] > .disclosure-summary > .disclosure-chevron,
+.disclosure-trigger[aria-expanded='true'] > .disclosure-chevron { transform: rotate(180deg); }
+.disclosure-summary:focus-visible { outline: 2px solid #454b7f; outline-offset: 3px; border-radius: 6px; }
+@media (forced-colors: active) { .disclosure-chevron { color: ButtonText; } }
+
+.theme-form-field { display: grid; align-content: start; min-width: 0; gap: 8px; font-size: 12px; line-height: 1.6; color: #626b7c; }
+.theme-form-field .theme-select-trigger { margin: 0; }
+.theme-form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; margin-top: 20px; }
+.theme-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; }
+.theme-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 100%; min-width: 0; min-height: 46px; padding: 11px 14px; border: 1px solid var(--ui-border); border-radius: 12px; background: #fff; color: #343a48; text-align: left; font-size: 13px; line-height: 1.65; box-shadow: inset 0 1px 0 #fff, 0 3px 12px -12px #525f80; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.theme-select-trigger:hover:not(:disabled) { border-color: #b6c1d9; }
+.theme-select-trigger:focus-visible, .theme-select-trigger[data-state='open'] { border-color: #a1abc8; outline: 2px solid #e0e5f2; outline-offset: 2px; box-shadow: 0 0 0 3px #f5f7fc; }
+.theme-select-trigger:disabled { opacity: 0.45; cursor: not-allowed; }
+.theme-select-value { min-width: 0; overflow-wrap: anywhere; }
+.theme-select-chevron { flex-shrink: 0; color: #747e95; transition: transform 180ms ease; }
+.theme-select-trigger[data-state='open'] .theme-select-chevron { transform: rotate(180deg); }
+.theme-select-content { z-index: 100; display: flex; flex-direction: column; width: var(--radix-select-trigger-width); max-width: calc(100vw - 24px); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--ui-border); border-radius: 14px; background: #fff; color: #343a48; box-shadow: inset 0 1px 0 #fff, 0 16px 42px -18px rgba(47, 58, 91, 0.3), 0 3px 9px rgba(47, 58, 91, 0.06); }
+.theme-select-viewport { min-height: 0; padding: 6px; }
+.theme-select-item { position: relative; display: flex; align-items: center; min-height: 44px; padding: 10px 36px 10px 12px; border-radius: 8px; outline: none; font-size: 13px; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; cursor: pointer; user-select: none; }
+.theme-select-item[data-state='checked'] { background: #f3f5fb; color: #303746; }
+.theme-select-item[data-highlighted] { background: #e9edf7; color: #242a38; }
+.theme-select-item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #c4cde2; }
+.theme-select-item[data-disabled] { opacity: 0.45; pointer-events: none; }
+.theme-select-check { position: absolute; right: 12px; display: inline-flex; align-items: center; color: #5c6e67; }
+.theme-select-scroll { display: flex; align-items: center; justify-content: center; min-height: 24px; background: #f8f9fd; color: #77829b; }
+@supports (backdrop-filter: blur(10px)) {
+  .theme-select-content { background: rgba(252, 253, 255, 0.98); backdrop-filter: blur(14px) saturate(1.1); }
+}
+@media (max-width: 639px) {
+  .theme-form-row { grid-template-columns: minmax(0, 1fr); }
+  .theme-form-row > button, .theme-form-row > .theme-form-actions > button { width: 100%; }
+}
+@media (prefers-reduced-transparency: reduce) { .theme-select-content { background: #fff; backdrop-filter: none; } }
+@media (forced-colors: active) {
+  .theme-select-trigger, .theme-select-content { border-color: ButtonText; background: Canvas; color: CanvasText; box-shadow: none; }
+  .theme-select-item[data-highlighted] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .theme-select-chevron, .theme-select-check { color: currentColor; }
+}
 
 :root {
   --ui-border: rgba(207, 213, 229, 0.85);
@@ -725,6 +781,97 @@ export function PrimaryButton({ className = '', type = 'button', ...props }: But
 ```
 
 For the original optional hero entrance, `framer-motion` used a single 650 ms ease-out opacity/y transition (14 px) and its reduced-motion hook. It is not needed for the appearance or standalone example. Do not hide important content behind an initial opacity of zero without a usable reduced-motion/no-JavaScript fallback. No animation library is required for the floating header.
+
+### Expandable sections
+
+The shared chevron styles above work without JavaScript for native disclosures. Use this markup for each section; nested disclosure icons follow their own immediate parent, and the global reduced-motion rule removes visible rotation animation. Disclosure rows and option pickers are separate controls. Native summaries retain their keyboard/open state; the application uses the themed combobox below for option selection. The compact navigation menu keeps its own behavior.
+
+```html
+<details>
+  <summary class="disclosure-summary">
+    <span class="disclosure-summary-content">Evidence for a matched skill</span>
+    <svg class="disclosure-chevron" width="16" height="16" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <p>Show the existing section content here.</p>
+</details>
+```
+
+For an existing button-driven popup, retain its `aria-expanded`, `aria-controls` and handlers, add `disclosure-trigger` to the button and `disclosure-chevron` to its trailing decorative SVG. The same CSS rotates the icon from that button's real expanded state. Do not add a second icon or a button inside a summary just to draw an indicator.
+
+### Themed option-picker menus
+
+A native browser/OS select popup cannot reliably reproduce these surfaces with CSS alone. In React, use the complete accessible component below with the shared select/form CSS from section 4. It supplies rounded, padded option rows, a selected checkmark, neutral focus treatment, viewport-aware scrolling and a body portal that escapes card clipping. Radix manages focus, dismissal, keyboard navigation and typeahead. Use the package's documented API rather than constructing fake DOM change events.
+
+```bash
+npm install --save-exact @radix-ui/react-select@2.5.1 lucide-react@1.57.0
+```
+
+Save this as `components/ui/themed-select.tsx` (or the target project's equivalent). Its class helper is included; it does not import a utility from the original repository. Supply the existing option children and controlled values. `onValueChange` receives the original string, including an empty choice; convert numeric fields explicitly with `Number(value)` when appropriate. Keep the input's existing disabled guards and action handlers. This React enhancement is separate from the dependency-free HTML preview above.
+
+```tsx
+'use client'
+
+import { Children, Fragment, isValidElement, type ComponentPropsWithoutRef, type OptionHTMLAttributes, type ReactNode } from 'react'
+import * as Select from '@radix-ui/react-select'
+import { Check, ChevronDown, ChevronUp } from 'lucide-react'
+const cn = (...classes: (string | undefined)[]) => classes.filter(Boolean).join(' ')
+
+type Choice = { value: string; text: string; children: ReactNode; disabled?: boolean }
+type ThemedSelectProps = Pick<ComponentPropsWithoutRef<'button'>, 'id' | 'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid' | 'title'> & {
+  value: string | number
+  onValueChange: (value: string) => void
+  children: ReactNode
+  className?: string
+  disabled?: boolean
+}
+
+const textContent = (children: ReactNode): string => Children.toArray(children).map(child =>
+  typeof child === 'string' || typeof child === 'number' ? String(child)
+    : isValidElement<{ children?: ReactNode }>(child) ? textContent(child.props.children) : '').join('')
+
+function choices(children: ReactNode): Choice[] {
+  return Children.toArray(children).flatMap(child => {
+    if (!isValidElement<OptionHTMLAttributes<HTMLOptionElement>>(child)) return []
+    if (child.type === Fragment) return choices(child.props.children)
+    if (child.type !== 'option') return []
+    const text = child.props.label ?? textContent(child.props.children)
+    return [{ value: String(child.props.value ?? text), text, children: child.props.children, disabled: child.props.disabled }]
+  })
+}
+
+/** Keep application values (including empty choices) separate from Radix IDs. */
+const itemValue = (value: string | number) => `item:${value}`
+
+export function ThemedSelect({ value, onValueChange, children, className, disabled, ...labelProps }: ThemedSelectProps) {
+  const items = choices(children)
+  return <Select.Root value={itemValue(value)} onValueChange={selected => onValueChange(selected.slice(5))} disabled={disabled}>
+    <Select.Trigger {...labelProps} className={cn('theme-select-trigger', className)}>
+      <span className="theme-select-value"><Select.Value placeholder="Select an option" /></span>
+      <Select.Icon asChild><ChevronDown size={16} className="theme-select-chevron" aria-hidden="true" /></Select.Icon>
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Content className="theme-select-content" position="popper" sideOffset={7} collisionPadding={12}>
+        <Select.ScrollUpButton className="theme-select-scroll"><ChevronUp size={14} aria-hidden="true" /></Select.ScrollUpButton>
+        <Select.Viewport className="theme-select-viewport">
+          {items.map(item => <Select.Item key={itemValue(item.value)} value={itemValue(item.value)} textValue={item.text} disabled={item.disabled} className="theme-select-item">
+            <Select.ItemText>{item.children}</Select.ItemText>
+            <Select.ItemIndicator className="theme-select-check"><Check size={15} aria-hidden="true" /></Select.ItemIndicator>
+          </Select.Item>)}
+        </Select.Viewport>
+        <Select.ScrollDownButton className="theme-select-scroll"><ChevronDown size={14} aria-hidden="true" /></Select.ScrollDownButton>
+      </Select.Content>
+    </Select.Portal>
+  </Select.Root>
+}
+```
+
+Wrap each label/control in `theme-form-field` for an 8 px label gap. Use `theme-form-row` for a field/action pair: 16 px horizontal separation on desktop and a 16 px vertical gap below 640 px. Use `theme-form-actions` for related actions. Do not reuse native `onChange` handlers unchanged: replace `e.target.value` with the string argument while retaining the original state-reset and validation logic. Set a meaningful `aria-label` or associated label on every combobox.
+
+Reference: [Radix Select accessibility and component API](https://www.radix-ui.com/primitives/docs/components/select). The provided integration preserves its own model/provider eligibility gates; menu styling is not authorization to enable a service.
 
 ## 8. Responsiveness and accessibility contract
 

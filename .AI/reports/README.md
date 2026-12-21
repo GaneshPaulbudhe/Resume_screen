@@ -2,6 +2,9 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Themed select menus and spacing](2026-12-21-themed-selects.md) | All option-picker popups, preserved values/guards, keyboard/focus, responsive spacing and retained workflow checks |
+| [Shared right-chevron disclosures](2026-12-21-right-chevrons.md) | Consistent expandable sections, native keyboard/nested state, responsive/motion/high-contrast checks and unchanged callbacks |
+| [Docker advanced models](2026-12-21-docker-advanced-models.md) | Real MiniLM/BERT/GAT inference, CPU runtime/read-only mounts, health/path fixes, responsive controls and preserved workflow checks |
 | [Paired document workspace](2026-12-21-document-workspace.md) | Approved editor layout, original Analyze control, removed Analyze Gemma opt-in, retained advanced controls and actual input/edit/export workflows |
 | [Shared site theme](2026-12-20-site-theme.md) | General glass/metallic styling across maintained pages, hero-only aurora, responsive and retained workflow checks |
 | [Responsive floating header](2026-12-20-floating-header.md) | Scroll thresholds, 250 ms transition, stable layout, compact mobile menu and actual Chrome zoom checks |

@@ -1,0 +1,8 @@
+# Optional, CPU-only runtime for the three Advanced analysis controls.
+# Install torch==2.14.1 from the official CPU wheel index first (see Dockerfile).
+# Versions match the existing checkpoint environment; no training tools required.
+torch-geometric==2.8.1
+transformers==5.19.0
+sentence-transformers==5.7.0
+spacy==3.8.16
+https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

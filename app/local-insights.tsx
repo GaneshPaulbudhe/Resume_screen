@@ -1,4 +1,5 @@
 'use client'
+import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 
 export type LocalReport = {
   available: boolean; model?: string; reason?: string; note?: string; career_note?: string
@@ -15,7 +16,7 @@ export default function LocalInsights({ report }: { report: LocalReport }) {
     <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
       <h3 className="font-medium">Contextual Qualification Matching</h3>
       {report.alignment?.length ? report.alignment.map((item, i) => <details key={i} className="border-t border-neutral-100 pt-3">
-        <summary className="text-sm cursor-pointer">{item.status.replaceAll('_', ' ')} · {item.job_quote}</summary>
+        <DisclosureSummary className="text-sm cursor-pointer">{item.status.replaceAll('_', ' ')} · {item.job_quote}</DisclosureSummary>
         <p className="text-sm mt-3">{item.explanation}</p>
         {item.resume_quote && <blockquote className="theme-evidence text-sm mt-3 pl-3 border-l-2 text-neutral-600">{item.resume_quote}</blockquote>}
       </details>) : <p className="text-sm text-neutral-500">No verified alignments returned. Use the qualification checklist above.</p>}
@@ -30,14 +31,14 @@ export default function LocalInsights({ report }: { report: LocalReport }) {
     <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
       <h3 className="font-medium">Career Exploration</h3><p className="text-sm text-neutral-500">{report.career_note}</p>
       {report.career_options?.length ? report.career_options.map((option, i) => <details key={i} className="border-t border-neutral-100 pt-3">
-        <summary className="text-sm cursor-pointer font-medium">{option.role}</summary><p className="text-sm mt-3">{option.explanation}</p>
+        <DisclosureSummary className="text-sm cursor-pointer font-medium">{option.role}</DisclosureSummary><p className="text-sm mt-3">{option.explanation}</p>
         {option.evidence.map((quote, j) => <blockquote key={j} className="theme-evidence text-sm mt-3 pl-3 border-l-2 text-neutral-600">{quote}</blockquote>)}
         <p className="text-sm mt-3">Skills in your resume: {option.existing_skills.join(', ') || 'No canonical skills recognized'}</p>
         {option.development.length > 0 && <div className="mt-3 text-sm"><p>Suggested development:</p><ul className="list-disc pl-5 mt-2 space-y-1">{option.development.map((item, j) => <li key={j}>{item}</li>)}</ul></div>}
       </details>) : <p className="text-sm text-neutral-500">Insufficient verified evidence for role ideas.</p>}
     </section>
     {Boolean(report.entities?.length) && <details className="theme-panel border border-neutral-200 rounded-lg p-5">
-      <summary className="font-medium cursor-pointer">Model Extracted Entities and Sources</summary>
+      <DisclosureSummary className="font-medium cursor-pointer">Model Extracted Entities and Sources</DisclosureSummary>
       <div className="mt-4 space-y-3">{report.entities?.map((entity, i) => <div key={i} className="text-sm border-t pt-3 border-neutral-100"><p>{entity.name} · {entity.kind} · {entity.source}</p><blockquote className="theme-evidence mt-2 pl-3 border-l-2 text-neutral-600">{entity.quote}</blockquote></div>)}</div>
     </details>}
   </div>

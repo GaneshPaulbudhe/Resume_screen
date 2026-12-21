@@ -1,5 +1,7 @@
 # Codebase and runtime
 
+**Current laptop model runtime (21 December 2026):** the same `careerlens-testing` stack now also uses `-f compose.models.yml`. MiniLM passage retrieval, BERT wording and semantic GAT have real Docker inference and enabled UI controls. Start with `docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait`; retain the model override on subsequent starts. The dependency image uses CPU-only Torch, pinned inference packages and read-only existing artifact mounts. Models run offline; root baseline Compose remains lightweight. OCR remains unavailable. See [verification and scope](../reports/2026-12-21-docker-advanced-models.md).
+
 | Area | Entry point |
 | --- | --- |
 | Frontend and npm scripts | [app](../../app), [package.json](../../package.json) |

@@ -1,4 +1,5 @@
 'use client'
+import { ThemedSelect } from '@/components/ui/themed-select'
 import { useState } from 'react'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
 
@@ -30,7 +31,7 @@ export default function ClaimEditor({ resume, job, headers, onAccept, disabled, 
   }
   return <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
     <h3 className="font-medium">Check Your Own Edit</h3><p className="text-sm text-neutral-500">Compare a typed change with an original bullet. Numbers, responsibility, skills and qualifiers are checked separately. Unfamiliar wording can need review without an established fact change.</p>
-    {bullets.length ? <><label className="block text-sm">Source bullet<select aria-label="Claim source bullet" value={line} disabled={disabled} onChange={e => { reset(); const index = Number(e.target.value); setLine(index); setProposed(bullets.find(b => b.line === index)?.original ?? '') }} className="theme-field w-full border border-neutral-200 rounded-md p-3 mt-2">{bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 100)}</option>)}</select></label>
+    {bullets.length ? <><label className="theme-form-field block text-sm">Source bullet<ThemedSelect aria-label="Claim source bullet" value={line} disabled={disabled} onValueChange={value => { reset(); const index = Number(value); setLine(index); setProposed(bullets.find(b => b.line === index)?.original ?? '') }} className="theme-field w-full border border-neutral-200 rounded-md p-3 mt-2">{bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 100)}</option>)}</ThemedSelect></label>
       <blockquote className="theme-evidence p-3 bg-neutral-50 rounded-md text-sm whitespace-pre-wrap break-words">{bullets.find(b => b.line === line)?.original}</blockquote>
       <label className="block text-sm">Proposed wording<textarea aria-label="Your proposed wording" value={proposed} maxLength={2000} disabled={disabled} onChange={e => { reset(); setProposed(e.target.value) }} className="theme-field w-full min-h-24 border border-neutral-200 rounded-md p-3 mt-2" /></label>
       <button onClick={audit} disabled={disabled || busy || !proposed.trim()} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{busy ? 'Checking…' : 'Check this edit'}</button>

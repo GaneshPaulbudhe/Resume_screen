@@ -6,8 +6,8 @@ from typing import Dict, List
 from ml.skills import extract_skills, skill_evidence
 from ml.resume_optimizer import ResumeOptimizer
 from ml.requirements import requirements_check
-from ml.assessments import evidence_assessments
-from ml.rewrite_workflow import proposals, TEMPLATES
+from ml.assessments import evidence_assessments, QUANTIFIED_LINE
+from ml.rewrite_workflow import proposals, rejected_demo_edit, TEMPLATES
 
 
 class CareerLensEngine:
@@ -28,6 +28,9 @@ class CareerLensEngine:
         optimization = self.optimizer.prepare_resume(resume_text)
         optimization.update({'proposals': proposals(resume_text), 'sourceResume': resume_text,
                              'templates': [{'id': key, 'label': item['label']} for key, item in TEMPLATES.items()]})
+        rejected = rejected_demo_edit(resume_text, jd_text)
+        if rejected:
+            optimization['rejectedEdit'] = rejected
         missing = matching["missing_skills"]
         matched = matching["skill_overlap"]
         score = matching["match_score"]
@@ -38,7 +41,7 @@ class CareerLensEngine:
             "No job skills were recognized in the current vocabulary; a meaningful match score cannot be calculated."
         )
         metric_lines = [line.strip() for line in resume_text.splitlines()
-                        if re.search(r"\d+(?:\.\d+)?\s*(?:%|percent|users|customers|requests|projects)", line, re.I)]
+                        if QUANTIFIED_LINE.search(line)]
         tech_feedback = (
             f"Recognized matching skills: {', '.join(matched) or 'none'}. "
             f"{len(metric_lines)} line(s) contain measurable impact. "

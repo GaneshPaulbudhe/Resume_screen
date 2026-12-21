@@ -2,6 +2,10 @@
 
 ```text
 app/                      Next.js UI (page.tsx is the maintained page)
+components/ui/            Reusable aurora background, metallic buttons and isolated preview
+components/landing-intro.tsx Product heading and reduced-motion-aware entrance
+components/landing-preview.tsx Interactive fictional source-preserving wording specimen
+lib/utils.ts              Class-name merging for shared UI
 ml/pdf_export.py          Active embedded-font PDF download, HarfBuzz shaping, Unicode mappings
 lib/resume-pdf.mjs         Legacy client PDF helper and regression checks
 public/fonts/             Embedded/self-hosted Noto Sans and its license
@@ -40,6 +44,9 @@ requirements/              Base, development, OCR and optional research dependen
 scripts/archive/           Retired scripts kept for reference
 .AI/                       Project context, current task and verification evidence
 .AI/context/reference/     Detailed module map, data sources, benchmarks and product plans
+.AI/context/reference/theme.md Portable visual theme and reusable integration examples
+.AI/tasks/plan.md          Main delivery plan and acceptance criteria
+.AI/tasks/tasks.md         Task register and implementation status
 .AI/context/history/       Historical delivery and verification notes
 ```
 

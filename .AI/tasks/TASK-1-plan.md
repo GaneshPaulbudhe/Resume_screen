@@ -14,10 +14,23 @@ Status: Blocked on data permission and reviewer ownership.
 - Review rewritten bullets for factual preservation and writing quality. Include negation, ownership, dates, numbers, and unsupported qualification cases.
 - Acceptance: publish separate metrics, error examples using permitted excerpts, and limitations. Set thresholds with the reviewer before measuring them. Use [historical evidence](../reports/README.md) as a comparison only.
 
-## 3. Evaluate career matching and extend India salary coverage
+## Challenge evaluation proposal for CL-08
+
+Use the [existing protocol](../reports/2026-12-20-cpu-challenge.md#independent-evaluation-protocol). Freeze a baseline revision, a candidate revision, labeling rules and critical error definitions before scoring. Exclude demo examples and close variants. Split by person and job. Two reviewers should label independently before adjudication. Keep private material outside the repository.
+
+| Proposed sample | Measure | Report |
+| --- | --- | --- |
+| At least 50 permitted résumé and job pairs | Compare keyword matching, baseline and candidate on the same requirements | Correct supported matches, misses, false positives and quote agreement with denominators by occupation |
+| 100 unsafe and 100 useful factual edits | Track approvals, blocks and uncertain results separately by edit type | Unsafe approvals per unsafe edit, useful rejections per useful edit and uncertain counts. Include critical failures and disagreements |
+| 5–10 new users | Give a goal without instructions. Start with the app open and stop at the correct downloaded PDF | Count unaided completions, correct explanations, time, assistance, device and drop-off point |
+
+Proposed goals are zero critical unsafe approvals in the tested set and at least 80% unaided completion. Report time against the 90-second walkthrough goal separately. Record actual sample sizes and reasons for shortfalls. A scripted walkthrough cannot substitute for a user session. Track corrected failures separately from the frozen run.
+
+## 3. Evaluate career matching
 
 - Compare career results with a simple skill overlap baseline and label the supporting résumé evidence. Document coverage and unsupported occupations independently of GraphSAGE.
-- Add only attributable India benchmarks with source date, occupation, geography, experience, currency, pay period, and basis where available. Check situations where an offer cannot be compared.
-- Acceptance: a dated report separates career relevance from salary source coverage and lists cases where each tool should abstain.
+- The [local career report](../reports/2026-12-20-career-recommendations.md) compares the original retriever, evidence-aware hybrid and CPU fallback on fictional development cases. Independent reviewer judgments and permitted holdout examples remain required for general accuracy claims.
+- Acceptance: a dated independent report separates occupation relevance, evidence quality and unsupported predictions, including cases where recommendations should be withheld.
+- Expanded India salary coverage is removed from scope by user instruction. Preserve the existing salary comparison, dated references and local benchmark import.
 
 Public deployment and native mobile have separate prerequisites. See the [gaps page](../context/gaps-and-next-steps.md).

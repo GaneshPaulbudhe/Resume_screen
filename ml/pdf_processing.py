@@ -1,14 +1,25 @@
 """Local text/column extraction and optional bundled OCR; no provider uploads."""
 import io
 import importlib.util
-from threading import Lock
+from threading import Lock, BoundedSemaphore
 from fastapi import HTTPException
 
 _ocr = None
 _ocr_lock = Lock()
+_parser_slot = BoundedSemaphore(1)
 
 
-def extract_pdf_isolated(content, use_ocr=False, password=''):
+def extract_pdf_isolated(content, use_ocr=True, password=''):
+    """Share one bounded parser slot across both retained and guest upload APIs."""
+    if not _parser_slot.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail='Another PDF is being processed. Retry shortly.')
+    try:
+        return _extract_pdf_worker(content, use_ocr, password)
+    finally:
+        _parser_slot.release()
+
+
+def _extract_pdf_worker(content, use_ocr=True, password=''):
     """Kill the parser process after 45 seconds, including on Windows."""
     import base64
     import json
@@ -70,12 +81,16 @@ def local_ocr(content, page_indices):
     if len(page_indices) > 5:
         raise HTTPException(status_code=413, detail='OCR is limited to five scanned pages per request.')
     import numpy as np
+    import cv2
     import pypdfium2
     from rapidocr_onnxruntime import RapidOCR
     global _ocr
     results = {}
     with _ocr_lock:
         if _ocr is None:
+            # OpenCV's default host-sized pool can exhaust the parser's address
+            # space before it processes one page on a many-core Docker host.
+            cv2.setNumThreads(1)
             _ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
         document = pypdfium2.PdfDocument(content)
         try:
@@ -99,7 +114,7 @@ def local_ocr(content, page_indices):
     return results
 
 
-def extract_pdf(content, use_ocr=False, password=''):
+def extract_pdf(content, use_ocr=True, password=''):
     from PyPDF2 import PdfReader, PdfWriter
     try:
         reader = PdfReader(io.BytesIO(content))
@@ -114,7 +129,7 @@ def extract_pdf(content, use_ocr=False, password=''):
         raise
     except Exception:
         reader = None  # pdfplumber may be able to parse a file the first parser cannot.
-    pages, methods, warnings = [], [], []
+    pages, methods, warnings, image_pages, blank_pages = [], [], [], set(), set()
     try:
         import pdfplumber
         with pdfplumber.open(io.BytesIO(content)) as pdf:
@@ -124,6 +139,12 @@ def extract_pdf(content, use_ocr=False, password=''):
                 if page.width*page.height > 2000000:
                     raise HTTPException(status_code=413, detail='PDF page dimensions are too large.')
                 text, method = column_text(page)
+                if not text.strip() and not page.images and not page.curves and not page.rects:
+                    blank_pages.add(len(pages))
+                # A scan can retain a small header or page number in its text layer.
+                image_area = sum(max(0, image['x1'] - image['x0']) * max(0, image['bottom'] - image['top']) for image in page.images)
+                if image_area >= page.width * page.height * 0.5 and len(text.split()) < 20:
+                    image_pages.add(len(pages))
                 pages.append(text); methods.append(method)
                 if sum(len(item) for item in pages) > 50000:
                     raise HTTPException(status_code=413, detail='Extracted resume text exceeds 50,000 characters.')
@@ -133,19 +154,29 @@ def extract_pdf(content, use_ocr=False, password=''):
         if reader is None:
             raise HTTPException(status_code=400, detail='Could not read this PDF. Upload a valid PDF or paste the text.')
         pages = [page.extract_text() or '' for page in reader.pages]; methods = ['primary_parser'] * len(pages)
-    scanned = [index for index, text in enumerate(pages) if not text.strip()]
+    scanned = [index for index, text in enumerate(pages) if (not text.strip() or index in image_pages) and index not in blank_pages]
+    if blank_pages:
+        warnings.append('Some pages are blank and contain no readable text.')
     if scanned:
         if not use_ocr:
             if not any(text.strip() for text in pages):
-                raise HTTPException(status_code=400, detail='No readable text found. Enable local OCR for scanned PDFs or paste the text.')
-            warnings.append('Some pages have no readable text. Enable OCR if they contain scanned resume content.')
+                raise HTTPException(status_code=400, detail='No readable text found. Automatic OCR is unavailable on this server. Paste the resume text instead.')
+            warnings.append('Some pages have no readable text. Automatic OCR is unavailable; paste their text to include them.')
         else:
             for index, text in local_ocr(content, scanned).items():
-                pages[index] = text; methods[index] = 'local_ocr'
+                if text.strip():
+                    # Preserve a small native header when OCR did not recover it.
+                    native = pages[index].strip()
+                    pages[index] = text if not native or native.lower() in text.lower() else native + '\n' + text
+                    methods[index] = 'local_ocr'
+                else:
+                    warnings.append(f'Page {index + 1} has no recognizable text. It may be blank or the scan may be unreadable.')
             warnings.append('OCR text may contain recognition errors. Review the extracted resume before accepting edits.')
     if 'two_column_heuristic' in methods:
         warnings.append('Two-column reading order was inferred. Review extracted text for section order and completeness.')
     text = '\n\n'.join(pages).strip()
     if not text:
         raise HTTPException(status_code=400, detail='No readable resume text was recovered.')
+    if len(text) > 50000:
+        raise HTTPException(status_code=413, detail='Extracted resume text exceeds 50,000 characters.')
     return {'text': text, 'methods': methods, 'warnings': warnings, 'pages': len(pages)}

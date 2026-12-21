@@ -1,0 +1,121 @@
+# CareerLens task register
+
+**Current delivery.** The implementation and evidence below are included in the user-authorized testing-branch release. See the [active handoff](active/TASK.md) for the containing commit, startup and cross-machine instructions. Final checks passed 119 Python tests, four request-error tests, lint/type and documentation links. UX-07 public-host/physical-device acceptance and broader independent model validation remain pending.
+
+**Automatic OCR — Implemented locally.** Main and guest uploads detect scans automatically, with default Docker dependencies enabled and bounded processing. Real native/mixed/encrypted/scan and offline CPU checks passed. [Evidence](../reports/2026-12-21-automatic-ocr.md). Public-host resource acceptance remains pending.
+
+## Responsiveness work
+
+**Implementation checkpoint.** UX-01 through UX-06 have local implementations and verification in [acceptance](../reports/2026-12-21-performance-implementation.md). UX-07 is Partial with local burst checks complete and public hosting, physical devices and field measurements pending. State is retained in bounded visited panels instead of a broad state-lifting refactor. Full-window client cancellation leaves server processing bounded by its existing limits.
+
+The [audit](../reports/2026-12-21-performance.md) covers the original build at `c210cb0`. The table retains the work breakdown in [implementation order](plan.md#responsiveness-and-loading-plan). Current status is recorded above. CPU development uses fictional inputs and controlled API delays. Live model integration was checked separately on this GPU laptop.
+
+| ID | Priority | Work | Acceptance check |
+| --- | --- | --- | --- |
+| UX-01 | P0 | Section navigation, focus and session drafts | Retain an unsubmitted edit across tabs, restore per-tab position and clear on reset. No repeat capability request for unchanged access. |
+| UX-02 | P0 | Visible initial hero and public asset caching | Measure first interaction and repeat bytes. Verify cache isolation and a new build rollover. |
+| UX-03 | P0 | Shared analysis states and resilient errors | Slow responses show consistent progress across tabs. Offline, HTML 503, 429 and late replies recover without stale data. |
+| UX-04 | P0 | PDF upload, processing, edit and export feedback | Exercise small and near-limit files over slow uplinks, interruption, cancellation, timeout and duplicate clicks. Verify cleanup and revision integrity. |
+| UX-05 | P1 | Progressive optional analysis and secondary tools | Baseline stays usable during slow or failed checks. Confirm cold and warm live model behavior. |
+| UX-06 | P1 | Font, JavaScript, rendering and long inputs | Compare bytes, typing, scroll and tab timing before and after. Retain accessibility and multilingual display. |
+| UX-07 | Pre-launch | Staging capacity and real devices | Confirm private data handling, slow 4G, cold host, concurrent sessions and recovery over HTTPS. |
+
+## Existing delivery work
+
+See the [delivery and verification plan](plan.md). The CPU machine owns implementation and CPU checks. The GPU machine owns cross-machine acceptance and live model testing. For any change that touches a model path, the handoff must name the pending live checks before the task can be verified here.
+
+| ID | Work package | Depends on | Coding machine deliverable | Verification on the GPU machine |
+| --- | --- | --- | --- | --- |
+| CL-00 | Confirm competition requirements | — | Entrant records eligibility, reuse, collaboration, deadline, submission format and accurate credits from official materials. No code changes required. | Check the submission checklist against those materials when provided. Product work can continue separately. |
+| CL-01 | Establish the handoff | — | Share the challenge remote, base commit, branch convention, tool versions and expected startup commands. | Prepare a clean, separate checkout of the challenge remote. Record the baseline SHA and available CPU, GPU and model environment. |
+| CL-02 | CPU startup and capability states | CL-01 | Provide a baseline launch that starts independently of Ollama. Keep local Gemma optional. Read capability flags before offering semantic and model dependent controls. Document both paths. | Start from a clean checkout without a model or GPU dependency. Run the baseline workflow and check unavailable states. Exercise optional Gemma with an installed model. |
+| CL-03 | Deterministic demo example | CL-01 | Add a fictional pair with a supported SQL bullet, preserved metric, unsupported leadership requirement and explicit rejected exaggeration. Use the real checks for both alternatives. | Load the sample with Gemma off. Confirm the supported edit is offered, the exaggeration fails and the exported PDF contains the accepted edit. |
+| CL-04 | Explain edit decisions | CL-03 | Show original and proposed wording, protected facts and the reason for rejection. Keep rejected edits out of export. Show how reanalysis affects coverage and whether a previous AI review is stale. | Walk through the example, compare the visible evidence and PDF, and confirm that a wording improvement can preserve the score. Confirm rejected edits remain unapplied on reanalysis. |
+| CL-05 | Input suitability | CL-01 | Flag likely unrelated documents before headline scoring and provide correction and override paths. Cover text and extracted PDF inputs. | Try a DSA assignment, a job posting pasted as a résumé, a conventional résumé and a plausible nontraditional résumé. Verify warning, correction and override behavior. |
+| CL-06 | Requirement evidence | CL-05 | Distinguish skills listed from skills demonstrated. Group acceptable alternatives, prioritize required qualifications and withhold weak semantic suggestions. | Check aliases, alternatives, negation, learning versus applied experience, unrelated passages and unsupported requirements with explicit expected outcomes. |
+| CL-07 | Demo and interface polish | CL-02, CL-04, CL-06 | Organize the main flow around a clickable requirement with source evidence, clear progress and error states, edit comparison and export. | Complete the walkthrough by keyboard and at a narrow viewport. Time the demo from the open app and record where reviewers get stuck. |
+| CL-08 | Independent evaluation | CL-02, CL-04, CL-06 | Prepare reproducible fixtures and evaluation instructions for permitted, held-out cases. Compare evidence matching against the baseline and track unsafe edits accepted, useful edits rejected, and latency. | Run the evaluation on the supplied SHA, record counts and failure cases, and gather feedback from five first-time users if available. The proposed target is four independent completions. |
+| CL-09 | Submission package | CL-00, CL-07, CL-08 | Prepare a README preview, short recording, runnable release or approved demo link, and a sanitized record of actual Codex-assisted changes and verification. | Run the final walkthrough from a clean checkout of the release revision, verify links and attribution, and record the exact submission revision. |
+| CL-10 | Explore follow-on features | CL-09 | Scope a role-specific ESCO learning roadmap and interview practice grounded in résumé claims. | Review the evidence and value of each proposal before implementation. |
+
+## Proposed challenge improvements
+
+Use the [entry proposal](plan.md#challenge-entry-proposal) for the walkthrough, tradeoffs and acceptance cases. The following work is planned. CL-00, CL-08 and CL-09 continue the earlier packages. Priority describes the proposed order for the entry, not a judging rubric.
+
+| ID and priority | Depends on | Owner and next deliverable | Evidence to close |
+| --- | --- | --- | --- |
+| CL-00 P0 · Entry terms | Entrant materials | Entrant checks eligibility, reuse, credits, deadline and submission format | Dated checklist with sources, open exceptions and permitted scope |
+| CL-11 P0 · Claim auditor | CL-04, CL-06 | CPU compares original and proposed facts. Separate evidence, uncertainty and permission to apply | New occupation and single-change cases pass. Combined changes show both reasons. Unrecognized safe phrasing is distinguished from unsupported claims |
+| CL-12 P1 · Product and interface | CL-07, CL-11 for integration | CPU puts the evidence, decision, correction and PDF in one clear flow. Explain unchanged skill coverage | Keyboard and desktop/mobile review, readable reasons and matching revision after reanalysis |
+| CL-13 P0 · Live public product | CL-11 and CL-12 flow | CPU connects pasted text, PDF upload, job description, free-form edits and validated export without login or saved history | Verify PDF contents and independent guest sessions. Clear session removes inputs and results even when a delayed reply arrives |
+| CL-08 P0 · Independent evidence | Permissions and reviewers to start, frozen candidate to measure | Entrant and reviewers label cases. CPU measures baseline and candidate. GPU laptop runs model comparisons if included | Counts, disagreements, failure examples, latency and unaided completion in a dated report |
+| CL-14 P1 · Optional AI suggestions | CL-02, CL-04, verify actual guest access against free-tier terms for the intended adult professional audience in India | CPU adds a separate server-side Gemini path for fixed writing topics, with no visitor text, a private key and strict quotas. Test with mocks. Keep local Gemma separate | Inspect outbound payloads, verify no paid fallback, exercise disabled and delayed replies, quota exhaustion and PDF export. Verify live results on the GPU laptop |
+| CL-15 P0 · Public deployment | CL-13, staging checks, verified zero-cost host, HTTPS address and approval | CPU checks cost limits, cold starts and memory with PDF workers, then prepares a repeatable build, route checks and rollback. Deployment owner publishes approved revision | Verify anonymous limits, worker cleanup and log redaction in staging. Record release SHA, external HTTPS check, guest PDF export and denied private endpoints |
+| CL-09 P0 · Entry package | CL-00, CL-08 results or explicit limits, CL-15 | Entrant and maintainer prepare recording, README, credits and Codex change evidence | Clean release walkthrough, signed-out links, measured claims and entrant approval. Track submission only on confirmation |
+| CL-17 P1 · Existing career recommendations | Existing ESCO profiles; local encoder for hybrid validation | Improve occupation retrieval with activity evidence, skill mentions, learning exclusions and visible explanations; retain every existing tool | Compare the original retriever, hybrid and CPU fallback, test negation/quotes/targets and verify the complete UI. Independent evaluation remains part of CL-08 |
+
+Follow the [proposed schedule](plan.md#proposed-schedule) toward submission on 15 January 2027, ahead of the entrant-reported deadline of 17 January. Start CL-00 and CL-08 preparation alongside CL-11 after planning approval. CL-14 can proceed separately. On 3 January, rehearse CL-13 without coaching and log rejected useful edits, missed exaggerations and differences between approved and exported text. Stop at live model work on the CPU machine and ask before pushing a handoff to testing.
+
+## Current batch
+
+- **Themed selection menus and form spacing, Implemented and verified locally.** Replaced all 13 native pickers with a shared accessible menu; label/field/button gaps and mobile stacking corrected. Original values/options, guards and handlers preserved. Dependency, lint/type/build, keyboard/focus, responsive and retained workflow checks passed. [Evidence](../reports/2026-12-21-themed-selects.md). Local/unpushed; next-machine dependency install required after publication.
+
+- **Right-chevron disclosure style, Implemented and verified locally.** Shared native summary across 25 locations/11 modules, sample popup rotation, preserved content/97 handlers and nested state. Desktop/mobile keyboard, reduced-motion/high-contrast, main/guest/review/model/career checks passed. [Evidence](../reports/2026-12-21-right-chevrons.md). Earlier pending changes preserved; local/unpushed.
+
+- **Results-note scoping, Implemented and verified locally.** Analysis warnings stay in Results through desktop/mobile navigation and session clear. Lint/type/frontend build passed. [Evidence](../reports/2026-12-21-document-workspace.md#follow-up--analysis-notes-stay-in-results). Local/unpushed; earlier Docker model work preserved.
+
+- **Three Advanced analysis models in Docker, Implemented and verified locally.** Added an optional CPU inference image/mount override, portable semantic encoder resolution and responsive cached artifact checks. All three controls enable and actual reports return; baseline, PDF/edit/export, graphs, career/salary and repeat startup pass. 112 Python tests passed. Preserve `compose.models.yml` in startup commands; existing weights stay local/ignored/read-only. [Report and limits](../reports/2026-12-21-docker-advanced-models.md). Local and unpushed on `9a61ac1`.
+
+- **Approved document workspace, Implemented and verified locally.** Paired integrated editors, word counts, native PDF picker and advanced disclosure; original Analyze button retained exactly. Analyze-screen Gemma opt-in/automatic review removed; other features retained. Real analysis/PDF upload/job import/edit/undo/export and responsive checks passed. Optional-model fixture coverage is separate from unavailable stock-Docker inference. See [acceptance report](../reports/2026-12-21-document-workspace.md). Included in the current authorized testing-branch delivery; see the active handoff to verify publication.
+
+- **Centered workspace introduction, Implemented and verified locally.** Heading, capability pills, privacy copy and sample control now share centered alignment and the general theme. Responsive dropdown, sample loading, keyboard, lint/type/build checks passed. See [theme evidence](../reports/2026-12-20-site-theme.md#21-december-follow-up--centered-workspace-introduction). Included in the current authorized testing-branch delivery; see the active handoff to verify publication.
+
+- **Portable theme reference, Implemented and verified.** The [theme.md](../context/reference/theme.md) includes complete dependency-free preview code, design values, integration guidance and responsive/accessibility rules. Extracted standalone checks passed; current app implementation is unchanged. Included in the current testing-branch delivery.
+
+- **General site theme, Implemented and verified locally.** Shared glass/card/control/heading styles now cover the main tools, guest and review workspaces; aurora remains hero-only. Existing workflows and status colors preserved. Responsive, analysis/edit/export, career/salary and review-progress checks passed; see [theme evidence](../reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery.
+
+- **Responsive floating header, Implemented and verified locally on `f2cef86`.** Full-width top state, compact centered scrolled state, stable layout, centered desktop tabs, 64/32-pixel hysteresis, 250 ms/reduced-motion behavior and compact mobile menu. Seven widths, actual Chrome 100/125/150/200% zoom, menu accessibility and mobile PDF flow passed. See [header evidence](../reports/2026-12-20-floating-header.md). Included in the current testing-branch delivery; verify its remote SHA using the active handoff.
+
+- **Hero spacing correction, Implemented and verified.** Removed the top pill and moved the preview below the first screen per screenshot feedback. Five desktop/tablet/mobile viewport checks, primary workspace focus, sample loading, lint, TypeScript and frontend build passed; see the updated hero report. Included in the current testing-branch delivery.
+
+- **Landing hero refinement, Implemented and verified.** Centered hero, working workspace/sample actions, fictional Original/Refined specimen and decorative grid build on the retained aurora/glass/metallic treatment. Full original workspace preserved; 320/390/768/1440 layouts, motion preferences, keyboard interaction, source audit and real PDF workflow passed. See [verification](../reports/2026-12-20-hero-refinement.md). Included in the current testing-branch delivery.
+
+- **Aurora/glass interface polish, Implemented and verified.** Added a subtle landing aurora, restrained glass surfaces and metallic primary actions using reusable UI components. Existing features/order preserved; lint, TypeScript, native/Docker builds, responsive/motion/keyboard checks and real PDF workflow passed. See [visual evidence](../reports/2026-12-20-aurora-interface.md). Included in the current testing-branch delivery.
+
+- **Landing-page access control visibility, Implemented and verified.** Show Private deployment access only when backend health requires authentication. Desktop/mobile, protected-health simulation, token clearing, lint, TypeScript and frontend build passed. Included in the current testing-branch delivery.
+
+- **Model-cache recovery, Implemented and verified.** The main Ollama service mounts the existing `resume-screen_ollama_data` cache through persistent local settings supported by Compose. Model/API availability, a real three-reviewer response, concurrent validated PDF export, browser controls and repeat startup passed. See the [recovery report](../reports/2026-12-20-ollama-cache-recovery.md). No models or volumes were removed or downloaded. Career improvements and evidence are included in the current testing-branch delivery.
+
+- **Cross-machine handoff, Current delivery on parent `da81746`.** The user authorized publishing the career/UI/cache batch, task updates and verification evidence to the challenge testing branch with Ganesh Paulbudhe as author and committer. Use the containing commit of [the active handoff](active/TASK.md) as the revision to pull and verify; the earlier full-interface batch is its parent. Publication status is verified against the remote ref, not inferred from a document edit.
+
+- **CL-17, Implemented and locally verified.** Evidence-aware hybrid ranking, offline CPU fallback, activity/mention/learning levels, target-role explanations and tenure excerpts are integrated without removing existing features. Twelve fictional development cases compare against the original MiniLM retriever; independent accuracy claims remain unvalidated. See the [career report](../reports/2026-12-20-career-recommendations.md).
+- **Expanded India salary coverage, Removed from scope by the user.** Preserve the existing salary API, 28 references, normalization, comparison and local benchmark import. No extra salary-source collection is pending.
+
+- **Interface restoration, Implemented.** The original tabs and tools are restored at the main route. The new claim editor, reviewed reconstruction/export, undo, session privacy and background review are integrated without deleting the simplified view or the original optional paths. Source/status cancellation and child-tool identity issues found during browser checks were repaired. See [restoration evidence](../reports/2026-12-20-interface-restoration.md) for actual runtime coverage and limits.
+
+- **CL-11 and CL-12, Implemented and locally verified.** The general claim auditor distinguishes changed facts from unsupported paraphrase approval. The main workspace places source evidence, typed edits, decisions and the exported revision in one flow. See [the implementation evidence](../reports/2026-12-20-guest-workflow.md).
+- **CL-13, Implemented and locally verified.** Text/PDF extraction, analysis, free-form edit checks, reanalysis, undo, server-validated PDF, tab-memory reset, independent browser sessions and late-response rejection passed local checks. Host/platform privacy verification remains part of CL-15.
+- **CL-14, Partial.** Optional review no longer blocks baseline work. Live Gemma and concurrent export were tested locally. Fixed-topic Gemini transport, payload boundary, disabled state, timeouts and quotas have mock coverage. Actual provider eligibility, free model/account and live Gemini check are pending; it remains disabled.
+- **CL-15, Partial.** Restricted CPU guest Compose, read-only containers, resource bounds, public API allowlist, private page denial, no API access logs, response privacy and a release/rollback runbook are ready and locally exercised. A verified zero-cost host/account, authenticated staging, platform logging/cleanup and external HTTPS acceptance are pending.
+
+- **CL-00, Blocked.** The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes invite-only participation for working software professionals with at least a year of full-time experience and submission after building with Codex. The entrant still needs to confirm eligibility, reuse and collaboration rules, exact cutoff time and time zone, attribution, and submission format from the invitation and form.
+- **CL-01 through CL-07, Verified.** Release revision `ccb8b28` passed the recorded Docker startup, live Gemma, and edit and PDF checks. See the [GPU acceptance report](../reports/2026-12-20-release-gpu-acceptance.md) for the scope, timings and limits.
+- **CL-08, Partial.** Fictional regression fixtures, independent evaluation protocol and an aggregate claim evaluator with a provenance/reviewer template are ready. The three template records are synthetic development examples. Dataset permissions, independent reviewer labels, matching holdout results and first-time user feedback are pending.
+- **CL-09, Partial.** The README walkthrough, change record and CPU-only public demo are ready. GPU verification is recorded at `ccb8b28`. The host, HTTPS smoke check, recording, attribution and submission are pending. See the [deployment preflight](../reports/2026-12-20-public-deployment-preflight.md) for coding and verification owners.
+- **CL-10 and CL-16, outside the competition release.** The entrant excluded interview practice. No release work or GPU verification is scheduled for it.
+
+## Copy this for each handoff
+
+```text
+Task and status:
+Remote and branch:
+Base SHA:
+Commit SHA:
+What changed:
+Checks run on coding machine and results:
+Live model checks pending on the verification machine:
+Startup commands and prerequisites:
+Demo fixture and acceptance steps:
+Verification machine environment and tested SHA:
+Verification result, evidence and remaining gaps:
+```

@@ -2,11 +2,13 @@
 
 **Compare a résumé with a job description, see the evidence behind the match, and export a revised copy.**
 
-CareerLens is a local web app for people tailoring a résumé to a specific role. It shows which recognized skills appear in the résumé, surfaces qualifications that need a closer look, and lets users review changes before applying them. The core comparison runs without an AI model. Optional feedback and wording suggestions run through Gemma 4 E4B in Ollama, with no provider API key.
+CareerLens helps people tailor a résumé while preserving its source facts. The familiar **Analyze, Results, Graphs and Resume** tabs combine requirement evidence, career and salary tools, local models, reviewable proposals and exports. The Resume tab also checks typed edits, explains changed facts, supports undo and revalidates the downloaded PDF on the server. The core workflow runs on CPU without a generative model. Optional models require their local assets and runtime.
 
 Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksforgeeks.org/build-with-codex).
 
-[Quick start](#run-everything-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
+[Quick start](#run-with-docker) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md)
+
+![CareerLens landing hero with the retained full workspace below](.AI/reports/media/hero-refinement-desktop.png)
 
 ## What you can do
 
@@ -15,25 +17,72 @@ Prepared for the [GeeksforGeeks Build with Codex challenge](https://www.geeksfor
 | Compare a résumé with a role | Start with pasted text, a PDF, or a built-in example. Review matched skills, gaps, required and preferred qualifications, and excerpts from the résumé. |
 | Request local AI feedback | Get ATS structure, technical evidence, and recruiter clarity perspectives from Gemma. The app checks quoted evidence against the source. |
 | Revise and export | Compare each suggested edit with the original, apply selected changes, and rerun the comparison. Download a paginated PDF or plain text. |
-| Explore related roles | Compare demonstrated skills with ESCO occupation profiles when the local career index is installed. |
+| Explore related roles | Rank ESCO occupations using work activities and skill evidence. Distinguish applied activities, skill mentions and learning interests, inspect source quotes and gaps, or compare a specific target. Local MiniLM adds semantic retrieval when installed. |
 | Compare an offer in India | Check a salary offer against dated references or a local benchmark. The comparison accounts for INR units, experience bands, and base pay versus total compensation. [Salary reference details](.AI/context/reference/SALARY_REFERENCES.md). |
 
 The score is the share of recognized job skills found in the résumé. Context such as proficiency, negation, and required versus preferred qualifications is shown alongside it. Treat the score as an aid for reviewing the documents. The project has no validated hiring probability or employer ATS benchmark.
 
-## Run everything with Docker
+## Public reviewer demo
 
-Use Docker Desktop with the WSL 2 backend and NVIDIA GPU support. The checked-in Compose configuration requests an NVIDIA GPU. For a machine without that setup, use the [native instructions](#run-locally).
-
-From the repository root:
+Start the full guest application in private local staging:
 
 ```powershell
-docker compose up -d --build
-docker compose ps --all
+docker compose -p careerlens-guest -f compose.guest.yml up -d --build --wait
 ```
 
-Open [CareerLens](http://localhost:3000). Compose runs the frontend, API, and Ollama. The first run builds the application images and downloads `gemma4:e4b` if it is missing. The one-time `ollama-init` service should finish with exit code 0. Later launches reuse the model in the `ollama_data` volume.
+Open [CareerLens](http://localhost:3010). This uses the same familiar tabbed interface. Its public-mode API allows the retained analysis, graph results, jobs, career and salary workflows and validated exports; local inference is available on the private stack when installed. No account or saved history is created. Inputs travel to the processing server and remain in browser memory while the tab is active; clear or reload starts fresh. The [guest runbook](deploy/GUEST-APP.md) explains controls and deployment limits. Public HTTPS hosting is pending. The earlier simplified layout remains available separately at `/guest`; `/local` is an alias for the full interface and `/review` retains the training-example workspace.
 
-If the first launch is still preparing the model, inspect its progress with `docker compose logs -f ollama-init`. Stop the stack with `docker compose down` to keep the downloaded model for the next run.
+Optional Gemini tips send only server-selected generic prompts. They are disabled until provider eligibility, a free model and an unbilled project are confirmed. No live Gemini verification or billing changes have occurred. The [static fallback](deploy/PUBLIC-DEMO.md) remains available separately.
+
+## Run with Docker
+
+The default Compose stack runs the frontend and API on CPU. Docker Desktop on Windows needs its Linux engine running. From the repository root:
+
+    docker compose up -d --build --wait
+
+Open [CareerLens](http://localhost:3000). Text and PDFs work in the default stack. Scanned pages are recognized automatically with bundled CPU OCR; no checkbox or paid OCR API is required. Review extracted text for recognition errors.
+
+### Add local Gemma
+
+Start the baseline first. On a machine with NVIDIA GPU support configured for Docker, start Ollama and wait for it to become healthy:
+
+    docker compose --profile ai up -d --wait ollama
+
+Then run the model initializer in the foreground:
+
+    docker compose --profile ai run --rm --no-deps -T ollama-init
+
+The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After baseline analysis, use **Request detailed local AI review** in **Results**. **Refresh connection** is under **Advanced analysis** in the Analyze workspace. The first review can spend time loading the model. Editing and export remain available during the separate review.
+
+Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
+
+To reuse an existing Docker model cache after changing the Compose project name, set `OLLAMA_VOLUME_NAME` to its exact volume name and `OLLAMA_VOLUME_EXTERNAL=true` in your local `.env` before starting Ollama. For example, this laptop reuses `resume-screen_ollama_data`. External mode requires that volume to exist, preventing a misspelled name from silently creating an empty cache. Leave the name blank and external mode false for a new installation. These settings persist across container rebuilds; avoid `down -v` when retaining models.
+
+### Add offline career matching
+
+Acquire the public ESCO profiles explicitly using the project's Python environment:
+
+```powershell
+.\.venv\Scripts\python.exe data/acquire_career_profiles.py
+docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml up -d --build --wait
+```
+
+The override mounts the existing `Datasets/esco` directory read-only. Career matching works on CPU without an API key, GPU, NumPy or language model. Add `--profile ai` before `up` to also start local Ollama on the GPU laptop. Native installations with the existing MiniLM encoder and matching career index use hybrid retrieval automatically. Public taxonomy files are not included in Git; acquisition retains provenance and checksums. See the [career validation report](.AI/reports/2026-12-20-career-recommendations.md) for measured development results and limitations.
+
+### Enable the three Advanced analysis models
+
+The optional model override adds CPU inference for MiniLM passage retrieval, experimental BERT wording analysis and the synthetic-trained semantic GAT. It reuses local model files through read-only mounts and disables Hugging Face network downloads at runtime. It needs no API key or GPU; the existing Ollama service remains separate.
+
+On this laptop the artifacts already exist. A fresh checkout must first acquire/reproduce the local files following the [model reproduction instructions](.AI/context/reference/DEVELOPER_REFERENCE.md#reproduce-research-models): `Datasets/models/minilm` and the evaluated artifacts under `ml/models` (including `gat_entities`, `jd_bias` and the BERT weak-label comparison). Weights/tokenizers are ignored by Git. Missing, incomplete or mismatched checkpoints remain unavailable; the override does not train or download them.
+
+```powershell
+docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait
+.\.venv\Scripts\python.exe scripts/docker_models_smoke.py
+```
+
+Keep `-f compose.models.yml` in subsequent startup/rebuild commands to retain the ML runtime and mounts. Omit `--profile ai` for a CPU-only host. The career override also needs the public ESCO profiles described above; it can be omitted if career matching is not needed. `compose.models.yml` uses CPU-only PyTorch and a pinned inference dependency set; the default Compose path remains the smaller baseline image. OCR is installed by default and runs only for detected scanned pages.
+
+Open **Advanced analysis**, refresh the connection if needed, and select the models you want. For a complete GAT demonstration use an explicitly supported title such as **Software Engineer** or **Data Analyst**. Existing fictional samples can use titles outside the GAT's recorded role families; those retain baseline results and show the explicit scope message. Passage retrieval and BERT are independent. BERT has a 510-token input limit; these experiments remain distinct from baseline coverage and are not validated hiring probabilities. No automatic Gemma review was added.
 
 ## Run locally
 
@@ -53,10 +102,22 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ## Demo walkthrough
 
-1. Open **Analyze**, select **Try an example**, and choose **Software Engineer** to load a fictional résumé and job description.
-2. Select **Analyze Resume**. In **Results**, open a matching skill or requirement and compare its evidence with the source text. If Gemma is available, enable **Include detailed AI review** and run the comparison again.
-3. Open **Resume**. Review the original and proposed wording, select an edit if one is available, and choose **Apply selected changes & reanalyze**. Then select **Download as PDF**.
-4. Open **Graphs** to inspect observed entities and their links, or visit the [review workspace](http://localhost:3000/review) to inspect the fictional rewrite and job wording examples.
+This fictional timed walkthrough uses baseline analysis without invoking Gemma.
+
+1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. Inspect SQL and Team leadership under **Qualification Evidence** in Results.
+2. Open **Resume**. In **Check Your Own Edit**, type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
+3. Choose **Use source-preserving alternative**, check it, then **Accept typed edit & reanalyze**. The original proposal checkboxes and section templates remain available alongside typed edits. Skill coverage may remain unchanged.
+4. Select **Download as PDF** and inspect the accepted wording. Try **Undo all accepted changes** and **Clear session**. Text download and Print remain available. Open **Graphs**, career/salary tools in **Results**, or job imports in **Analyze** as needed.
+
+### Optional live AI segment
+
+Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) and run a fictional review through the live app to warm the model:
+
+    .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
+
+Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed local AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
+
+The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 
 ## Architecture
 
@@ -73,13 +134,17 @@ Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python 
 
 ## Privacy and validation
 
-Résumé and job-description analysis run within the local stack. Public job import uses external feeds and sends job search terms. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and the PDF parser runs in a bounded worker process.
+Résumé and job-description analysis run within the local stack. Job import retrieves public feeds and filters the cached listings by the entered keywords; résumés are excluded from those requests. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and all upload routes share a bounded PDF worker slot.
 
-The standard Docker image includes the core workflow and Gemma integration. Optional semantic retrieval, career matching, and trained research features require additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the reference available for the role and experience band.
+The public configuration exposes a bounded allowlist for the complete CPU interface and blocks arbitrary PDF export, local model generation/review and API documentation. Research controls stay visible with actual asset availability. Its typed-edit auditor approves only supported transformations. An unfamiliar paraphrase is marked **Needs review**; detected differences receive individual explanations. Existing signed model proposals retain their separate validation path. Independent accuracy and usability studies remain pending.
+
+The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Career matching requires public occupation profiles and has a CPU fallback; optional semantic retrieval and trained research features require their additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the existing reference available for the role and experience band; expanded India salary coverage is outside the current scope.
 
 See [current capabilities](.AI/context/WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md), [data provenance](.AI/context/reference/DATA_SOURCES.md), and [validation gaps](.AI/context/gaps-and-next-steps.md).
 
 ## Development
+
+Reusable UI lives in `components/ui/`, with global styles in `app/globals.css` and `@/` imports mapped to the repository root. The landing page uses a local CSS aurora, subtle glass surfaces and shared metallic action buttons. See the [UI integration guide](.AI/context/reference/UI_COMPONENTS.md) for component props, shadcn-compatible setup and reduced-motion behavior.
 
 ```powershell
 npm test
@@ -88,8 +153,10 @@ npm run test:pdf
 npm run build
 ```
 
-With the Docker stack running and the local Python development dependencies installed, `.\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai` exercises a fictional request through the frontend proxy, API, and local Gemma.
+With the app running and the local Python development dependencies installed, `.\.venv\Scripts\python.exe scripts/docker_smoke.py` checks the baseline through the frontend proxy. Add `--with-ai` for the separate live Gemma check.
 
 - [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md) — configuration, API endpoints, review workflow, and research reproduction.
 - [Project context](.AI/context/index.md) — product scope, runtime map, and pending work.
+- [Delivery plan](.AI/tasks/plan.md) and [task register](.AI/tasks/tasks.md) — priorities, implementation status and acceptance work.
+- [Portable theme guide](.AI/context/reference/theme.md) — reusable styles, components and responsive behavior.
 - [Evidence index](.AI/reports/README.md) — recorded experiments and verification results.

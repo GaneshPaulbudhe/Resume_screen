@@ -1,5 +1,198 @@
 # Work history
 
+### 2026-12-21 — Testing-branch delivery
+
+Prepared the user-authorized complete batch for `challenge/codex/testing`, preserving the verified parent `c210cb0` without rewriting history. Includes performance work, automatic OCR, hero repair, planning-document relocation, task status and verification reports. Final checks passed 119 Python tests, four request-error tests, ESLint, TypeScript and all documentation links/anchors. Author and committer are Ganesh Paulbudhe. The active handoff identifies the delivery commit and remaining public-host/device acceptance. Earlier local/unpushed entries retain their dated context.
+
+### 2026-12-21 — Planning and theme document relocation
+
+Moved the delivery plan and task register into `.AI/tasks/` and the theme guide into `.AI/context/reference/`. Rebased 73 links within the moved documents and inbound references, including reports and handoffs. Updated `AGENTS.md`, the workspace guide, structure map and README navigation. Verified 388 local links across 64 Markdown documents and 13 anchors into the moved documents, with zero broken targets or anchors. Code-fence counts were preserved and the three old root files are absent. Earlier unpushed application work remains. Documentation changes require no Docker rebuild.
+
+### 2026-12-21 — Automatic scanned-PDF recognition
+
+Enabled bundled OCR by default in Docker and guest uploads. Removed the checkbox, retained native text extraction and fixed OpenCV thread allocation under parser isolation. [Real uploads, offline resource probe and retained models passed](../reports/2026-12-21-automatic-ocr.md). Existing services refreshed, with all earlier performance/UI changes preserved. Local/unpushed.
+
+### 2026-12-21 — Hero action spacing repair
+
+Restored the primary hero anchor’s flex, spacing, typography and padding utilities lost during the performance conversion. Kept the anchor and workspace focus behavior. Lint/type/Docker build passed. Browser checks at 320/390/768/1440 confirmed 12-pixel icon gap, centered arrow, no clipping or horizontal overflow, and click focus on the résumé field. [Screenshot](../reports/media/hero-button-fixed.png). Frontend refreshed in the existing Docker stack. Local/unpushed.
+
+### 2026-12-21 — Responsiveness implementation
+
+Implemented navigation and draft retention, first-paint and cache improvements, compressed font, progressive optional analysis, upload progress/deadlines, skeletons, cancellation and recoverable errors. See [acceptance and remaining limits](../reports/2026-12-21-performance-implementation.md). Verified local Docker and core workflows, including near-limit slow upload and real model smoke. Updated plan/task status. Changes remain local/unpushed.
+
+### 2026-12-21 — Navigation and slow-network audit
+
+Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](../tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
+
+### 2026-12-21 — Themed select menus and form spacing
+
+- Added shared Radix-backed `ThemedSelect` and migrated all 13 option pickers across seven modules. Retained option lists, controlled values, empty selections, guards and state/reset logic. Introduced padded portaled menus, neutral selected/focused rows and consistent chevrons. Added 8-pixel label gaps and responsive 16-pixel field/action gaps, including Writing Tips and Local Wording Suggestions.
+- ESLint, TypeScript, Docker frontend build and dependency install audit passed. AST comparison verified all 13 option lists/selection bodies and 80 other event handlers preserved. Browser checks covered keyboard/focus/dismissal, long and cleared choices, all control families, real edit/undo/export and career/salary/job/guest flows. See [evidence](../reports/2026-12-21-themed-selects.md).
+- Updated the portable theme with complete CSS/component/dependency guidance. Only the frontend was refreshed; prior model and Results-note work remains. Changes are local/unpushed on `9a61ac1`; another machine will need `npm ci` after an authorized publication/pull.
+
+### 2026-12-21 — Shared right-chevron expandable sections
+
+- Applied the chosen right-chevron style to all 25 summary locations across 11 modules through `DisclosureSummary`. Preserved native details/summary semantics, content, classes and handlers; sample popup follows its existing expanded state. Removed duplicate Advanced analysis/job-search indicator icons and retained their layouts.
+- Lint, TypeScript and Docker frontend build passed. Source comparison confirmed 97 existing event handlers unchanged. Browser checks exercised 36 real Results disclosures (including model/career/nested panels), main keyboard/popup/job-search controls, guest/review disclosures, 320–1440 layouts, reduced motion and forced colors. See [evidence](../reports/2026-12-21-right-chevrons.md).
+- Updated the portable theme with complete native markup/CSS. Refreshed only the frontend; existing Docker model/runtime and Results-note fixes remain intact. All current changes remain local/unpushed on `9a61ac1`.
+
+### 2026-12-21 — Confine analysis notes to Results
+
+- Moved API warning paragraphs into the Results branch instead of the shared page wrapper. Kept their content/state for return navigation; fixed the note leaking onto Analyze, Graphs and Resume.
+- Lint, TypeScript, Docker frontend build and actual sample-analysis/tab-switch checks passed at 1440/390 pixels, including returning to Results and session clear. No overflow/page errors. Evidence is appended to the [document workspace report](../reports/2026-12-21-document-workspace.md#follow-up--analysis-notes-stay-in-results).
+- Refreshed only the frontend with the current model override. Earlier model-runtime work is preserved; all current changes remain local/unpushed.
+
+### 2026-12-21 — Three advanced models enabled in Docker
+
+- Added a separate optional CPU inference dependency/mount override to the existing stack. Reused local MiniLM, BERT and semantic-GAT artifacts through read-only mounts, with offline Hugging Face settings. Preserved all services, UI, model/cache data and baseline startup; no retraining or automatic Gemma review.
+- Fixed Windows-style manifest encoder paths on Linux without rewriting provenance. Real testing exposed unhealthy status polling from repeated large checkpoint reads; streamed/cached digests by changing file metadata and moved research status work off the event loop. Added four regression cases for portability and cache invalidation plus a reusable API smoke verifier.
+- Final 112 tests and Docker build/dependency check passed. All three real reports passed cold (12.70 s) and warm (0.32 s), baseline/source stayed unchanged, health returned in 0.053 s, and browser/retained workflows passed. Repeat startup left only the existing three services healthy with read-only mounts. See [evidence](../reports/2026-12-21-docker-advanced-models.md) for limits and screenshots.
+- Updated startup and handoff documentation. Local and unpushed on `9a61ac1`; weights/tokenizers remain ignored. Independent usefulness validation and unsupported GAT job-title coverage remain separate limits, and OCR stays unavailable.
+
+### 2026-12-21 — Document workspace delivery packaged for testing
+
+- User authorized pushing all pending changes. Confirmed branch `codex/testing`, explicit `challenge` remote, repository-local Ganesh Paulbudhe identity and fetched parent `bc12421` matching HEAD. Package includes the approved document workspace, earlier centered introduction, updated documentation/task status, acceptance evidence and six screenshots.
+- Retained existing lint/TypeScript/build/browser evidence and its optional-model limits; checked the final diff for whitespace errors. No application code changed during packaging, so no new inference or deployment acceptance is claimed.
+- Updated the active handoff with safe next-machine pull and remote-SHA confirmation. Author/committer are selected explicitly for this commit; no history rewrite or global Git configuration changes are required. Confirm the remote ref and GitHub account attribution after pushing. Historical local/unpushed notes below describe their original task time.
+
+### 2026-12-21 — Approved paired document workspace implemented
+
+- Integrated the approved mockup: paired single-surface editors, readable sans-serif text, live word counts, original input modes/keyboard PDF picker, integrated job search/import and native advanced-options disclosure. Kept the original Analyze button exactly; removed only its screen's Gemma opt-in/pill and automatic review dispatch. Retained manually requested review, suggestions, all other tools and model/cache data.
+- ESLint, TypeScript, Docker frontend build, PDF regression and 320–1440-pixel browser checks passed. Actual text/PDF analysis, mobile navigation/export, source-exact PDF/text, safe/unsafe edits, undo, graphs, four samples, five career matches, 28 salary references and real job import passed. Fixture-only optional toggle checks and unchanged stock-Docker dependency limits are explicit in [acceptance evidence](../reports/2026-12-21-document-workspace.md).
+- Refreshed only the existing frontend. Updated the UI reference, README and task/plan handoff. Local and unpushed on `bc12421`; no public deployment or new inference validation claimed.
+
+### 2026-12-21 — Centered workspace introduction
+
+- Centered the requested workspace heading, capability pills, complete privacy explanation and example selector. Added the shared glass/graphite styling and a short serif accent; retained document alignment, sample handlers and all existing features. Centered the dropdown with a mobile width limit and exposed its expanded state.
+- ESLint, TypeScript, Docker frontend build and focused Chromium checks passed at 320/390/768/1440 pixels. Verified no overflow, menu bounds, sample population/closure and keyboard selection; saved screenshots and details in the [site theme report](../reports/2026-12-20-site-theme.md#21-december-follow-up--centered-workspace-introduction).
+- Updated the portable theme and UI reference. Refreshed only the main frontend. Local and unpushed on `bc12421`; no model, data or backend changes.
+
+### Testing-branch delivery — floating header, shared theme and portable specification
+
+- Packaged all pending UI changes, `.AI/context/reference/theme.md`, updated task/context records, two verification reports and nine screenshots for the user-authorized `challenge/codex/testing` push. The fetched remote matched parent `f2cef86`; no history rewrite is required.
+- Confirmed repository-local Ganesh Paulbudhe author identity and explicit GaneshPaulbudhe challenge remote. Author and committer are selected explicitly for the delivery commit; other projects and global Git settings are unchanged.
+- Re-ran ESLint and TypeScript successfully. Prior browser, zoom, production-build and standalone-preview evidence remains in the reports with its original limits. No new model benchmark or public deployment is claimed.
+- The active handoff now covers the current delivery and safe next-machine pull. Confirm the containing commit against the remote ref after pushing; historical local/unpushed notes below describe their original task time.
+
+### 2026-12-20 — Portable theme reference created
+
+- Created `.AI/context/reference/theme.md` as a self-contained theme specification with source-derived colors/styles, typography and spacing, hero-only aurora, centered floating navigation, mobile/reduced-motion behavior, complete dependency-free CSS/HTML/JavaScript and optional framework/font integration guidance.
+- Extracted its code fences into an ignored standalone preview. Chromium checks passed at 320/390/768/1440 pixels without overflow, including header centering, sample switching, field focus, button/reset behavior and Escape dismissal. Code-fence/JavaScript syntax and self-contained CSS-variable/asset checks passed. System-font fallback is documented; exact Noto Sans metrics require an optional font installation.
+- Mapped the file in project context. No application implementation, runtime configuration, model data, commit or push was changed by this documentation task.
+
+### 2026-12-20 — General theme extended throughout the site
+
+- Followed the user's clarification to keep the aurora hero-specific. Applied shared glass/card, border, shadow, input, evidence, heading and metallic/secondary button styles to the main tools, guest workspace, review flow and optional supporting panels. Preserved semantic status colors and opaque document inputs.
+- Lint, TypeScript, native/Docker builds, responsive screens and existing workflow checks passed. Verified unchanged supporting callbacks, five career matches, 28 salary references, accurate main/guest PDF content, undo/clear and review progress round-trip. Saved [theme evidence](../reports/2026-12-20-site-theme.md) and screenshots.
+- Refreshed only the main frontend; no new dependencies, backend/model changes, additional containers, commit or push.
+
+### 2026-12-20 — Centered desktop tabs restored
+
+- Followed the user's correction to center Analyze/Results/Graphs/Resume in both expanded and floating headers. Moved desktop navigation into the middle of an equal-sided grid; logo and Clear session remain left/right. Retained scroll thresholds, transitions, layout stability and compact mobile menu.
+- Lint, TypeScript, Docker production build, desktop centering/no-overlap checks and actual Chrome 100/125/150/200% zoom passed. Mobile order/navigation/menu closure still work. Updated [header evidence](../reports/2026-12-20-floating-header.md) and screenshots. Only the frontend was refreshed; no push performed.
+
+### 2026-12-20 — Responsive floating workspace header
+
+- Added a full-width top header that becomes a centered compact surface at 64 pixels of scroll and expands below 32. Preserved section order, colors, typography and active states; links stay right-aligned. A permanent 80-pixel page slot prevents content jumps. Compact mobile navigation and Clear session share the same floating surface, with disclosure/keyboard/dismissal handling.
+- Lint, TypeScript, native/Docker builds and browser checks passed. Seven viewport widths, transition sampling, hysteresis and actual Chrome 100/125/150/200% zoom confirmed centering and no overflow. Mobile analysis/graphs/PDF/navigation/reset preserved the source; see [header evidence](../reports/2026-12-20-floating-header.md).
+- Refreshed only the main frontend and restored the browser's original zoom. No new dependencies, backend/model changes, commit or push. Parent publication remains `f2cef86`.
+
+### 2026-12-20 — Complete career, UI and cache handoff packaged for testing branch
+
+- The user authorized committing and pushing all current changes to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local identity, explicit challenge remote and unchanged fetched parent `da81746`; publication can fast-forward without rewriting shared history.
+- Included the career/evidence implementation, hero refinements and screenshots, private-access visibility, cache configuration, UI dependencies and component structure, updated task/plan/context, all four reports and fictional evaluation/regression artifacts. Local `.env`, datasets, model weights, temporary PDFs and raw logs stay excluded.
+- Checked recorded career implementation hashes against current source and retained the original evaluation provenance and limitations. The active handoff now gives the next-machine setup and remaining release tasks. This packaging step does not claim a new model benchmark or public deployment; verify the commit and remote ref after the push.
+
+### 2026-12-20 — Hero badge removed and preview moved below the first screen
+
+- Followed screenshot feedback: removed the small top announcement pill and gave the introduction viewport-aware minimum height so the preview begins below the initial screen instead of being partly visible at its edge. Kept the aurora, buttons and all workspace actions.
+- Refreshed only the frontend and checked lint, TypeScript, production build and responsive browser placement. Evidence is appended to the [hero report](../reports/2026-12-20-hero-refinement.md). Local and unpushed.
+
+### 2026-12-20 — Landing hero refined from visual references
+
+- Preserved the liked aurora and metallic buttons; added a centered headline with a serif accent, clear workspace/sample actions, an interactive fictional before/after specimen and subtle floor grid. The complete original workspace remains below. Privacy details and capability indicators remain visible there; the original four examples and all tools remain.
+- Verified callback behavior, source preservation, sample loading, keyboard preview switching, real analysis, graphs and PDF export with exact source text. Corrected decorative-grid overflow found during responsive inspection. See [hero evidence](../reports/2026-12-20-hero-refinement.md) and the updated [UI guide](reference/UI_COMPONENTS.md).
+- Rebuilt only the main frontend; no new dependencies, backend/model changes, extra containers, commit or push.
+
+### 2026-12-20 — Aurora landing, glass surfaces and metallic primary actions
+
+- Integrated the requested aurora reference into the existing Analyze view with restrained glass surfaces and monochrome metallic Analyze/PDF buttons. Preserved all application tools, source content and layout order. Added reusable `components/ui` primitives, shadcn-compatible aliases/configuration, the standard class helper, Motion dependency and a Tailwind 4 adaptation. Updated Docker inputs and lint coverage for the new folder.
+- Lint, TypeScript, native/Docker production builds and PDF checks passed. Browser checks covered desktop/tablet/mobile, reduced motion, high-contrast mode, keyboard focus, sample/analysis/graphs/navigation, PDF contents and session clear. Saved [visual evidence](../reports/2026-12-20-aurora-interface.md) and [setup guidance](reference/UI_COMPONENTS.md).
+- Refreshed only the main frontend; backend, Ollama and model-cache selection remain unchanged. No extra containers, data deletion, commit or push.
+
+### 2026-12-20 — Resumed and completed Ollama cache recovery
+
+- On explicit user instruction, resumed the paused task. Reconnected the main Ollama service to the intact original `resume-screen_ollama_data` cache; retained the empty testing volume and all data. Added optional Compose volume-name/external settings with safe project-local defaults, example configuration and startup guidance. Local `.env` selects the existing external cache and remains ignored.
+- Verified model/API availability, a real three-reviewer response in 148.26 seconds, accepted-edit PDF export in 0.05 seconds while inference remained pending, enabled browser model controls and repeat startup retaining the same container/cache. Ollama reports partial CPU/GPU processing on the RTX 4050. All three main services remain healthy; no downloads, volume deletion or additional containers. See [recovery evidence](../reports/2026-12-20-ollama-cache-recovery.md).
+- Career improvements, landing cleanup and all associated source/docs remain local, uncommitted and unpushed. Broader independent validation and public deployment are still separate pending tasks; salary expansion remains excluded.
+
+### 2026-12-20 — Hide optional access controls on the landing page
+
+- The user requested a clearer landing page. The main workspace now renders Private deployment access only when `/health` explicitly reports `authentication_required: true`. The token field, in-memory handling and session clearing remain available for protected deployments.
+- Lint, TypeScript and the frontend Docker production build passed. Rebuilt only the frontend. Browser checks verified the section is absent on the normal local page at desktop 1440/mobile 390 widths, appears for a mocked protected-backend health response, retains its password input and clears with the session. Neither width overflowed. No backend authentication configuration, Ollama volume or remote branch was changed; the paused cache-mount issue remains pending.
+
+### 2026-12-20 — Career recommendations improved; salary expansion removed from scope
+
+- Added full-catalog IDF retrieval and bounded essential-skill evidence to optional MiniLM career ranking. Split activity excerpts, skill mentions, learning-only statements and missing evidence; retained source quotes, target/current role selection and the separate historical GraphSAGE explorer. Work activities inform retrieval; tenure and credentials remain unverified.
+- Added a standard-library CPU fallback and a read-only public-catalog Compose override, so the existing main Docker stack can offer career matching without new ML dependencies. Rebuilt the same frontend/API/Ollama services and preserved all existing features, models and data.
+- Compared the frozen original retriever, hybrid and CPU fallback on 12 fictional development cases, checked source/learning/contact invariants and exercised the full browser flow. Recorded [career evidence and limitations](../reports/2026-12-20-career-recommendations.md).
+- Removed expanded India salary coverage from active plans and pending scope as requested; the existing 28 references, salary API and benchmark import remain. No commit or push was requested or performed for this batch.
+
+### 2026-12-20 — Complete testing-branch handoff prepared
+
+- The user authorized committing and pushing the complete implementation to `GaneshPaulbudhe/Resume_screen` branch `codex/testing` with Ganesh Paulbudhe as author. Confirmed repository-local author and committer settings and fetched the challenge branch before preparing the commit.
+- Bundled restored-interface improvements, updated task/context status, all three verification reports and their screenshots, deployment/evaluation tooling and the existing project-local skills resources with their licenses/notices. Ignored environment files, model weights, datasets, temporary artifacts and local backups remain outside the handoff.
+- Refreshed the next action for the CPU coding machine. Functional evidence remains tied to the recorded working-tree checks on base `57339cd`; this publication step changes documentation and records those results without claiming a new GPU benchmark or public deployment.
+
+### 2026-12-20 — Extra verification runtimes cleaned up
+
+- At the user's request, stopped and removed the four temporary verification containers and stopped the native verification servers. Retained the main `careerlens-testing` frontend, API and Ollama, all healthy at the normal ports.
+- Confirmed all 64 original Docker volumes and every verification image remain, along with the cached Gemma model. The main app passed smoke and reviewed-PDF checks before deletion and browser analysis/download/reset afterward. Recorded [cleanup evidence](../reports/2026-12-20-runtime-cleanup.md). No application source, model assets or unrelated project containers were removed.
+
+### 2026-12-20 — Original interface restored with integrated improvements
+
+- Followed the user's correction to retain the complete original interface. Restored Analyze, Results, Graphs and Resume at `/`, with `/local` as an alias and the existing review queue at `/review`. Preserved the simplified UI separately at `/guest`.
+- Integrated typed claim decisions, accepted-edit undo, original proposals and templates through a shared server-side reviewed reconstruction/export path. Preserved signed local Gemma/T5 suggestions, text download, Print, model panels, graphs, job imports, career tools, salary tools and OCR controls.
+- Added cancellation/reset to the restored flow and child tools. Separated status requests from document cancellation and fixed duplicate React component keys found during browser checks. Both existing upload routes and the newer guest extraction now share the parser resource bound.
+- Recorded actual model availability, live feeds, runtime and browser verification in the [restoration report](../reports/2026-12-20-interface-restoration.md). Independent validation and public HTTPS deployment remain open. No remote mutation was authorized or performed.
+
+### 2026-12-20 — Guest résumé workflow implemented locally
+
+- Implemented a general conservative claim auditor, stateless source-bound preview/export and focused guest UI on `codex/testing` based on `57339cd`. Preserved the prior tools at `/local` and retained the existing untracked `skills/` folder.
+- Added session clearing/stale-response rejection, typed-edit decisions, undo, section ordering, restricted public routes, shared traffic bounds, single-parser memory/time limits and a separate restricted CPU Compose package. Added a generic fixed-topic Gemini transport gated off until eligibility/free configuration and live verification.
+- Verified 94 Python tests, lint, production builds, PDF checks, local Docker/browser workflows, privacy samples and separate successful cold/warm Gemma requests while export stayed usable. Recorded actual scope and timings in the [guest report](../reports/2026-12-20-guest-workflow.md). No external deployment or independent accuracy study was performed.
+- Prepared the full-app deployment/rollback runbook and aggregate evaluation tooling. The guest Docker app remains on loopback port 3010. Restored repository-local author configuration to the previously requested Ganesh identity and selected the existing challenge remote for future testing-branch pushes. No commit or push was made.
+
+### 2026-12-20 — Challenge entry planning
+
+- Preserved the current local/GPU release on remote branch `archive` at `4e3175bc0a6424c4e74c6076f6c08c28ec5d4e14` before committing the improvement plan on `codex/testing`. The entrant authorized both pushes. This batch changes documentation only.
+
+- Removed CL-16 from the competition release at the entrant’s request. The 3 January rehearsal now checks useful edits, unsupported claims and exported PDF text.
+
+- Recorded the entrant-reported 17 January 2027 deadline and proposed 15 January submission target. The official cutoff time and time zone remain open.
+
+- Recorded the competition audience of judges and adult working professionals in India and the zero-spend constraint for inference and hosting. Free Gemini suggestions are preferred for judging subject to eligibility. The proposed prompts exclude visitor content. No integration, provider test or billing change occurred.
+
+- Updated CL-13 after the user selected a working public product. The fictional example remains a quick start. The user chose no login and session-only processing. CL-13 and CL-15 now cover clearing work, temporary data cleanup and isolation between visitors.
+
+- Added proposed CL-11 through CL-16 and expanded CL-00, CL-08 and CL-09. Updated the handoff and evaluation targets. The [planning review](../reports/2026-12-20-entry-planning.md) distinguishes existing behavior from proposed changes. No runtime changes or new evaluation results.
+
+### 2026-12-20 — Public reviewer demo prepared
+
+- Built a static CPU package from the real fictional-example analysis and edit workflow. Verified the isolated service, evidence and PDF at desktop and mobile widths. Recorded the [deployment preflight](../reports/2026-12-20-public-deployment-preflight.md) and host handoff.
+
+## 2026-12-20
+
+- Separated Ollama startup and model initialization, resolved npm audit findings, and documented the baseline and warm model demo paths. See the [release fixes report](../reports/2026-12-20-release-fixes.md) for verification and GPU acceptance steps.
+
+- Made local model startup optional in Docker. Added the fictional SQL edit walkthrough, document suitability warnings, qualification evidence and capability controls.
+- Exercised the native CPU workflow and documented the outstanding live model, cross-machine and independent checks. See the [CPU challenge batch](../reports/2026-12-20-cpu-challenge.md).
+
+
+### 2026-12-19 — Challenge readiness review
+
+- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](../tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
+
 ### 2026-12-19 — Repository layout and AI context
 
 - Added the project context, evidence index, and a handoff for pending validation. Organized Dockerfiles, Python manifests, and the retired generator by purpose.
@@ -9,7 +202,7 @@
 
 ### 2026-11-18 — Local Gemma and Docker setup recorded in Git
 
-- Base commit `d304251` includes local Gemma review, career tools, and the integrated Ollama service. The [README](../../README.md#run-everything-with-docker) describes the startup sequence.
+- Base commit `d304251` includes local Gemma review, career tools, and the integrated Ollama service. The [README](../../README.md#run-with-docker) describes the startup sequence.
 - The commit and configuration document the change. They do not establish whether services are currently running.
 
 ### 2026-10-14 — Historical scope and research evidence

@@ -2,6 +2,12 @@
 
 For setup, a demo walkthrough, and the project overview, start with the [README](../../../README.md).
 
+## Optional Docker model runtime
+
+Use `compose.models.yml` with the existing base/career overrides to enable the three Advanced analysis controls on CPU. It builds `requirements/inference.txt` after the pinned CPU PyTorch wheel and mounts `Datasets/models/minilm` plus `ml/models` read-only. Existing artifacts and provenance are reused; no runtime training or Hugging Face downloads occur. Keep the override in later startup commands. `scripts/docker_models_smoke.py` checks actual API inference twice; restart the backend first when measuring a cold run. See the [acceptance report](../../reports/2026-12-21-docker-advanced-models.md) and root README for commands.
+
+Training manifests can retain Windows separators: the semantic loader normalizes its resolved local encoder path without altering recorded provenance. Artifact hashes are streamed and cached by file identity/size/timestamps, with manifest rereads and cache invalidation on weight changes. Research-artifact health checks run off the async event loop so model mounts do not stall other requests.
+
 ## Runtime configuration
 
 | Variable | Purpose |
@@ -28,7 +34,7 @@ Proposal generation considers up to 20 existing bullets and returns at most six 
 
 - `GET /health`: actual baseline/OCR/local-model/semantic/research capability states.
 - `POST /api/analyze`: resume, jobDescription, optional useAI (local Gemma), useSemantic (GAT experiment), useResearch (BERT/Snorkel experiments), useEvidence (semantic passage retrieval). The UI enables passage retrieval by default.
-- `POST /api/analyze-pdf`: multipart file, jobDescription, useAI, useSemantic, useResearch, useEvidence, useOCR, pdfPassword.
+- `POST /api/analyze-pdf`: multipart file, jobDescription, useAI, useSemantic, useResearch, useEvidence, pdfPassword. Scanned pages trigger OCR automatically. Legacy useOCR is accepted for compatibility and does not disable recognition.
 - `POST /api/export-pdf`: resume text; returns a clean embedded-font, shaped PDF. Unsupported characters/scripts fail visibly.
 - `POST /api/rewrite-proposals`: resume, jobDescription, and optional engine (gemma or t5); returns reviewable edits and an expiring signed proposalToken.
 - `POST /api/optimize-preview`: source resume/jobDescription, acceptedEdits, template, optional proposalToken. Checks signature, expiry, source/job binding, duplicate/conflicting/stale IDs, and factual invariants.
@@ -117,9 +123,7 @@ controls, not distributed rate limiting or a complete hostile-document sandbox.
 
 For a public service, HTTPS, per-user identity/access control, distributed limits,
 private networking, log policies, and worker isolation still need deployment work.
-Docker Compose manages the frontend, backend, and local Ollama service together;
-see the [Docker startup instructions](../../../README.md#run-everything-with-docker). Native `npm run dev:all` remains available
-with an independently running local Ollama server.
+Docker Compose starts the frontend and API by default. The optional AI profile starts Ollama. A separate foreground initializer installs the model. See the [Docker startup instructions](../../../README.md#run-with-docker). Native `npm run dev:all` also runs the baseline and can connect to a separately started local Ollama server.
 The mobile application scope is documented in [mobile scope](MOBILE_SCOPE.md).
 
 ## Additional checks

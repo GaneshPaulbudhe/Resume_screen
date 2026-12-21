@@ -20,7 +20,7 @@ Keep the repository ready for reviewers. Maintain a reproducible startup path, u
 ## CareerLens project context
 
 1. Start with [.AI/context/index.md](.AI/context/index.md) and [.AI/tasks/active/TASK.md](.AI/tasks/active/TASK.md).
-2. Read the linked plan and only the relevant context pages. Check the affected source and tests before editing.
+2. Read the [delivery plan](.AI/tasks/plan.md) and [task register](.AI/tasks/tasks.md), then only the relevant context pages. The [portable theme guide](.AI/context/reference/theme.md) defines the visual system. Keep these documents in their mapped `.AI` locations and update links when relocating documentation. Check the affected source and tests before editing.
 3. Resolve conflicts using current code and reproducible evidence first, then the active plan, context pages, and historical references. Use the status terms in the context index.
 4. After work, update the relevant context and plan, refresh the handoff if its next action changed, and record meaningful changes and verification in [work history](.AI/context/work-history.md). Store dated evidence and verification limits in [reports](.AI/reports/README.md).
 
@@ -76,3 +76,11 @@ The [.AI folder guide](.AI/README.md) maps the workspace. Keep secrets, candidat
 - I commonly work on Windows with PowerShell. Use commands suited to the actual shell, quote paths with spaces, and use the project's virtual environment and package manager.
 - Keep relevant existing documentation and task context consistent with the final implementation. Avoid creating a large documentation process for a small change.
 - When handing off unfinished work, state the exact next action, relevant files, blockers, and unfinished verification so another session can continue.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -6,13 +6,18 @@ import sys
 
 
 def main():
+    # Bound BLAS pools before the optional OCR libraries are imported.
+    os.environ['OPENBLAS_NUM_THREADS'] = '1'
+    os.environ['OMP_NUM_THREADS'] = '1'
+    os.environ['MKL_NUM_THREADS'] = '1'
+    memory = max(256, min(3072, int(os.getenv('DOCUMENT_MEMORY_MB', '3072')))) * 1024**2
     if os.name == 'nt':
         from ml.windows_limits import limit_current_process
-        limit_current_process()
+        limit_current_process(memory_bytes=memory)
     else:
         import resource
         resource.setrlimit(resource.RLIMIT_CPU, (40, 40))
-        resource.setrlimit(resource.RLIMIT_AS, (3*1024**3, 3*1024**3))
+        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
     from fastapi import HTTPException
     from ml.pdf_processing import extract_pdf
     try:

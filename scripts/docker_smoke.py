@@ -1,9 +1,27 @@
 """Check the container stack with fictional inputs; --with-ai invokes local Gemma."""
 import argparse
 import os
+import time
 from pathlib import Path
 import requests
 from dotenv import load_dotenv
+
+
+def check_health(session, url, *, require_ai):
+    deadline = time.monotonic() + 30
+    while True:
+        response = session.get(f'{url}/health', timeout=10)
+        response.raise_for_status()
+        status = response.json()
+        if status.get('status') != 'healthy':
+            raise SystemExit('CareerLens API did not report healthy.')
+        if not require_ai or status.get('local_ai', {}).get('available'):
+            return status
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            detail = status.get('local_ai', {}).get('reason') or 'No local model status was returned.'
+            raise SystemExit(f'Local AI did not become available. {detail}')
+        time.sleep(min(2, remaining))
 
 
 def main():
@@ -19,13 +37,12 @@ def main():
         session.headers['Authorization'] = 'Bearer ' + token
     url = args.url.rstrip('/')
     response = session.get(url, timeout=15); response.raise_for_status()
-    health = session.get(url + '/health', timeout=15); health.raise_for_status()
-    status = health.json()
-    assert status['status'] == 'healthy'
+    status = check_health(session, url, require_ai=args.with_ai)
     if args.with_ai:
-        assert status['local_ai']['available'], status['local_ai']['reason']
+        print(f"Model available: {status['local_ai']['model']}. Running a fictional review to warm it.", flush=True)
     payload = {'resume': 'Alex Example\nSkills\nPython SQL\nExperience\n- Worked on Python services for 5 users',
                'jobDescription': 'Software Engineer\nRequired: Python SQL', 'useAI': args.with_ai}
+    started = time.monotonic()
     response = session.post(url + '/api/analyze', json=payload, timeout=330 if args.with_ai else 30); response.raise_for_status()
     result = response.json()
     assert result['analysis']['atsScore'] == 100
@@ -33,7 +50,8 @@ def main():
         assert result['review_method'] == 'Local_Ollama', result.get('warnings')
         assert result['detailed_results']['local_review']['available']
         assert len(result['detailed_results']['local_review']['reviewers']) == 3
-        print('Local Gemma analysis through the frontend proxy: passed', flush=True)
+        seconds = time.monotonic() - started
+        print(f'Local Gemma analysis through the frontend proxy passed in {seconds:.2f} s.', flush=True)
     proposals = result['optimization']['proposals']
     assert proposals
     revised = session.post(url + '/api/optimize-preview', json={**payload, 'acceptedEdits': [proposals[0]['id']], 'template':'engineering'}, timeout=30)

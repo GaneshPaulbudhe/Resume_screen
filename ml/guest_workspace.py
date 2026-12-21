@@ -1,0 +1,164 @@
+"""Stateless guest workflow. Documents and decisions are never stored in a result database."""
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi.responses import Response
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+import asyncio
+import os
+import re
+from threading import BoundedSemaphore
+
+from ml.claim_auditor import audit_claim
+from ml.careerlens_engine import CareerLensEngine
+from ml.pdf_processing import extract_pdf_isolated
+from ml.pdf_export import create_pdf
+from ml.rewrite_workflow import proposals, reorder_sections, TEMPLATES
+from ml.input_suitability import suitability_warning
+from integrations.writing_tips import get_tip, tip_status
+
+router = APIRouter(prefix='/api/workspace')
+engine = CareerLensEngine()
+_pdf_slot = BoundedSemaphore(1)
+
+
+def parse_guest_pdf(content, password):
+    if not _pdf_slot.acquire(blocking=False):
+        raise HTTPException(429, 'Another PDF is being processed. Retry shortly.')
+    try:
+        return extract_pdf_isolated(content, True, password)
+    finally:
+        _pdf_slot.release()
+
+
+class Inputs(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    resume: str = Field(min_length=1, max_length=50000)
+    jobDescription: str = Field(min_length=1, max_length=50000)
+    confirmResume: bool = False
+
+    @field_validator('resume', 'jobDescription')
+    @classmethod
+    def content(cls, value):
+        if not value.strip():
+            raise ValueError('Enter nonblank text.')
+        return value.strip().replace('\r\n', '\n').replace('\r', '\n')
+
+
+class Edit(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    line: int = Field(ge=1, le=50000)
+    original: str = Field(min_length=1, max_length=2000)
+    proposed: str = Field(min_length=1, max_length=2000)
+
+
+class Revision(Inputs):
+    edits: list[Edit] = Field(default_factory=list, max_length=100)
+    template: str = Field(default='original', max_length=40)
+
+
+class Audit(Inputs):
+    edit: Edit
+
+
+class Tip(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    topic: str = Field(pattern=r'^(evidence|supporting-role|metrics)$')
+
+
+def source_line(resume, edit):
+    lines = resume.splitlines()
+    if edit.line > len(lines) or lines[edit.line - 1] != edit.original:
+        raise HTTPException(422, 'The source changed. Select a bullet from the current revision.')
+    if not re.match(r'^\s*[-•●▪*]\s+', edit.original):
+        raise HTTPException(422, 'Select one existing bullet. Identity, contact details and headings are preserved.')
+    return lines
+
+
+def reconstruct(request):
+    lines = request.resume.splitlines()
+    seen = set()
+    for edit in request.edits:
+        source_line(request.resume, edit)
+        if edit.line in seen:
+            raise HTTPException(422, 'An edit was selected more than once for the same line.')
+        seen.add(edit.line)
+        if not audit_claim(edit.original, edit.proposed)['can_apply']:
+            raise HTTPException(422, 'An edit is blocked or needs review. Keep the source or use its supported alternative.')
+        lines[edit.line - 1] = edit.proposed
+    try:
+        result = reorder_sections('\n'.join(lines), request.template)
+        if len(result) > 50000:
+            raise HTTPException(413, 'The revised document exceeds 50,000 characters.')
+        return result
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get('/capabilities')
+async def capabilities():
+    return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(),
+            'local_review': os.getenv('CAREERLENS_PUBLIC') != 'true',
+            'privacy': 'Documents are processed on this server without a saved history. Download your work before clearing or reloading.'}
+
+
+@router.post('/analyze')
+async def analyze(request: Revision):
+    warning = suitability_warning(request.resume, request.jobDescription)
+    if warning and not request.confirmResume:
+        raise HTTPException(422, {'code': 'review_resume_input', 'message': warning, 'resume': request.resume})
+    text = reconstruct(request)
+    result = await asyncio.to_thread(engine.analyze_resume_jd_pair, text, request.jobDescription)
+    # Return only this request's data. No shared results, cookies, tokens containing text, or history.
+    return {'resume': text, 'sourceResume': request.resume, 'coverage': result['analysis']['atsScore'],
+            'requirements': result['detailed_results']['requirements'], 'proposals': proposals(text),
+            'templates': [{'id': key, 'label': val['label']} for key, val in TEMPLATES.items()],
+            'bullets': [{'line': i+1, 'original': line} for i, line in enumerate(text.splitlines())
+                        if re.match(r'^\s*[-•●▪*]\s+', line) and len(line) <= 2000],
+            'warnings': result['warnings'], 'note': 'Coverage counts recognized job skills. It is not a hiring probability.'}
+
+
+@router.post('/audit')
+async def audit(request: Audit):
+    source_line(request.resume, request.edit)
+    return {**audit_claim(request.edit.original, request.edit.proposed), 'line': request.edit.line}
+
+
+@router.post('/export')
+async def export(request: Revision):
+    text = reconstruct(request)
+    try:
+        content = await asyncio.to_thread(create_pdf, text)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return Response(content, media_type='application/pdf', headers={
+        'Content-Disposition': 'attachment; filename="careerlens-resume.pdf"'})
+
+
+@router.post('/extract')
+async def extract(file: UploadFile = File(...), pdfPassword: str = Form('')):
+    try:
+        content = await file.read(5 * 1024 * 1024 + 1)
+        if len(content) > 5 * 1024 * 1024:
+            raise HTTPException(413, 'PDF files must be 5 MB or smaller.')
+        if not (file.filename or '').lower().endswith('.pdf') or not content.lstrip().startswith(b'%PDF-'):
+            raise HTTPException(422, 'Choose a readable PDF file.')
+        if len(pdfPassword) > 200:
+            raise HTTPException(422, 'PDF password is too long.')
+        return await asyncio.to_thread(parse_guest_pdf, content, pdfPassword)
+    finally:
+        await file.close()
+
+
+@router.post('/tips')
+async def tips(request: Tip):
+    return await asyncio.to_thread(get_tip, request.topic)
+
+
+@router.post('/review')
+async def review(request: Inputs):
+    if os.getenv('CAREERLENS_PUBLIC') == 'true':
+        raise HTTPException(404, 'Local review is only available on the private local stack.')
+    from ml.local_review import review_locally
+    try:
+        return await asyncio.to_thread(review_locally, request.resume, request.jobDescription)
+    except Exception:
+        raise HTTPException(503, 'Local Gemma review is unavailable. You can continue editing and exporting.')

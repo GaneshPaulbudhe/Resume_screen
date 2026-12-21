@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -70,6 +71,7 @@ class GraphAndResourceTests(unittest.TestCase):
                 self.assertIn(second['quote'],first['quote'])
         self.assertTrue(any('No Python' in n['quote'] for n in nodes))
 
+    @unittest.skipUnless(importlib.util.find_spec('numpy'), 'Optional NumPy is not installed')
     def test_weak_label_all_abstain_is_not_negative(self):
         import numpy as np
         from ml.weak_wording import posterior,votes

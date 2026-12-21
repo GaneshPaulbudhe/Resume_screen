@@ -1,0 +1,110 @@
+{
+  "provenance": "Original fictional development cases authored for this repository; no real candidate data. Expected occupation families are developer labels, not independent reviewer judgments.",
+  "cases": [
+    {
+      "id": "software",
+      "resume": "Experience\n- Developed and tested Python applications and REST APIs for an inventory system.\n- Debugged software and reviewed source code using Git.\nSkills: Python, JavaScript, SQL",
+      "families": [
+        "2512",
+        "2514"
+      ],
+      "target_code": "2512.4"
+    },
+    {
+      "id": "data",
+      "resume": "Experience\n- Analysed sales data and cleaned datasets using Python and SQL.\n- Built dashboards and presented statistical reports using Power BI.\nSkills: Statistics, Pandas, SQL",
+      "families": [
+        "2511",
+        "2521"
+      ],
+      "target_code": "2511.3"
+    },
+    {
+      "id": "accounts",
+      "resume": "Experience\n- Prepared financial statements and tax returns for small businesses.\n- Checked accounting records, reconciled accounts and maintained bookkeeping records.\nSkills: Accounting, Bookkeeping, Excel",
+      "families": [
+        "2411",
+        "3313"
+      ],
+      "target_code": "2411.1"
+    },
+    {
+      "id": "nursing",
+      "resume": "Experience\n- Provided nursing care for hospital patients and monitored vital signs.\n- Administered prescribed medication and maintained patient records.\nSkills: Patient Care",
+      "families": [
+        "2221",
+        "3221"
+      ],
+      "target_code": "2221.2"
+    },
+    {
+      "id": "teaching",
+      "resume": "Experience\n- Taught primary school children, prepared lesson content and assessed students.\n- Managed classroom activities and adapted lessons for learning difficulties.\nSkills: Teaching",
+      "families": [
+        "2341"
+      ],
+      "target_code": "2341.1"
+    },
+    {
+      "id": "design",
+      "resume": "Experience\n- Designed visual layouts, typography and brand identities for print and digital advertising.\n- Created illustrations and prepared production artwork using Adobe Illustrator.\nSkills: Figma, Adobe Photoshop",
+      "families": [
+        "2166"
+      ],
+      "target_code": "2166.9"
+    },
+    {
+      "id": "mechanical",
+      "resume": "Experience\n- Designed mechanical components and tested machine prototypes using CAD.\n- Calculated loads and material properties and maintained engineering drawings.\nSkills: mechanical engineering, thermodynamics",
+      "families": [
+        "2144",
+        "3115"
+      ],
+      "target_code": "2144.1"
+    },
+    {
+      "id": "civil",
+      "resume": "Experience\n- Designed reinforced concrete structures and supervised road construction.\n- Calculated structural loads and checked civil engineering drawings and building specifications.\nSkills: civil engineering, construction methods",
+      "families": [
+        "2142",
+        "3112"
+      ],
+      "target_code": "2142.1"
+    },
+    {
+      "id": "cooking",
+      "resume": "Experience\n- Prepared and cooked meals in a restaurant kitchen.\n- Planned menus, checked food hygiene and stored ingredients safely.\nSkills: cooking techniques, food safety",
+      "families": [
+        "5120",
+        "3434"
+      ],
+      "target_code": "5120.1"
+    },
+    {
+      "id": "electrical",
+      "resume": "Experience\n- Installed electrical wiring and repaired lighting circuits in residential buildings.\n- Tested electrical equipment and followed electrical safety regulations.\nSkills: electrical wiring diagrams, electrical installation",
+      "families": [
+        "7411",
+        "7412"
+      ],
+      "target_code": "7411.1"
+    },
+    {
+      "id": "hr",
+      "resume": "Experience\n- Recruited employees, interviewed candidates and maintained personnel records.\n- Coordinated employee onboarding and explained human resources policies.\nSkills: recruitment, human resources management",
+      "families": [
+        "2423",
+        "3333"
+      ],
+      "target_code": "2423.3"
+    },
+    {
+      "id": "database",
+      "resume": "Experience\n- Administered PostgreSQL databases, performed backups and restored production data.\n- Maintained database security and improved database performance with SQL queries.\nSkills: PostgreSQL, SQL, Linux",
+      "families": [
+        "2521"
+      ],
+      "target_code": "2521.1"
+    }
+  ]
+}

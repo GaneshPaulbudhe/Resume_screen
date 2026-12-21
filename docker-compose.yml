@@ -1,5 +1,6 @@
 services:
   ollama:
+    profiles: [ai]
     # Includes the Gemma 4 think=false structured-output fix.
     image: &ollama-image ollama/ollama:0.21.1@sha256:cd33c5656285ca365c9c5495fe0240a70aef642088c6427c461fd54b62f80ffb
     environment:
@@ -27,6 +28,8 @@ services:
     init: true
 
   ollama-init:
+    # Run explicitly so the health wait for long-running services excludes this job.
+    profiles: [model-init]
     image: *ollama-image
     environment:
       - OLLAMA_HOST=http://ollama:11434
@@ -85,11 +88,6 @@ services:
       - CORS_ORIGINS=http://localhost:3000
     init: true
     restart: unless-stopped
-    depends_on:
-      ollama:
-        condition: service_healthy
-      ollama-init:
-        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
       interval: 10s
@@ -99,3 +97,6 @@ services:
 
 volumes:
   ollama_data:
+    # Persist cache selection across project names and future container rebuilds.
+    name: ${OLLAMA_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_ollama_data}
+    external: ${OLLAMA_VOLUME_EXTERNAL:-false}

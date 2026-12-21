@@ -2,6 +2,29 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Automatic OCR](2026-12-21-automatic-ocr.md) | Scanned/mixed/encrypted uploads, no checkbox, native fast path and bounded offline CPU verification |
+| [Responsiveness implementation](2026-12-21-performance-implementation.md) | Navigation/drafts, first paint, asset caching, slow uploads, skeleton/error recovery and local acceptance measurements |
+| [Responsiveness audit](2026-12-21-performance.md) | Simulated slow 4G, repeated visits, tab navigation, drafts, failure states and PDF upload observations |
+| [Themed select menus and spacing](2026-12-21-themed-selects.md) | All option-picker popups, preserved values/guards, keyboard/focus, responsive spacing and retained workflow checks |
+| [Shared right-chevron disclosures](2026-12-21-right-chevrons.md) | Consistent expandable sections, native keyboard/nested state, responsive/motion/high-contrast checks and unchanged callbacks |
+| [Docker advanced models](2026-12-21-docker-advanced-models.md) | Real MiniLM/BERT/GAT inference, CPU runtime/read-only mounts, health/path fixes, responsive controls and preserved workflow checks |
+| [Paired document workspace](2026-12-21-document-workspace.md) | Approved editor layout, original Analyze control, removed Analyze Gemma opt-in, retained advanced controls and actual input/edit/export workflows |
+| [Shared site theme](2026-12-20-site-theme.md) | General glass/metallic styling across maintained pages, hero-only aurora, responsive and retained workflow checks |
+| [Responsive floating header](2026-12-20-floating-header.md) | Scroll thresholds, 250 ms transition, stable layout, compact mobile menu and actual Chrome zoom checks |
+| [Landing hero refinement](2026-12-20-hero-refinement.md) | Centered hero, working workspace/sample actions, interactive fictional edit specimen and responsive workflow checks |
+| [Aurora interface integration](2026-12-20-aurora-interface.md) | Aurora/glass/metallic styling, shared UI setup, responsive/reduced-motion checks and preserved PDF workflow |
+| [Ollama cache recovery](2026-12-20-ollama-cache-recovery.md) | Persistent original-cache selection, live Gemma review, concurrent PDF export, GPU observation and repeat startup |
+| [Career recommendations and local validation](2026-12-20-career-recommendations.md) | Hybrid and CPU occupation ranking, evidence levels, synthetic baseline comparison, interface checks and salary-expansion scope removal |
+| [Verification runtime cleanup](2026-12-20-runtime-cleanup.md) | Four extra containers removed, native verifiers stopped, volumes/images preserved, and main app rechecked |
+| [Interface restoration and integrated verification](2026-12-20-interface-restoration.md) | Restored complete UI, integrated claim checks/export/privacy, retained feature checks and environment-specific limits |
+| [Guest workflow implementation and verification](2026-12-20-guest-workflow.md) | General claim auditing, guest editing/export, privacy controls, Docker/browser checks and cold/warm local Gemma observations on working-tree base `57339cd` |
+| [Challenge entry planning review](2026-12-20-entry-planning.md) | Source limits, existing evidence and open product decisions at `4e3175b` |
+| [Public deployment preflight](2026-12-20-public-deployment-preflight.md) | Local Docker and browser checks for the public demo, with host and full-app handoffs |
+| [Release GPU acceptance](2026-12-20-release-gpu-acceptance.md) | Docker startup, cached Gemma initialization, live timings, and edit and PDF export at `ccb8b28` |
+| [Release fixes](2026-12-20-release-fixes.md) | Compose and dependency fixes, CPU checks, and GPU acceptance steps |
+| [GPU challenge verification](2026-12-20-gpu-challenge-verification.md) | Docker baseline, browser checks, live model timings, GPU use and verification limits |
+| [CPU challenge batch and GPU handoff](2026-12-20-cpu-challenge.md) | Baseline verification, exact revision handoff, and independent evaluation protocol |
+| [Challenge review, 2026-12-19](2026-12-19-challenge-review.md) | Published snapshot, demo gaps, attribution and proposed priorities |
 | [Layout verification, 2026-12-19](2026-12-19-layout-verification.md) | Checks covering file moves, build references, and navigation |
 | [Historical scope snapshot](../context/history/STAGE_STATUS.md) | Original workflow observations and verification limits |
 | [Operational stress artifact](../../evaluation/operational_stress.json) | Fictional regression cases for rewrite and qualification rules |

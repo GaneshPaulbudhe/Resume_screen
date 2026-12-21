@@ -2,6 +2,10 @@
 
 ## Implementation checkpoint — 20 December 2026
 
+21 December approved mockup: integrated paired document editors, job-search footer and advanced options with the original Analyze button. Removed the initial Gemma opt-in and automatic review; retained the other tools and model data. Real desktop/mobile input/edit/export and regression checks passed; [acceptance evidence](.AI/reports/2026-12-21-document-workspace.md) records limits. Included in the current authorized testing-branch delivery; verify its remote SHA using the active handoff.
+
+21 December follow-up: the workspace introduction, capability pills, privacy copy and example selector are centered and themed, with a responsive centered dropdown. Focused browser and lint/type/build checks passed. This follow-up is included in the current delivery; the approved mockup supersedes the earlier sample-control placement.
+
 Root [theme.md](theme.md) packages the current theme for replication elsewhere, including a verified standalone preview and framework/font guidance. The portable specification keeps the aurora hero-only and desktop tabs centered. No runtime changes are part of this documentation addition.
 
 The landing's general glass/metallic visual theme is applied across existing tools and workspaces. Per the user's clarification, the aurora animation remains hero-specific. All existing features and semantic status colors remain; see [theme verification](.AI/reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery; see the active handoff for remote verification.

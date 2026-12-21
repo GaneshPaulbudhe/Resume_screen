@@ -52,7 +52,7 @@ Then run the model initializer in the foreground:
 
     docker compose --profile ai run --rm --no-deps -T ollama-init
 
-The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. Use **Request local Gemma review** in the main workspace, or **Refresh connection** at `/local` to inspect readiness. The first review can spend time loading the model. Editing and export remain available during the separate review.
+The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After baseline analysis, use **Request detailed local AI review** in **Results**. **Refresh connection** is under **Advanced analysis** in the Analyze workspace. The first review can spend time loading the model. Editing and export remain available during the separate review.
 
 Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
 
@@ -87,7 +87,7 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ## Demo walkthrough
 
-Run this fictional example with Gemma off for the timed walkthrough.
+This fictional timed walkthrough uses baseline analysis without invoking Gemma.
 
 1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. Inspect SQL and Team leadership under **Qualification Evidence** in Results.
 2. Open **Resume**. In **Check Your Own Edit**, type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
@@ -100,7 +100,7 @@ Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) 
 
     .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
 
-Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed local AI review**, or enable **Include detailed AI review** before analysis. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
+Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed local AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
 
 The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 

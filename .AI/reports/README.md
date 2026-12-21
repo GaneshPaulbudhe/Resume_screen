@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Paired document workspace](2026-12-21-document-workspace.md) | Approved editor layout, original Analyze control, removed Analyze Gemma opt-in, retained advanced controls and actual input/edit/export workflows |
 | [Shared site theme](2026-12-20-site-theme.md) | General glass/metallic styling across maintained pages, hero-only aurora, responsive and retained workflow checks |
 | [Responsive floating header](2026-12-20-floating-header.md) | Scroll thresholds, 250 ms transition, stable layout, compact mobile menu and actual Chrome zoom checks |
 | [Landing hero refinement](2026-12-20-hero-refinement.md) | Centered hero, working workspace/sample actions, interactive fictional edit specimen and responsive workflow checks |

@@ -1,15 +1,16 @@
 # Context index
 
-**Current active task — [TASK-3 · making it legal](../tasks/TASK-3-plan.md).** Partial. Read the [launch review](../reports/2026-12-27-launch-review.md) and [active handoff](../tasks/active/TASK.md) for the next action and dependencies.
+**Current active task · [TASK-4 · Functional fixes and reliability](../tasks/TASK-4-plan.md)** · Partial. See [verification and retests](../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../reports/2026-12-27-launch-review.md) remain open and block public release.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-4 · Functional fixes and reliability](../tasks/TASK-4-plan.md) — Planned
 - [TASK-5 · Matching intelligence and career recommendations](../tasks/TASK-5-plan.md) — Planned
 - [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md) — Planned
+- [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md) · Planned
+- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Planned
 
 ## Context pages
 
@@ -27,7 +28,7 @@ Complete one task before activating the next. See the [task register](../tasks/t
 | [Project structure](reference/PROJECT_STRUCTURE.md) | Detailed module map |
 | [Developer reference](reference/DEVELOPER_REFERENCE.md) | Configuration, API, examples, and research reproduction |
 | [UI components and styling](reference/UI_COMPONENTS.md) | Reusable UI paths, aurora/glass integration and theme conventions |
-| [Portable theme](reference/theme.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
+| [Portable theme](reference/theme_Career_lense.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
 | [Data sources](reference/DATA_SOURCES.md) and [salary references](reference/SALARY_REFERENCES.md) | Provenance, experiments, and benchmark rules |
 | [Mobile scope](reference/MOBILE_SCOPE.md) | Proposed native mobile release |
 | [Challenge brief](reference/FUTURE_IMPLEMENTATION_PROMPT.md) | Challenge requirements and dated implementation evidence |

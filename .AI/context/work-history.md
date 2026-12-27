@@ -1,5 +1,13 @@
 # Work history
 
+### 27 December 2026 · Template and Results plans
+
+Scheduled [four résumé designs](../tasks/TASK-8-plan.md) and an [overview-first Results page](../tasks/TASK-9-plan.md). Moved overlapping Task 7 checks and the final rehearsal to their new owners. Task 4 remains active. These are plans only.
+
+### 27 December 2026 · Workspace reliability
+
+Started TASK-4 at the owner’s request. TASK-3 still blocks public release. Protected reviewed revisions during failed uploads, separated AI cancellation, and guarded market results against stale requests. See [checks and remaining acceptance](../reports/2026-12-27-workspace-reliability.md).
+
 ### 27 December 2026 · Hosted safeguards
 
 TASK-3 remains active. Implemented permission checks and renewal, hosted PDF restrictions, search privacy, provider gates and policy pages. Added a [launch review and local evidence](../reports/2026-12-27-launch-review.md) and [incident runbook](../../deploy/INCIDENT-RESPONSE.md). Public deployment, owner approvals and external acceptance remain open.

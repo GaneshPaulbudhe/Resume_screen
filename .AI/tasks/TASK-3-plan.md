@@ -1,6 +1,6 @@
 # TASK-3 — making it legal
 
-**Current active task · Partial · 27 December 2026**
+**Parked pending operator decisions · Partial · 27 December 2026**
 
 Prepare CareerLens for a free competition preview operated by an individual in India. Anyone can forward the link. Judges may be overseas and can choose fictional examples or their own résumés. Hosting provider and region are undecided.
 

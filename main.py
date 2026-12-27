@@ -26,7 +26,7 @@ from integrations.local_llm import local_model, LocalModelError, document_ai_ena
 from integrations.writing_tips import tip_status
 from ml.semantic_matching import SemanticMatcher
 from integrations.job_boards import Arbeitnow, RemoteOK
-from ml.pdf_processing import extract_pdf, extract_pdf_isolated, ocr_available
+from ml.pdf_processing import MAX_PDF_BYTES, read_pdf_upload, extract_pdf, extract_pdf_isolated, ocr_available
 from ml.model_registry import artifact_status
 from integrations.request_guard import RequestGuard
 from ml.pdf_export import create_pdf
@@ -41,7 +41,6 @@ semantic_matcher = SemanticMatcher(os.getenv('GAT_MODEL_DIR', 'ml/models/gat_ent
 job_board = Arbeitnow()
 remote_job_board = RemoteOK()
 MAX_TEXT_LENGTH = 50000
-MAX_PDF_BYTES = 5 * 1024 * 1024
 app = FastAPI(title="CareerLens API", version="1.1.0")
 app.include_router(consent_router)
 app.include_router(guest_router)
@@ -50,7 +49,14 @@ app.include_router(guest_router)
 @app.exception_handler(RequestValidationError)
 async def invalid_request(_request, exc):
     # Pydantic's default response includes rejected inputs, including PDF passwords.
-    return JSONResponse({'detail': 'Check the required fields and input limits.',
+    detail = 'Check the required fields and input limits.'
+    for error in exc.errors():
+        field = error['loc'][-1] if error['loc'] else None
+        if field in ('resume', 'jobDescription') and error['type'] in ('string_too_long', 'value_error', 'string_too_short', 'missing'):
+            label = 'resume' if field == 'resume' else 'job description'
+            detail = f'Enter a nonblank {label} of up to 50,000 characters.'
+            break
+    return JSONResponse({'detail': detail,
                          'fields': ['.'.join(str(part) for part in item['loc']) for item in exc.errors()]},
                         status_code=422, headers={'Cache-Control': 'no-store'})
 if os.getenv('API_AUTH_TOKEN', '') and len(os.getenv('API_AUTH_TOKEN', '').strip()) < 32:
@@ -320,17 +326,7 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
     try:
         if not jobDescription.strip() or len(jobDescription) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=422, detail="Enter a job description of 1–50,000 characters.")
-        if not (file.filename or "").lower().endswith(".pdf"):
-            raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-        content = await file.read(MAX_PDF_BYTES + 1)
-        if len(content) > MAX_PDF_BYTES:
-            raise HTTPException(status_code=413, detail="PDF files must be 5 MB or smaller.")
-        if not content.lstrip().startswith(b"%PDF-"):
-            raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
-        if pdfPassword and os.getenv('CAREERLENS_PUBLIC') == 'true':
-            raise HTTPException(422, 'Upload an unlocked PDF without a password.')
-        if len(pdfPassword) > 200:
-            raise HTTPException(status_code=422, detail='PDF password is too long.')
+        content = await read_pdf_upload(file, pdfPassword)
         # Automatic scan detection is authoritative, including for older clients.
         document = await asyncio.to_thread(extract_pdf_isolated, content, True, pdfPassword)
         text = document['text']

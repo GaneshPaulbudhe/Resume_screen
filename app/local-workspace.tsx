@@ -1,5 +1,6 @@
 'use client'
 import { ThemedSelect } from '@/components/ui/themed-select'
+import { pdfProblem } from '../lib/request-errors'
 import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
@@ -315,6 +316,8 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [sessionKey, setSessionKey] = useState(0)
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
+  const aiRequests = usePrivateRequests()
+  const exports = usePrivateRequests()
   const privacy = usePrivacyConfirmation(publicDeployment)
   const statusRequests = usePrivateRequests()
   const options = {
@@ -338,16 +341,30 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       setSystemStatus(data)
     } catch (e) { if (!isCancelled(e)) setSystemStatus({ status: 'offline', ml_engine: false }) }
   }
+  const stopAI = () => {
+    aiRequests.cancel()
+    setAiLoading(false)
+    setProposalLoading(false)
+    setAiError('')
+  }
+  const discardFile = () => {
+    setSelectedFile(null)
+    setPdfPassword('')
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
   const cancelPending = () => {
+    stopAI()
+    exports.cancel()
+    setExporting(false)
     privacy.cancel()
-    requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setAiLoading(false); setEditLoading(false); setProposalLoading(false); setAiError('')
-    setSessionKey(key => key + 1)
+    requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setEditLoading(false)
   }
   const invalidateFeedback = () => {
-    requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setAiLoading(false); setAiError('')
+    stopAI()
     if (detailedResults?.local_review) setAiReviewStale(true)
   }
   const clearResults = () => {
+    setSessionKey(key => key + 1)
     cancelPending(); setLoading(false); setError(''); setWarnings([]); setAnalysis(null); setOptimizedResume('')
     setDetailedResults(null); setGraphData(null); setOptimization(null); setReviewedRevision(null)
     setAcceptedEdits([]); setCustomEdits([]); setTemplate('original'); setComparison(null); setProposalNote(''); setAdvisoryEdits([]); setSourceDraft('')
@@ -376,13 +393,22 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       ;(input ?? workspace)?.focus({ preventScroll: true })
     })
   }
-  const resetResults = () => { clearResults(); setLoading(true); setTransfer('Checking skill coverage and qualification evidence…'); navigate('results', true) }
-  const applyData = (response: Response, data: AnalysisResponse) => {
+  const startAnalysis = () => { cancelPending(); setError(''); setNotice(''); setLoading(true); setTransfer('Checking skill coverage and qualification evidence…'); navigate('results', true) }
+  const applyData = (response: Response, data: AnalysisResponse, replacementJob?: string) => {
     if (typeof data?.detail === 'object' && data.detail.code === 'review_resume_input') {
-      setInputReview(data.detail); setSourceDraft(data.detail.resume); return false
+      setInputReview(data.detail); setSourceDraft(data.detail.resume); navigate('results', true); return false
     }
     if (!response.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : `Analysis failed (${response.status}). Check inputs or retry.`)
-    if (!data?.analysis || typeof data.optimizedResume !== 'string' || !data.reviewedRevision) throw new Error('The backend returned an incomplete result.')
+    if (!data?.analysis || !data.optimizedResume?.trim() || !data.reviewedRevision?.resume?.trim() ||
+        !Array.isArray(data.reviewedRevision.acceptedEdits) || !Array.isArray(data.reviewedRevision.customEdits) ||
+        !data.optimization?.sourceResume?.trim()) throw new Error('The backend returned an incomplete result.')
+    if (replacementJob !== undefined) {
+      clearResults()
+      setAnalyzedJob(replacementJob)
+      setResume(data.reviewedRevision.resume)
+      setUploadMode('text')
+      discardFile()
+    }
     setAnalysis(data.analysis); setOptimizedResume(data.optimizedResume); setDetailedResults(data.detailed_results ?? null)
     setGraphData(data.detailed_results?.graph_analysis ?? null); setOptimization(data.optimization ?? null)
     setWarnings(data.warnings ?? []); setReviewMethod(data.review_method ?? 'Rule_Based'); setComparison(data.comparison ?? null)
@@ -392,13 +418,14 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const showError = (e: unknown, fallback: string) => { if (!isCancelled(e)) setError(e instanceof Error ? e.message : fallback) }
   const requestLocalReview = async (source = optimizedResume, target = analyzedJob) => {
     if (!source || !target) return
-    const permissionVersion = requests.version.current
-    if (!await privacy.confirm('review') || permissionVersion !== requests.version.current) return
-    setAiLoading(true); setAiError(''); const version = requests.version.current
+    if (aiLoading || proposalLoading || editLoading || loading) return
+    const permissionVersion = aiRequests.version.current
+    if (!await privacy.confirm('review') || permissionVersion !== aiRequests.version.current) return
+    setNotice(''); setAiLoading(true); setAiError(''); const version = aiRequests.version.current
     try {
-      const { response, data } = await requests.json<LocalReport & { reviewers: Reviewer[]; detail?: string }>('/api/workspace/review', {
+      const { response, data } = await aiRequests.json<LocalReport & { reviewers: Reviewer[]; detail?: string }>('/api/workspace/review', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers(), 'X-CareerLens-Action': 'review' }, body: JSON.stringify({ resume: source, jobDescription: target }) }, 630000)
-      if (!response.ok) throw new Error(data.detail || 'AI review unavailable. Editing and export remain available.')
+      if (!response.ok || !Array.isArray(data?.reviewers)) throw new Error(data?.detail || 'AI review unavailable. Editing and export remain available.')
       setDetailedResults(current => current ? { ...current, local_review: data, reviewers: data.reviewers } : current)
       const feedback = (persona: string) => {
         const reviewer = data.reviewers.find(item => item.persona === persona)
@@ -408,7 +435,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         techFeedback: feedback('Technical evidence') || current.techFeedback, hrFeedback: feedback('Recruiter clarity') || current.hrFeedback } : current)
       setReviewMethod('Local_Ollama'); setAiReviewStale(false)
     } catch (e) { if (!isCancelled(e)) setAiError(e instanceof Error ? e.message : 'AI review failed. Please try again.') }
-    finally { if (version === requests.version.current) setAiLoading(false) }
+    finally { if (version === aiRequests.version.current) setAiLoading(false) }
   }
   const runOptional = async (source: string, target: string) => {
     if (!Object.values(options).some(Boolean)) return
@@ -427,21 +454,24 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const runAnalysis = async () => {
     if (!privacy.accepted()) {
       const version = requests.version.current
-      if (!await privacy.confirm('process') || version !== requests.version.current) return
+      if (!await privacy.confirm('process') || version !== requests.version.current) {
+        if (version === requests.version.current && uploadMode === 'pdf') discardFile()
+        return
+      }
     }
     if (uploadMode === 'pdf') { if (selectedFile && jobDescription.trim()) await runPDF(selectedFile); return }
     if (!resume.trim() || !jobDescription.trim()) return
     const target = jobDescription
-    resetResults(); setAnalyzedJob(target); const version = requests.version.current
+    startAnalysis(); const version = requests.version.current
     try {
       const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ resume, jobDescription: target, useSemantic: false, useResearch: false, useEvidence: false, useAI: false }) }, 90000)
-      if (applyData(response, data)) void runOptional(resume, target)
+      if (applyData(response, data, target)) void runOptional(resume, target)
     } catch (e) { showError(e, 'Analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
   const runPDF = async (file: File) => {
     const target = jobDescription
-    resetResults(); setAnalyzedJob(target); const version = requests.version.current
+    startAnalysis(); const version = requests.version.current
     try {
       const form = new FormData(); form.append('file', file); form.append('jobDescription', target)
       form.append('useAI', 'false'); form.append('useSemantic', 'false'); form.append('useResearch', 'false')
@@ -449,9 +479,10 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       if (!publicDeployment) form.append('pdfPassword', pdfPassword)
       setPdfPassword('')
       const { response, data } = await requests.upload<AnalysisResponse>('/api/analyze-pdf', form, { ...authHeaders, ...privacy.headers() }, (sent, total) => setTransfer(total && sent < total ? `Uploading PDF · ${Math.round(sent / total * 100)}%` : 'Upload sent. Extracting text and checking evidence…'))
-      if (applyData(response, data)) void runOptional(data.reviewedRevision!.resume, target)
-      setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''
-    } catch (e) { showError(e, 'PDF analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
+      if (applyData(response, data, target)) void runOptional(data.reviewedRevision!.resume, target)
+    } catch (e) { showError(e, 'PDF analysis failed') } finally {
+      if (version === requests.version.current) { discardFile(); setLoading(false) }
+    }
   }
   const previewEdits = async (typed = customEdits, selected = acceptedEdits, order = template) => {
     if (!optimization?.sourceResume) return
@@ -461,7 +492,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       const { response, data } = await requests.json<AnalysisResponse>('/api/optimize-preview', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ useSemantic: false, useResearch: false, useEvidence: false, useAI: false, resume: optimization.sourceResume, jobDescription: analyzedJob, acceptedEdits: selected, customEdits: typed, template: order,
           confirmResume: confirmedResume, proposalToken: optimization.proposalToken ?? '' }) }, 90000)
-      if (applyData(response, data)) { setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
+      if (applyData(response, data)) { setSessionKey(key => key + 1); setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
     } catch (e) { showError(e, 'Edit preview failed') } finally { if (version === requests.version.current) setEditLoading(false) }
   }
   const acceptTypedEdit = (edit: TypedEdit) => {
@@ -470,45 +501,53 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   }
   const generateLocalEdits = async () => {
     if (!optimization?.sourceResume) return
-    const permissionVersion = requests.version.current
-    if (!await privacy.confirm('rewrite') || permissionVersion !== requests.version.current) return
-    setProposalLoading(true); setError(''); setProposalNote(''); setAdvisoryEdits([]); const version = requests.version.current
+    if (aiLoading || proposalLoading || editLoading || loading) return
+    const permissionVersion = aiRequests.version.current
+    if (!await privacy.confirm('rewrite') || permissionVersion !== aiRequests.version.current) return
+    setNotice(''); setProposalLoading(true); setError(''); setProposalNote(''); setAdvisoryEdits([]); const version = aiRequests.version.current
     try {
-      const { response, data } = await requests.json<{ proposals: EditProposal[]; advisory?: EditProposal[]; proposalToken: string; note: string; rejected: number; detail?: string }>('/api/rewrite-proposals', {
+      const { response, data } = await aiRequests.json<{ proposals: EditProposal[]; advisory?: EditProposal[]; proposalToken: string; note: string; rejected: number; detail?: string }>('/api/rewrite-proposals', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers(), 'X-CareerLens-Action': 'rewrite' }, body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob,
           engine: systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma' }) }, 630000)
-      if (!response.ok) throw new Error(data.detail || 'AI suggestions unavailable')
+      if (!response.ok || !Array.isArray(data?.proposals)) throw new Error(data?.detail || 'AI suggestions unavailable')
       setOptimization(current => current ? { ...current, proposals: data.proposals, proposalToken: data.proposalToken } : current)
       setAdvisoryEdits(data.advisory ?? []); setAcceptedEdits([]); setProposalNote(`${data.note} Rejected proposals: ${data.rejected}.`)
-    } catch (e) { showError(e, 'AI suggestions unavailable') } finally { if (version === requests.version.current) setProposalLoading(false) }
+    } catch (e) { showError(e, 'AI suggestions unavailable') } finally { if (version === aiRequests.version.current) setProposalLoading(false) }
   }
   const reanalyzeSource = async (confirmResume = false) => {
     if (!sourceDraft.trim()) return
     const version = requests.version.current
     if (!privacy.accepted() && (!await privacy.confirm('process') || version !== requests.version.current)) return
-    const corrected = sourceDraft, target = analyzedJob
+    const corrected = sourceDraft, target = jobDescription
+    stopAI()
+    setTransfer('Checking corrected text…')
     setLoading(true); setError('')
     try {
       const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ resume: corrected, jobDescription: target, useSemantic: false, useResearch: false, useEvidence: false, useAI: false, confirmResume }) }, 90000)
-      if (response.ok && data?.analysis && data.reviewedRevision) {
-        clearResults()
+      if (applyData(response, data, target)) {
         navigate('results', true)
+        setConfirmedResume(confirmResume)
+        void runOptional(corrected, target)
       }
-      if (applyData(response, data)) { setConfirmedResume(confirmResume); void runOptional(corrected, target) }
-      setResume(corrected); setUploadMode('text'); setSelectedFile(null)
     } catch (e) { showError(e, 'Corrected text analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
   const downloadAsPDF = async () => {
     if (!reviewedRevision) return
     if (exporting) return
+    const version = exports.version.current
     setExporting(true); setError('')
     try {
-      const data = await requests.blob('/api/export-reviewed', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() }, body: JSON.stringify(reviewedRevision) })
+      const data = await exports.blob('/api/export-reviewed', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() }, body: JSON.stringify(reviewedRevision) })
       downloadBlob(data, 'careerlens-resume.pdf')
-    } catch (e) { showError(e, 'PDF export failed') } finally { setExporting(false) }
+    } catch (e) { showError(e, 'PDF export failed') } finally { if (version === exports.version.current) setExporting(false) }
   }
 
+  const pendingRevision = reviewedRevision && (
+    template !== reviewedRevision.template ||
+    acceptedEdits.length !== reviewedRevision.acceptedEdits.length ||
+    acceptedEdits.some(id => !reviewedRevision.acceptedEdits.includes(id))
+  )
   const countWords = (value: string) => value.trim() ? value.trim().split(/\s+/u).length : 0
   const isOnline = systemStatus?.status === 'healthy'
   const sampleLabels: Record<string, string> = {
@@ -525,7 +564,10 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     <div className="site-workspace min-h-screen bg-white">
       <WorkspaceHeader items={tabs} activeSection={activeTab} onNavigate={navigate} onClear={clearSession} />
       <main id="workspace-main" tabIndex={-1} className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
-        {loading && <RequestProgress label={transfer || 'Analyzing résumé…'} onCancel={() => { cancelPending(); setLoading(false); setNotice('Stopped waiting. Your inputs are available in Analyze. Server processing may still finish.') }} />}
+        {loading && <RequestProgress label={transfer || 'Analyzing résumé…'} onCancel={() => { cancelPending(); discardFile(); setLoading(false); setNotice('Stopped waiting. Your inputs are available in Analyze. Server processing may still finish.') }} />}
+        {(aiLoading || proposalLoading) && <RequestProgress skeleton={false}
+          label={aiLoading ? 'Reviewing your resume. You can continue editing or export.' : 'Checking rewrite suggestions. You can continue editing or export.'}
+          onCancel={() => { stopAI(); setNotice('Stopped waiting for AI. Server processing may still finish. Request it again to retry.') }} />}
         {optionalBusy && <RequestProgress skeleton={false} label="Baseline ready. Running selected optional analysis…" onCancel={() => { optionalRequests.cancel(); setOptionalBusy(false) }} />}
         {(editLoading || exporting) && <RequestProgress skeleton={false} label={exporting ? 'Preparing reviewed PDF…' : 'Applying changes and checking the new revision…'} />}
         {notice && <p role="status" className="mb-4 text-sm text-neutral-600">{notice}</p>}
@@ -579,7 +621,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                       <div><h3 id="resume-editor-title">Résumé</h3><p>Your experience, in your words.</p></div>
                     </div>
                     <div className="document-input-modes" aria-label="Resume input mode">
-                      {(['text', 'pdf'] as const).map(m => (<button type="button" key={m} aria-pressed={uploadMode === m} onClick={() => { if (uploadMode !== m) { clearResults(); setUploadMode(m); setSelectedFile(null); setPdfPassword('') } }}>{m === 'text' ? 'Paste text' : 'PDF'}</button>))}
+                      {(['text', 'pdf'] as const).map(m => (<button type="button" key={m} aria-pressed={uploadMode === m} onClick={() => { if (uploadMode !== m) { cancelPending(); setLoading(false); setError(''); setUploadMode(m); discardFile() } }}>{m === 'text' ? 'Paste text' : 'PDF'}</button>))}
                     </div>
                   </div>
                   {uploadMode === 'text' ? (
@@ -589,13 +631,17 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                       <button type="button" onClick={() => fileInputRef.current?.click()} className="document-upload-button">
                         <Upload size={28} aria-hidden="true" />
                         <span>{selectedFile ? selectedFile.name : 'Choose a PDF resume'}</span>
-                        <small>Click to browse · text PDFs up to 5 MB</small>
+                        <small>Click to browse · PDFs up to 5 MB</small>
                       </button>
                       <input aria-label="PDF resume" ref={fileInputRef} type="file" accept=".pdf" onChange={e => {
-                        const f = e.target.files?.[0]; clearResults()
+                        const f = e.target.files?.[0]
                         if (!f) return
-                        if (!f.name.toLowerCase().endsWith('.pdf') || f.size > 5 * 1024 * 1024) { setError('Choose a PDF of 5 MB or smaller.'); setSelectedFile(null); return }
-                        setSelectedFile(f)
+                        cancelPending()
+                        setLoading(false)
+                        const problem = pdfProblem(f)
+                        setError(problem)
+                        if (problem) discardFile()
+                        else setSelectedFile(f)
                       }} className="hidden" />
                     </div>
                   )}
@@ -647,7 +693,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                 <h2 className="font-semibold">Check the resume before scoring</h2>
                 <p role="status" className="text-sm">{inputReview.message} Correct the text or confirm that it is your resume.</p>
                 <textarea aria-label="Resume text to review" value={sourceDraft} maxLength={50000}
-                  onChange={e => { cancelPending(); setAiReviewStale(true); setReviewedRevision(null); setOptimizedResume(''); setSourceDraft(e.target.value) }} className="theme-field h-48 w-full rounded-md border border-neutral-300 bg-white p-3 text-sm" />
+                  onChange={e => { cancelPending(); setSourceDraft(e.target.value) }} className="theme-field h-48 w-full rounded-md border border-neutral-300 bg-white p-3 text-sm" />
                 <div className="flex flex-wrap gap-3">
                   <button onClick={() => reanalyzeSource()} disabled={!sourceDraft.trim()} className="metallic-button rounded-md bg-black px-4 py-2 text-sm text-white disabled:opacity-40">Analyze corrected text</button>
                   {sourceDraft === inputReview.resume && <button onClick={() => reanalyzeSource(true)} className="theme-secondary rounded-md border border-neutral-400 px-4 py-2 text-sm">Continue with this resume</button>}
@@ -655,7 +701,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               </section>
             )}
             {!loading && !analysis && !inputReview && (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><BarChart3 className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No results yet</p><p className="text-neutral-500 text-sm">Run an analysis from the Analyze tab</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>)}
-            {!loading && analysis && (<>
+            {!loading && !inputReview && analysis && (<>
               <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-8 flex flex-col md:flex-row items-center gap-8">
                 <div className="relative w-40 h-40 shrink-0">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
@@ -691,7 +737,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               {(analysis.skillGaps?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><AlertCircle className="w-4 h-4" />Skill Gaps ({analysis.skillGaps.length})</div><div className="flex flex-wrap gap-2">{analysis.skillGaps.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1.5 rounded-md font-medium">{s}</span>)}</div></div>)}
               {(analysis.recommendations?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><CheckCircle className="w-4 h-4" />Recommendations</div><div className="space-y-2">{analysis.recommendations.map((r,i)=>(<div key={i} className="flex items-start gap-3 text-sm text-neutral-600"><div className="w-5 h-5 rounded-full bg-neutral-50 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold text-neutral-900">{i+1}</div>{r}</div>))}</div></div>)}
               {detailedResults?.bias_detection && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-semibold text-neutral-900">Job Wording Review</h3><p className="text-sm text-neutral-500">{detailedResults.bias_detection.note}</p>{detailedResults.bias_detection.flags.length ? detailedResults.bias_detection.flags.map((flag, i) => <p key={i} className="text-sm text-neutral-900">“{flag.phrase}” — {flag.type}</p>) : <p className="text-sm text-neutral-600">No phrases from the screening list were found.</p>}</div>)}
-              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Send the current résumé and job description to CareerLens’s AI service for ATS, technical and recruiter feedback. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'AI review running…' : 'Request detailed AI review'}</button>{aiLoading && <p role="status" className="text-sm">AI review is in progress. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">AI review is unavailable on this deployment.</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>}
+              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Send the current résumé and job description to CareerLens’s AI service for ATS, technical and recruiter feedback. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || proposalLoading || editLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'AI review running…' : 'Request detailed AI review'}</button>{aiLoading && <p role="status" className="text-sm">AI review is in progress. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">AI review is unavailable on this deployment.</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>}
               {detailedResults?.matching?.skill_overlap.length ? <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Resume Evidence for Matched Skills</h3>{detailedResults.matching.skill_overlap.map(skill => <details key={skill} className="py-2 border-b border-neutral-100"><DisclosureSummary className="cursor-pointer text-sm font-medium">{skill}</DisclosureSummary>{detailedResults.skill_evidence?.[skill]?.map((line, i) => <p key={i} className="mt-2 pl-3 border-l-2 text-sm text-neutral-600">{line}</p>)}</details>)}</div> : null}
 
               {detailedResults?.reviewers?.map((reviewer, i) => <section key={i} className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">{reviewer.persona}</h3><p className="text-xs text-neutral-500">{reviewer.method} · {reviewer.rubric}</p>{[...reviewer.strengths, ...reviewer.concerns].map((finding, j) => <div key={j}><p className="text-sm">{finding.statement}</p>{finding.evidence.map((quote, k) => <blockquote key={k} className="theme-evidence mt-2 pl-3 border-l-2 text-sm text-neutral-500">{quote}</blockquote>)}</div>)}{reviewer.recommendations.map((rec, j) => <p key={j} className="text-sm text-neutral-600">{rec}</p>)}</section>)}
@@ -701,7 +747,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               <MarketTools key={`market-${sessionKey}`} resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} />
               {!publicDeployment && <CareerExplorer key={`career-${sessionKey}`} headers={authHeaders} />}
               {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
-              {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setAiReviewStale(true); setReviewedRevision(null); setOptimizedResume(''); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
+              {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
 
             </>)}
           </div>
@@ -710,8 +756,8 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         {visited.has('graphs') && <div hidden={activeTab !== 'graphs'}>
           <div className="theme-workspace-content space-y-6">
             {detailedResults?.score_explanation && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">What Changes the Coverage Score</h3><p className="text-sm text-neutral-500">{detailedResults.score_explanation.note}</p>{detailedResults.score_explanation.items.map(item => <p key={item.skill} className="text-sm">Without {item.skill}: {item.score_without_skill}/100 ({item.point_change} points lower)</p>)}</section>}
-            <p className="text-sm text-neutral-500">Edges show entities mentioned on the same line. Diagrams display up to 12 nodes and 20 edges; the lists below contain all detected nodes.</p>
             {loading ? null : !graphData ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Network className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No graph data yet</p><p className="text-neutral-500 text-sm">Run an analysis to generate entity graphs</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
+              <p className="text-sm text-neutral-500">Edges show entities mentioned on the same line. Diagrams display up to 12 nodes and 20 edges; the lists below contain all detected nodes.</p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{[{ label: 'Resume Nodes', value: graphData.resume_graph?.nodes?.length??0, icon: <Database className="w-4 h-4" /> }, { label: 'Resume Edges', value: graphData.resume_graph?.edges?.length??0, icon: <Network className="w-4 h-4" /> }, { label: 'JD Nodes', value: graphData.jd_graph?.nodes?.length??0, icon: <Target className="w-4 h-4" /> }, { label: 'JD Edges', value: graphData.jd_graph?.edges?.length??0, icon: <Activity className="w-4 h-4" /> }].map(({ label, value, icon }, i) => (<div key={i} className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 text-center"><div className="flex justify-center text-neutral-500 mb-2">{icon}</div><div className="text-3xl font-bold text-neutral-900">{value}</div><div className="text-neutral-500 text-xs mt-1">{label}</div></div>))}</div>
               <div className="grid lg:grid-cols-2 gap-6">
                 <div className="theme-panel min-w-0 bg-white border border-neutral-200 rounded-lg p-6 space-y-4">
@@ -733,11 +779,11 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
           <div className="theme-workspace-content space-y-6">
             {loading ? null : !optimizedResume ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Sparkles className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No clean resume yet</p><p className="text-neutral-500 text-sm">Run an analysis to prepare a clean copy of your resume</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
               <h2 className="theme-section-title text-xl font-medium text-neutral-900">Clean Resume</h2>
-              {optimization?.sourceResume && <ClaimEditor key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || proposalLoading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
+              {optimization?.sourceResume && <ClaimEditor key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
               {customEdits.length > 0 && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Accepted Typed Edits</h3>{customEdits.map(edit => <div key={edit.line} className="text-sm space-y-2"><p>Line {edit.line}: {edit.proposed}</p><button className="underline" disabled={editLoading} onClick={() => previewEdits(customEdits.filter(item => item.line !== edit.line))}>Undo this typed edit</button></div>)}</section>}
-              {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={editLoading || proposalLoading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
+              {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={editLoading || loading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
 
-              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4"><h3 className="font-medium">Review Proposed Changes</h3><p className="text-sm text-neutral-500">Accept only the changes you want. Unchecked edits keep their original wording. Section templates reorder existing content without adding qualifications.</p><label className="theme-form-field text-sm flex items-center gap-3">Section order<ThemedSelect aria-label="Section order" value={template} onValueChange={value => setTemplate(value)} className="theme-field border border-neutral-200 p-2 rounded-md">{optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</ThemedSelect></label>{optimization?.proposals?.length ? optimization.proposals.map(edit => <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-2"><label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={acceptedEdits.includes(edit.id)} onChange={e => setAcceptedEdits(e.target.checked ? [...acceptedEdits, edit.id] : acceptedEdits.filter(id => id !== edit.id))} /><span>{edit.reason} · line {edit.line}</span></label><div className="grid sm:grid-cols-2 gap-3 text-sm"><div className="p-3 bg-neutral-50"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Original / source evidence</p>{edit.original}</div><div className="p-3 border border-neutral-200"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Proposed</p>{edit.proposed}</div></div>{edit.validation?.scope && <p className="text-xs text-neutral-600">{edit.validation.scope}</p>}</div>) : <p className="text-sm text-neutral-500">No supported wording changes found. Formatting and section ordering are still available.</p>}<button disabled={editLoading || proposalLoading} onClick={() => previewEdits()} className="metallic-button bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button></section>
+              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4"><h3 className="font-medium">Review Proposed Changes</h3><p className="text-sm text-neutral-500">Accept only the changes you want. Unchecked edits keep their original wording. Section templates reorder existing content without adding qualifications.</p><label className="theme-form-field text-sm flex items-center gap-3">Section order<ThemedSelect aria-label="Section order" disabled={editLoading || loading} value={template} onValueChange={value => { stopAI(); setTemplate(value) }} className="theme-field border border-neutral-200 p-2 rounded-md">{optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</ThemedSelect></label>{optimization?.proposals?.length ? optimization.proposals.map(edit => <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-2"><label className="flex items-start gap-3 text-sm"><input type="checkbox" disabled={editLoading || loading} checked={acceptedEdits.includes(edit.id)} onChange={e => { stopAI(); setAcceptedEdits(e.target.checked ? [...acceptedEdits, edit.id] : acceptedEdits.filter(id => id !== edit.id)) }} /><span>{edit.reason} · line {edit.line}</span></label><div className="grid sm:grid-cols-2 gap-3 text-sm"><div className="p-3 bg-neutral-50"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Original / source evidence</p>{edit.original}</div><div className="p-3 border border-neutral-200"><p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Proposed</p>{edit.proposed}</div></div>{edit.validation?.scope && <p className="text-xs text-neutral-600">{edit.validation.scope}</p>}</div>) : <p className="text-sm text-neutral-500">No supported wording changes found. Formatting and section ordering are still available.</p>}<button disabled={editLoading || loading} onClick={() => previewEdits()} className="metallic-button bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button></section>
 
               {optimization?.rejectedEdit && (
                 <section className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-5">
@@ -753,11 +799,12 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               <WritingTips key={`tips-${sessionKey}`} headers={authHeaders} />
               {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">AI Rewrite Suggestions</h3><p className="text-sm text-neutral-500">Send your source résumé and job description to CareerLens’s AI service for wording suggestions. Review both versions before accepting an edit. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p>
                 <div className="theme-form-row">
-                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => setRewriteEngine(value)} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</ThemedSelect></label>}
-                  <button onClick={generateLocalEdits} disabled={proposalLoading || editLoading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate AI suggestions'}</button>
+                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => { stopAI(); setRewriteEngine(value) }} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">Gemma 4 E4B</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + Gemma validation</option>}</ThemedSelect></label>}
+                  <button onClick={generateLocalEdits} disabled={aiLoading || proposalLoading || editLoading || loading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Generate AI suggestions'}</button>
                 </div>
                 {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}{advisoryEdits.map(edit => <div key={edit.id} className="theme-evidence p-3 text-sm space-y-1"><p className="font-medium">Needs human review</p><p>Original: {edit.original}</p><p>Suggestion: {edit.proposed}</p></div>)}</section>}
               {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
+                {pendingRevision && <p role="status" className="text-sm text-neutral-600">Apply pending changes to include them in downloads. Until then, exports use the last reviewed version.</p>}
                 <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><MetallicButton disabled={exporting || editLoading} onClick={downloadAsPDF} className="px-5 py-3">
                   <Download className="w-4 h-4" />{exporting ? 'Preparing PDF…' : 'Download as PDF'}
                 </MetallicButton></div>

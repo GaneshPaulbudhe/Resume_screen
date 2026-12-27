@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task — [TASK-3 · making it legal](TASK-3-plan.md)** · Partial. [Local evidence](../reports/2026-12-27-launch-review.md) recorded. Owner, legal, licence and host acceptance remain open.
+**Current active task · [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)** · Partial. See [verification and retests](../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../reports/2026-12-27-launch-review.md) remain open and block public release.
 
 ## Sequential queue
 
@@ -8,20 +8,20 @@ Follow [sequential delivery](plan.md#sequential-delivery). Each task depends on 
 
 ### [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)
 
-Start after TASK-3 closes. All items target submission. Priority sets the order of work within this task.
+Active by owner request. All items target submission. Priority sets the order of work within this task.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| T4-01 | P0 | Safe PDF replacement | Planned | Cancel, corrupt file, timeout and failed OCR preserve text, accepted edits and export. A valid replacement clears old results. |
-| T4-02 | P0 | Job search consistency | Planned | Delay search A, complete B, then fail C. Only B ever appears for B and C shows a retry action with no stale listings. |
-| T4-03 | P0 | Salary comparisons | Planned | Edit each field during a delayed response. Obsolete reports and errors stay hidden. |
-| T4-04 | P0 | Career requests | Planned | Reverse response order and change target roles while waiting. Display only matching results. |
-| T4-05 | P0 | AI request lifecycle | Planned | Simulate delay, outage and cancellation. Editing and PDF export work throughout. Old feedback stays discarded. |
-| T4-06 | P0 | Document validation | Planned | Exercise text and PDF entry points including an assignment, an unusual valid résumé and a scanned page. |
-| T4-07 | P0 | Revision integrity | Planned | Compare exported text with the reviewed revision after undo and reanalysis. Reject duplicate, stale and exaggerated edits. |
-| T4-08 | P1 | Shared workspace logic | Planned | Run identical scenarios on the main and guest routes. Switching tabs preserves drafts and focus. |
-| T4-09 | P0 | Recoverable errors | Planned | Inject 429, 503, disconnect and malformed responses. Each reaches a usable state without a page reload. |
-| T4-10 | P0 | Regression suite | Planned | Pass Python, Node, lint, type, build and desktop/mobile browser checks. Record failures and retests. |
+| T4-01 | P0 | Safe PDF replacement | Implemented | Cancel, corrupt file, timeout and failed OCR preserve text, accepted edits and export. A valid replacement clears old results. |
+| T4-02 | P0 | Job search consistency | Implemented | Delay search A, complete B, then fail C. Only B ever appears for B and C shows a retry action with no stale listings. |
+| T4-03 | P0 | Salary comparisons | Implemented | Edit each field during a delayed response. Obsolete reports and errors stay hidden. |
+| T4-04 | P0 | Career requests | Implemented | Reverse response order and change target roles while waiting. Display only matching results. |
+| T4-05 | P0 | AI request lifecycle | Implemented | Simulate delay, outage and cancellation. Editing and PDF export work throughout. Old feedback stays discarded. |
+| T4-06 | P0 | Document validation | Implemented | Exercise text and PDF entry points including an assignment, an unusual valid résumé and a scanned page. |
+| T4-07 | P0 | Revision integrity | Implemented | Compare exported text with the reviewed revision after undo and reanalysis. Reject duplicate, stale and exaggerated edits. |
+| T4-08 | P1 | Shared workspace logic | Implemented | Run identical scenarios on the main and guest routes. Switching tabs preserves drafts and focus. |
+| T4-09 | P0 | Recoverable errors | Implemented | Inject 429, 503, disconnect and malformed responses. Each reaches a usable state without a page reload. |
+| T4-10 | P0 | Regression suite | Partial | Pass Python, Node, lint, type, build and desktop/mobile browser checks. Record failures and retests. |
 
 ### [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md)
 
@@ -63,18 +63,48 @@ Start after TASK-6 closes. All items target submission. Priority sets the order 
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| T7-01 | P0 | Results hierarchy | Planned | Users can trace a result to a job requirement and an exact résumé excerpt. |
+| T7-01 | P0 | Results hierarchy | Planned | Tracked under T9-01 to T9-05. |
 | T7-02 | P0 | Revision comparison | Planned | Compare multiple edits, changed section order and restored originals with the exported revision. |
-| T7-03 | P0 | Professional PDFs | Planned | Verify text, pagination, multilingual output and visual rendering for every style in both workspaces. |
+| T7-03 | P0 | Professional PDFs | Planned | Tracked under T8-01 to T8-07. |
 | T7-04 | P0 | India job sourcing | Planned | Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples. |
 | T7-05 | P1 | Career guidance | Planned | Confirm each action maps to the selected role on desktop and mobile. |
 | T7-06 | P0 | Mobile experience | Planned | Verify touch use and browser zoom up to 200% with readable controls and no unintended page overflow. |
 | T7-07 | P0 | Accessibility | Planned | Complete sample to download using keyboard and record screen-reader and device results. |
 | T7-08 | P1 | Visual consistency | Planned | Review responsive screenshots including loading, empty, failure and populated states. |
-| T7-09 | P0 | Guided demonstration | Planned | Complete the no-key demonstration within 90 seconds from a running app. |
-| T7-10 | P0 | Usability study | Planned | Target at least 80% unaided completion. Record actual counts and limitations separately from scripted demos. |
-| T7-11 | P0 | Entry materials | Planned | Check reproducible startup, measured claims, attribution, fictional examples and signed-out links against the release revision. |
-| T7-12 | P0 | Release rehearsal | Planned | Record tested SHA, release artifacts, failures, retests and remaining decisions. Track publication and submission separately upon confirmation. |
+| T7-09 | P0 | Guided demonstration | Planned | Verify the no-key walkthrough with current export. Final timing belongs to T9-09. |
+| T7-10 | P0 | Usability study | Planned | Tracked under T9-08. |
+| T7-11 | P0 | Entry materials | Planned | Verify startup, measured claims, credits and examples. Refresh materials in T9-09. |
+| T7-12 | P0 | Release rehearsal | Planned | Tracked under T9-09. |
+
+### [TASK-8 · Résumé template studio](TASK-8-plan.md)
+
+Start after TASK-7 closes. All items target submission.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T8-01 | P0 | Four design choices | Planned | Each design is identifiable by name and keyboard selectable. Switching designs preserves section order, accepted edits, pending edits and scores. |
+| T8-02 | P0 | Reviewed PDF generation | Planned | Both routes accept all four styles, reject invalid settings and still serve old requests. Changing appearance makes no analysis or AI requests. |
+| T8-03 | P0 | Preview and download | Planned | Preview and download use identical PDF bytes. Returning from preview restores selection and focus. A plain download still works without opening the gallery. |
+| T8-04 | P1 | Appearance controls | Planned | Settings apply only in this session, survive tab switches and reset on Clear session. Text download stays unchanged. |
+| T8-05 | P0 | Safe preview lifecycle | Planned | Delayed responses, offline errors and quota limits cannot substitute an older PDF. Retry works, and clearing or replacing a résumé removes the old preview. |
+| T8-06 | P0 | Document fidelity | Planned | Compare normalized extracted text with the approved revision and inspect rendered pages for every style, including long names, URLs, short and multipage documents, unsupported glyphs and the page limit. |
+| T8-07 | P0 | Cross-workspace acceptance | Planned | Record browser checks at 320, 390, 768, 1024 and 1440 px, keyboard navigation, 200% zoom, preview errors and downloaded file inspection. |
+
+### [TASK-9 · Results experience redesign](TASK-9-plan.md)
+
+Start after TASK-8 closes. All items target submission.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T9-01 | P0 | Overview first | Planned | Counts agree with the detail rows after edits and undo. Unavailable coverage is distinct from zero. Explain that coverage measures recognized job skills and cannot predict hiring. |
+| T9-02 | P0 | What to improve next | Planned | Strong, weak, ambiguous and no-match fixtures give consistent priorities. No filler actions or invented experience appear. |
+| T9-03 | P0 | Evidence in context | Planned | A user reaches supporting evidence within two interactions and can return to the originating control without losing their place. |
+| T9-04 | P0 | Organize secondary tools | Planned | Every existing tool remains reachable where enabled. Baseline findings remain visible without AI. Opening a section alone never sends documents to AI. |
+| T9-05 | P0 | Connect actions to editing | Planned | Start an edit within two interactions. Preserve drafts, scroll, focus and open sections on return. If the passage is ambiguous or obsolete, open the editor for manual selection without changing text. |
+| T9-06 | P0 | Loading and recovery | Planned | Empty, pending, rejected, partial, offline, stale AI, quota, reanalysis and cleared states show only relevant information. Late responses cannot restore old feedback. |
+| T9-07 | P0 | Responsive and accessible layout | Planned | Check 320, 390, 768, 1024 and 1440 px and 200% zoom. Verify touch, keyboard, screen-reader announcements, visible focus below the sticky header and status labels independent of colour. |
+| T9-08 | P0 | First-time usability study | Planned | Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending. |
+| T9-09 | P0 | Competition rehearsal | Planned | Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, other-network acceptance on approved staging, failures, retests and unresolved owner decisions. Track submission and publication separately. |
 
 ## Earlier delivery checkpoints
 
@@ -158,7 +188,7 @@ Follow the [proposed schedule](plan.md#proposed-schedule) toward submission on 1
 
 - **Centered workspace introduction, Implemented and verified locally.** Heading, capability pills, privacy copy and sample control now share centered alignment and the general theme. Responsive dropdown, sample loading, keyboard, lint/type/build checks passed. See [theme evidence](../reports/2026-12-20-site-theme.md#21-december-follow-up--centered-workspace-introduction). Included in the current authorized testing-branch delivery; see the active handoff to verify publication.
 
-- **Portable theme reference, Implemented and verified.** The [theme.md](../context/reference/theme.md) includes complete dependency-free preview code, design values, integration guidance and responsive/accessibility rules. Extracted standalone checks passed; current app implementation is unchanged. Included in the current testing-branch delivery.
+- **Portable theme reference, Implemented and verified.** The [theme.md](../context/reference/theme_Career_lense.md) includes complete dependency-free preview code, design values, integration guidance and responsive/accessibility rules. Extracted standalone checks passed; current app implementation is unchanged. Included in the current testing-branch delivery.
 
 - **General site theme, Implemented and verified locally.** Shared glass/card/control/heading styles now cover the main tools, guest and review workspaces; aurora remains hero-only. Existing workflows and status colors preserved. Responsive, analysis/edit/export, career/salary and review-progress checks passed; see [theme evidence](../reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery.
 

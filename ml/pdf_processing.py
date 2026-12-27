@@ -1,8 +1,29 @@
 """Local text/column extraction and optional bundled OCR; no provider uploads."""
 import io
+import os
 import importlib.util
 from threading import Lock, BoundedSemaphore
 from fastapi import HTTPException
+
+MAX_PDF_BYTES = 5 * 1024 * 1024
+
+
+async def read_pdf_upload(file, password):
+    if password and os.getenv('CAREERLENS_PUBLIC') == 'true':
+        raise HTTPException(422, 'Upload an unlocked PDF without a password.')
+    if len(password) > 200:
+        raise HTTPException(422, 'PDF password is too long.')
+    if not (file.filename or '').lower().endswith('.pdf'):
+        raise HTTPException(400, 'Choose a PDF file.')
+    content = await file.read(MAX_PDF_BYTES + 1)
+    if len(content) > MAX_PDF_BYTES:
+        raise HTTPException(413, 'Choose a PDF of 5 MB or smaller.')
+    if not content:
+        raise HTTPException(400, 'This PDF is empty. Choose another file or paste text.')
+    if not content.lstrip().startswith(b'%PDF-'):
+        raise HTTPException(400, 'The uploaded file is not a valid PDF. Choose another file or paste text.')
+    return content
+
 
 _ocr = None
 _ocr_lock = Lock()
@@ -119,7 +140,6 @@ def extract_pdf(content, use_ocr=True, password=''):
     try:
         reader = PdfReader(io.BytesIO(content))
         if reader.is_encrypted:
-            import os
             if os.getenv('CAREERLENS_PUBLIC') == 'true':
                 raise HTTPException(400, 'Upload an unlocked PDF or paste your text.')
             if not reader.decrypt(password):

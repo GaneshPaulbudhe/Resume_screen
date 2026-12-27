@@ -1,23 +1,24 @@
 # CareerLens challenge plan
 
-**Current active task — [TASK-3 · making it legal](TASK-3-plan.md).** Partial. Review the [inventory and local checks](../reports/2026-12-27-launch-review.md) with the operator. Verify the selected host and close outstanding rights, contact and legal questions before sharing the competition URL.
+**Current active task · [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)** · Partial. See [verification and retests](../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../reports/2026-12-27-launch-review.md) remain open and block public release.
 
 ## Sequential delivery
 
-Work on one numbered task at a time in order from TASK-3 through TASK-7. This order supersedes earlier suggestions to run these work packages concurrently.
+Work on one numbered task at a time in order from TASK-3 through TASK-9. This order supersedes earlier suggestions to run these work packages concurrently.
 
-- [TASK-4 · Functional fixes and reliability](TASK-4-plan.md) — Planned
 - [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md) — Planned
 - [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](TASK-7-plan.md) — Planned
+- [TASK-8 · Résumé template studio](TASK-8-plan.md) · Planned
+- [TASK-9 · Results experience redesign](TASK-9-plan.md) · Planned
 
 - Keep the current task active through coding, handoff, verification and retests. Partial or Blocked work stays with the current task. Record the cause and next action.
 - Close a task when its acceptance checks are resolved and a dated report records the evidence. Record any owner-approved scope change explicitly. Update the checklist and register together.
-- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-7 record final readiness.
+- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-9 record final readiness and any remaining TASK-3 launch blockers.
 - Use the CPU machine for development, tests and mock scenarios. Verify live models on the GPU laptop at the same commit and record hosted checks separately. Follow the [two-machine workflow](#two-machine-workflow).
-- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 repeats those checks on the polished release candidate as part of its own acceptance.
+- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then repeats the release checks on the final candidate.
 
-The four queued tasks total an estimated 13–20 focused engineering days. External review, provider access, hosting and TASK-3 are additional.
+TASK-8 and TASK-9 are estimated at 8–11 focused engineering days combined. They absorb the overlapping TASK-7 work. Allow additional time for recruitment, external review and host acceptance.
 
 ## Earlier delivery checkpoints
 
@@ -96,7 +97,7 @@ Repeat cold and warm production runs at least five times per profile and report 
 
 21 December follow-up: the workspace introduction, capability pills, privacy copy and example selector are centered and themed, with a responsive centered dropdown. Focused browser and lint/type/build checks passed. This follow-up is included in the current delivery; the approved mockup supersedes the earlier sample-control placement.
 
-The [theme.md](../context/reference/theme.md) packages the current theme for replication elsewhere, including a verified standalone preview and framework/font guidance. The portable specification keeps the aurora hero-only and desktop tabs centered. No runtime changes are part of this documentation addition.
+The [theme.md](../context/reference/theme_Career_lense.md) packages the current theme for replication elsewhere, including a verified standalone preview and framework/font guidance. The portable specification keeps the aurora hero-only and desktop tabs centered. No runtime changes are part of this documentation addition.
 
 The landing's general glass/metallic visual theme is applied across existing tools and workspaces. Per the user's clarification, the aurora animation remains hero-specific. All existing features and semantic status colors remain; see [theme verification](../reports/2026-12-20-site-theme.md). Included in the current testing-branch delivery; see the active handoff for remote verification.
 

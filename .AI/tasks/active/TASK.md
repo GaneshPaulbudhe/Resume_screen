@@ -1,17 +1,20 @@
 # Active task handoff
 
-**Current active task — [TASK-3 · making it legal](../TASK-3-plan.md)** · Partial
+**Current active task · [TASK-4 · Functional fixes and reliability](../TASK-4-plan.md)** · Partial. See [verification and retests](../../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../../reports/2026-12-27-launch-review.md) remain open and block public release.
 
-Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Repeat the acceptance and rollback checks on protected staging before sharing a URL. The contact remains pending by request. No external deployment or push was made. Local preview uses port 3010. Earlier runtime notes below are historical.
+Next, repeat the regression suite on the pinned release revision with separate request windows for hosted tests. The local hosted preview uses port 3010.
+
+**Parked TASK-3.** Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Repeat the acceptance and rollback checks on protected staging before sharing a URL. The contact remains pending by request. No external deployment or push was made. Local preview uses port 3010. Earlier runtime notes below are historical.
 
 ## Upcoming work
 
-Only TASK-3 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
+Only TASK-4 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
 
-- [TASK-4 · Functional fixes and reliability](../TASK-4-plan.md) — Planned
 - [TASK-5 · Matching intelligence and career recommendations](../TASK-5-plan.md) — Planned
 - [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](../TASK-7-plan.md) — Planned
+- [TASK-8 · Résumé template studio](../TASK-8-plan.md) · Planned
+- [TASK-9 · Results experience redesign](../TASK-9-plan.md) · Planned
 
 ## Previous handoffs
 
@@ -35,7 +38,7 @@ Final source checks passed 119 Python tests, four request-error tests, ESLint, T
 
 On the other machine, pull `challenge codex/testing` with `--ff-only`. The main documents are in `.AI/tasks/plan.md`, `.AI/tasks/tasks.md` and `.AI/context/reference/theme.md`. Keep existing local model artifacts and all model/career compose overrides when rebuilding the GPU stack. OCR dependencies are enabled by default, so rebuild the backend as well as the frontend. Use `docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait` on this laptop. Public acceptance remains under UX-07.
 
-**Latest organization update.** The main documents now live at [plan.md](../plan.md), [tasks.md](../tasks.md) and [theme.md](../../context/reference/theme.md). `AGENTS.md`, indexes, reports and internal links use the new locations. No root placeholders were left. Application and verification work remains local/unpushed on `c210cb0`; the next implementation/release actions below are unchanged.
+**Latest organization update.** The main documents now live at [plan.md](../plan.md), [tasks.md](../tasks.md) and [theme.md](../../context/reference/theme_Career_lense.md). `AGENTS.md`, indexes, reports and internal links use the new locations. No root placeholders were left. Application and verification work remains local/unpushed on `c210cb0`; the next implementation/release actions below are unchanged.
 
 **Latest task — automatic OCR.** Running in Docker without a checkbox. Native/scanned/mixed/encrypted APIs, browser and offline read-only 1-CPU/1-GiB probe passed. Existing three-model smoke passed. See [evidence](../../reports/2026-12-21-automatic-ocr.md). Guest parser uses a 3-GiB virtual bound within the unchanged 1-GiB container limit. Five-scanned-page and 45-second limits remain. Completed work preserved. Local/unpushed on `c210cb0`. Public host acceptance remains pending.
 
@@ -73,7 +76,7 @@ On the other machine, pull `challenge codex/testing` with `--ff-only`. The main 
 - **Next machine:** preserve any local changes, switch to `codex/testing`, then run `git pull --ff-only challenge codex/testing`. No history rewrite or reset is required. The dependency manifest is unchanged by this batch. Rebuild/restart that machine's frontend to use the updated interface; preserve its own environment and model-cache configuration.
 - **Remaining:** independent career/usefulness validation and release/submission items below remain Partial or Blocked. No features are removed and expanded salary coverage remains outside scope.
 
-**Portable theme reference:** [theme.md](../../context/reference/theme.md) now contains the complete reusable visual specification and standalone CSS/HTML/JavaScript, with hero-only aurora, centered floating navigation, mobile rules and framework/font guidance. Its extracted preview passed responsive and interaction checks. This documentation addition changes no app runtime and is included in the current delivery.
+**Portable theme reference:** [theme.md](../../context/reference/theme_Career_lense.md) now contains the complete reusable visual specification and standalone CSS/HTML/JavaScript, with hero-only aurora, centered floating navigation, mobile rules and framework/font guidance. Its extracted preview passed responsive and interaction checks. This documentation addition changes no app runtime and is included in the current delivery.
 
 **Latest local task — general site theme:** applied shared glass surfaces, soft borders/shadows, consistent headings/fields and metallic primary controls across the main tools, guest and review flows. The user explicitly kept aurora animation limited to the hero. Existing features, centered floating header and mobile menu remain. Lint/type/build, responsive layouts, career/salary, export/edit/undo/reset and review progress checks passed; see the [theme report](../../reports/2026-12-20-site-theme.md). Included in the current delivery.
 

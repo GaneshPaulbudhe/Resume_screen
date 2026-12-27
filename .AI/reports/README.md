@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Workspace reliability](2026-12-27-workspace-reliability.md) | TASK-4 PDF replacement, stale responses, hosted OCR, AI timing and browser retests |
 | [Launch review and local checks](2026-12-27-launch-review.md) | TASK-3 inventory, operator decisions, licence review, safeguards and verification limits |
 | [Privacy confirmations and storage audit](2026-12-21-privacy-confirmations.md) | Pre-upload notices, Cancel/confirm network checks, accessible dialogs, configurable contact, bounded logs and local storage boundaries |
 | [Hosted AI providers](2026-12-21-hosted-ai-providers.md) | Internal self-hosted review and rewrite, Gemini fixture isolation, privacy, no-provider workflow and research-model checks |

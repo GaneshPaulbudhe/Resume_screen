@@ -12,7 +12,7 @@ from typing import Literal
 
 from ml.claim_auditor import audit_claim
 from ml.careerlens_engine import CareerLensEngine
-from ml.pdf_processing import extract_pdf_isolated
+from ml.pdf_processing import extract_pdf_isolated, read_pdf_upload
 from ml.pdf_export import create_pdf
 from ml.rewrite_workflow import proposals, reorder_sections, TEMPLATES
 from ml.input_suitability import suitability_warning
@@ -146,15 +146,7 @@ async def export(request: Revision):
 @router.post('/extract')
 async def extract(file: UploadFile = File(...), pdfPassword: str = Form('')):
     try:
-        content = await file.read(5 * 1024 * 1024 + 1)
-        if len(content) > 5 * 1024 * 1024:
-            raise HTTPException(413, 'PDF files must be 5 MB or smaller.')
-        if not (file.filename or '').lower().endswith('.pdf') or not content.lstrip().startswith(b'%PDF-'):
-            raise HTTPException(422, 'Choose a readable PDF file.')
-        if pdfPassword and os.getenv('CAREERLENS_PUBLIC') == 'true':
-            raise HTTPException(422, 'Upload an unlocked PDF without a password.')
-        if len(pdfPassword) > 200:
-            raise HTTPException(422, 'PDF password is too long.')
+        content = await read_pdf_upload(file, pdfPassword)
         return await asyncio.to_thread(parse_guest_pdf, content, pdfPassword)
     finally:
         await file.close()

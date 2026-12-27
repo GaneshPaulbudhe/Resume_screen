@@ -23,7 +23,7 @@ import { WorkspaceHeader } from '@/components/workspace-header'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
 import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown, AlignLeft, PanelsTopLeft, SlidersHorizontal, LockKeyhole } from 'lucide-react'
 
-type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; ai_demo?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
+type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; ai_demo?: boolean; job_feeds?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
 type GraphNode = { id: string; type: string; weight: number }
 type GraphEdge = { source: string; target: string; weight: number }
@@ -315,8 +315,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [sessionKey, setSessionKey] = useState(0)
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
-  const privacy = usePrivacyConfirmation()
-  const processingAccepted = useRef(false)
+  const privacy = usePrivacyConfirmation(publicDeployment)
   const statusRequests = usePrivateRequests()
   const options = {
     useSemantic: !publicDeployment && useSemantic && !!systemStatus?.semantic_model?.available,
@@ -355,7 +354,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     setInputReview(null); setConfirmedResume(false); setAiReviewStale(false); setNotice('')
   }
   const clearSession = () => {
-    processingAccepted.current = false
+    privacy.withdraw()
     clearResults(); setResume(''); setJobDescription(''); setAnalyzedJob(''); setSelectedFile(null); setPdfPassword('')
     setAccessToken(''); setSelectedSample(''); setShowSampleMenu(false); setUploadMode('text'); positions.current = {}; setVisited(new Set(['input'])); navigate('input', true)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -398,7 +397,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     setAiLoading(true); setAiError(''); const version = requests.version.current
     try {
       const { response, data } = await requests.json<LocalReport & { reviewers: Reviewer[]; detail?: string }>('/api/workspace/review', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume: source, jobDescription: target }) }, 630000)
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers(), 'X-CareerLens-Action': 'review' }, body: JSON.stringify({ resume: source, jobDescription: target }) }, 630000)
       if (!response.ok) throw new Error(data.detail || 'AI review unavailable. Editing and export remain available.')
       setDetailedResults(current => current ? { ...current, local_review: data, reviewers: data.reviewers } : current)
       const feedback = (persona: string) => {
@@ -417,7 +416,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     const version = optionalRequests.version.current
     try {
       const { response, data } = await optionalRequests.json<AnalysisResponse>('/api/analyze', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ resume: source, jobDescription: target, ...options, useAI: false }) }, 180000)
       if (!response.ok) throw new Error('Optional checks failed. Baseline results remain available.')
       setDetailedResults(current => current ? { ...current, evidence_matching: data.detailed_results?.evidence_matching,
@@ -426,17 +425,16 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     finally { if (version === optionalRequests.version.current) setOptionalBusy(false) }
   }
   const runAnalysis = async () => {
-    if (!processingAccepted.current) {
+    if (!privacy.accepted()) {
       const version = requests.version.current
       if (!await privacy.confirm('process') || version !== requests.version.current) return
-      processingAccepted.current = true
     }
     if (uploadMode === 'pdf') { if (selectedFile && jobDescription.trim()) await runPDF(selectedFile); return }
     if (!resume.trim() || !jobDescription.trim()) return
     const target = jobDescription
     resetResults(); setAnalyzedJob(target); const version = requests.version.current
     try {
-      const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
+      const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ resume, jobDescription: target, useSemantic: false, useResearch: false, useEvidence: false, useAI: false }) }, 90000)
       if (applyData(response, data)) void runOptional(resume, target)
     } catch (e) { showError(e, 'Analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
@@ -448,8 +446,9 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       const form = new FormData(); form.append('file', file); form.append('jobDescription', target)
       form.append('useAI', 'false'); form.append('useSemantic', 'false'); form.append('useResearch', 'false')
       form.append('useEvidence', 'false')
-      form.append('pdfPassword', pdfPassword); setPdfPassword('')
-      const { response, data } = await requests.upload<AnalysisResponse>('/api/analyze-pdf', form, authHeaders, (sent, total) => setTransfer(total && sent < total ? `Uploading PDF · ${Math.round(sent / total * 100)}%` : 'Upload sent. Extracting text and checking evidence…'))
+      if (!publicDeployment) form.append('pdfPassword', pdfPassword)
+      setPdfPassword('')
+      const { response, data } = await requests.upload<AnalysisResponse>('/api/analyze-pdf', form, { ...authHeaders, ...privacy.headers() }, (sent, total) => setTransfer(total && sent < total ? `Uploading PDF · ${Math.round(sent / total * 100)}%` : 'Upload sent. Extracting text and checking evidence…'))
       if (applyData(response, data)) void runOptional(data.reviewedRevision!.resume, target)
       setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''
     } catch (e) { showError(e, 'PDF analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
@@ -459,7 +458,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     cancelPending(); setEditLoading(true); setError(''); const version = requests.version.current
     const wasAI = reviewMethod === 'Local_Ollama'
     try {
-      const { response, data } = await requests.json<AnalysisResponse>('/api/optimize-preview', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
+      const { response, data } = await requests.json<AnalysisResponse>('/api/optimize-preview', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ useSemantic: false, useResearch: false, useEvidence: false, useAI: false, resume: optimization.sourceResume, jobDescription: analyzedJob, acceptedEdits: selected, customEdits: typed, template: order,
           confirmResume: confirmedResume, proposalToken: optimization.proposalToken ?? '' }) }, 90000)
       if (applyData(response, data)) { setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
@@ -476,7 +475,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     setProposalLoading(true); setError(''); setProposalNote(''); setAdvisoryEdits([]); const version = requests.version.current
     try {
       const { response, data } = await requests.json<{ proposals: EditProposal[]; advisory?: EditProposal[]; proposalToken: string; note: string; rejected: number; detail?: string }>('/api/rewrite-proposals', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob,
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers(), 'X-CareerLens-Action': 'rewrite' }, body: JSON.stringify({ resume: optimization.sourceResume, jobDescription: analyzedJob,
           engine: systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma' }) }, 630000)
       if (!response.ok) throw new Error(data.detail || 'AI suggestions unavailable')
       setOptimization(current => current ? { ...current, proposals: data.proposals, proposalToken: data.proposalToken } : current)
@@ -485,11 +484,17 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   }
   const reanalyzeSource = async (confirmResume = false) => {
     if (!sourceDraft.trim()) return
+    const version = requests.version.current
+    if (!privacy.accepted() && (!await privacy.confirm('process') || version !== requests.version.current)) return
     const corrected = sourceDraft, target = analyzedJob
-    resetResults(); const version = requests.version.current
+    setLoading(true); setError('')
     try {
-      const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders },
+      const { response, data } = await requests.json<AnalysisResponse>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() },
         body: JSON.stringify({ resume: corrected, jobDescription: target, useSemantic: false, useResearch: false, useEvidence: false, useAI: false, confirmResume }) }, 90000)
+      if (response.ok && data?.analysis && data.reviewedRevision) {
+        clearResults()
+        navigate('results', true)
+      }
       if (applyData(response, data)) { setConfirmedResume(confirmResume); void runOptional(corrected, target) }
       setResume(corrected); setUploadMode('text'); setSelectedFile(null)
     } catch (e) { showError(e, 'Corrected text analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
@@ -499,7 +504,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (exporting) return
     setExporting(true); setError('')
     try {
-      const data = await requests.blob('/api/export-reviewed', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, body: JSON.stringify(reviewedRevision) })
+      const data = await requests.blob('/api/export-reviewed', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() }, body: JSON.stringify(reviewedRevision) })
       downloadBlob(data, 'careerlens-resume.pdf')
     } catch (e) { showError(e, 'PDF export failed') } finally { setExporting(false) }
   }
@@ -542,7 +547,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               </div>
             </div>
 
-            <DocumentPrivacyNotice />
+            <DocumentPrivacyNotice hosted={publicDeployment} />
             <div className="document-workspace">
               <div className="document-toolbar">
                 <h3><PanelsTopLeft size={15} aria-hidden="true" />Your documents</h3>
@@ -594,7 +599,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                       }} className="hidden" />
                     </div>
                   )}
-                  {uploadMode === 'pdf' && <div className="document-pdf-options space-y-3 text-sm"><p className="text-xs text-neutral-500">Scanned pages are detected and read automatically. Review the extracted text before accepting edits.</p><input aria-label="PDF password" type="password" autoComplete="off" maxLength={200} value={pdfPassword} onChange={e => setPdfPassword(e.target.value)} className="theme-field border border-neutral-200 rounded-md p-2 w-full" placeholder="PDF password, if needed (not stored)" /></div>}
+                  {uploadMode === 'pdf' && <div className="document-pdf-options space-y-3 text-sm"><p className="text-xs text-neutral-500">Scanned pages are detected and read automatically. Review the extracted text before accepting edits.</p>{!publicDeployment && <input aria-label="PDF password" type="password" autoComplete="off" maxLength={200} value={pdfPassword} onChange={e => setPdfPassword(e.target.value)} className="theme-field border border-neutral-200 rounded-md p-2 w-full" placeholder="PDF password, if needed (not stored)" />}</div>}
                   <div className="document-editor-footer">
                     <span className="document-word-count"><AlignLeft size={13} aria-hidden="true" />{uploadMode === 'text' ? `${countWords(resume)} words` : selectedFile ? `${Math.max(1, Math.ceil(selectedFile.size / 1024))} KB selected` : 'No PDF selected'}</span>
                     <span>Text or PDF · up to 5 MB</span>
@@ -609,7 +614,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                     <span className="document-role-label">Target role</span>
                   </div>
                   <textarea aria-label="Job description" maxLength={50000} value={jobDescription} onChange={e => { clearResults(); setJobDescription(e.target.value) }} placeholder={'Paste the job description here…\n\nInclude the responsibilities and requirements.'} className="document-textarea" />
-                  <JobBoard key={sessionKey} wordCount={countWords(jobDescription)} accessToken={accessToken} onSelect={description => { clearResults(); setJobDescription(description); setSelectedSample('') }} />
+                  {(!publicDeployment || systemStatus?.job_feeds) && <JobBoard key={sessionKey} wordCount={countWords(jobDescription)} accessToken={accessToken} onSelect={description => { clearResults(); setJobDescription(description); setSelectedSample('') }} />}
                 </section>
               </div>
             </div>
@@ -693,7 +698,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               {detailedResults?.evidence_matching && <EvidenceMatching report={detailedResults.evidence_matching}/>}
               {detailedResults?.jd_experiment && <ResearchInsights report={detailedResults.jd_experiment} />}
               {detailedResults?.semantic_matching && <SemanticInsights report={detailedResults.semantic_matching} />}
-              <MarketTools key={`market-${sessionKey}`} resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={authHeaders} />
+              <MarketTools key={`market-${sessionKey}`} resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} />
               {!publicDeployment && <CareerExplorer key={`career-${sessionKey}`} headers={authHeaders} />}
               {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
               {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setAiReviewStale(true); setReviewedRevision(null); setOptimizedResume(''); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
@@ -728,7 +733,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
           <div className="theme-workspace-content space-y-6">
             {loading ? null : !optimizedResume ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Sparkles className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No clean resume yet</p><p className="text-neutral-500 text-sm">Run an analysis to prepare a clean copy of your resume</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
               <h2 className="theme-section-title text-xl font-medium text-neutral-900">Clean Resume</h2>
-              {optimization?.sourceResume && <ClaimEditor key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={authHeaders} disabled={editLoading || proposalLoading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
+              {optimization?.sourceResume && <ClaimEditor key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || proposalLoading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
               {customEdits.length > 0 && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Accepted Typed Edits</h3>{customEdits.map(edit => <div key={edit.line} className="text-sm space-y-2"><p>Line {edit.line}: {edit.proposed}</p><button className="underline" disabled={editLoading} onClick={() => previewEdits(customEdits.filter(item => item.line !== edit.line))}>Undo this typed edit</button></div>)}</section>}
               {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={editLoading || proposalLoading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
 

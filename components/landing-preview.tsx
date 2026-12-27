@@ -27,7 +27,7 @@ export function LandingPreview() {
     <div className="hero-proof-aside">
       <span className="hero-aside-icon"><ScanLine size={18} aria-hidden="true" /></span>
       <p className="hero-aside-heading">Every change,<br />grounded in you.</p>
-      <ul><li><Check size={12} aria-hidden="true" />Source evidence</li><li><Check size={12} aria-hidden="true" />Facts checked</li><li><Check size={12} aria-hidden="true" />Your final say</li></ul>
+      <ul><li><Check size={12} aria-hidden="true" />Source evidence</li><li><Check size={12} aria-hidden="true" />Checked against source</li><li><Check size={12} aria-hidden="true" />Your final say</li></ul>
     </div>
   </section>
 }

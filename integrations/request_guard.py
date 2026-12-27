@@ -6,7 +6,14 @@ from threading import BoundedSemaphore
 import time
 from starlette.responses import JSONResponse
 
-PUBLIC_ROUTES = {'/api/workspace/capabilities', '/api/workspace/analyze', '/api/workspace/audit',
+from integrations import consent
+
+AI_ACTIONS = {'/api/workspace/review': b'review', '/api/rewrite-proposals': b'rewrite'}
+NO_DOCUMENT = {'/api/consent', '/api/workspace/capabilities', '/api/workspace/tips',
+               '/api/workspace/ai-demo', '/api/jobs', '/api/career-roles',
+               '/api/career-explore', '/api/salary-references'}
+
+PUBLIC_ROUTES = {'/api/consent', '/api/workspace/capabilities', '/api/workspace/analyze', '/api/workspace/audit',
                  '/api/workspace/export', '/api/workspace/extract', '/api/workspace/tips', '/api/workspace/ai-demo',
                  '/api/analyze', '/api/analyze-pdf', '/api/optimize-preview', '/api/export-reviewed',
                  '/api/jobs', '/api/career-roles', '/api/career-recommendations', '/api/career-explore',
@@ -24,13 +31,17 @@ class RequestGuard:
     async def __call__(self, scope, receive, send):
         public = os.getenv('CAREERLENS_PUBLIC') == 'true'
         path = scope.get('path', '')
-        hosted_ai = os.getenv('CAREERLENS_HOSTED_AI') == 'true' and path in {'/api/workspace/review', '/api/rewrite-proposals'} and scope.get('method') == 'POST'
+        hosted_ai = os.getenv('CAREERLENS_HOSTED_AI') == 'true' and path in AI_ACTIONS and scope.get('method') == 'POST'
         if public and scope['type'] == 'http' and not hosted_ai and path not in PUBLIC_ROUTES | {'/', '/health'}:
             return await JSONResponse({'detail': 'Not available on the guest service.'}, 404)(scope, receive, send)
         if scope['type'] != 'http' or not scope['path'].startswith('/api/') or scope['method'] == 'OPTIONS':
             return await self.app(scope, receive, send)
         headers = dict(scope['headers'])
-        if public:
+        protected = public and path not in NO_DOCUMENT
+        if public and path in {'/api/jobs', '/api/career-roles'} and (scope['method'] != 'POST' or scope.get('query_string')):
+            return await JSONResponse({'detail': 'Use a POST body for search.'}, 405)(scope, receive, send)
+        withdrawing = path == '/api/consent' and scope['method'] == 'DELETE'
+        if public and not withdrawing:
             now = time.monotonic()
             self.window = [stamp for stamp in self.window if now - stamp < 60]
             # Trust only the socket peer, never a caller-supplied forwarded address.
@@ -48,6 +59,13 @@ class RequestGuard:
             supplied = headers.get(b'authorization', b'')
             if not hmac.compare_digest(supplied, ('Bearer ' + token).encode()):
                 return await JSONResponse({'detail': 'A valid access token is required.'}, 401)(scope, receive, send)
+        if withdrawing:
+            return await self.app(scope, receive, send)
+        denied = JSONResponse({'detail': 'Confirm permission in Analyze before continuing.'}, 403,
+                              headers={'Cache-Control': 'no-store'})
+        if protected and (not consent.valid(headers) or
+                          (hosted_ai and headers.get(b'x-careerlens-action') != AI_ACTIONS[path])):
+            return await denied(scope, receive, send)
         if not self.slots.acquire(blocking=False):
             return await JSONResponse({'detail': 'The server is busy. Retry shortly.'}, 429, headers={'Retry-After': '5'})(scope, receive, send)
         try:
@@ -74,6 +92,8 @@ class RequestGuard:
                 body.append(chunk)
                 if not message.get('more_body', False):
                     break
+            if protected and not consent.valid(headers):
+                return await denied(scope, receive, send)
             delivered = False
             async def bounded_receive():
                 nonlocal delivered

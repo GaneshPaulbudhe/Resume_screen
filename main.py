@@ -12,6 +12,7 @@ from fastapi.responses import Response
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, field_validator, HttpUrl, model_validator, ConfigDict
+from integrations.consent import router as consent_router
 from typing import Literal
 
 load_dotenv()
@@ -42,6 +43,7 @@ remote_job_board = RemoteOK()
 MAX_TEXT_LENGTH = 50000
 MAX_PDF_BYTES = 5 * 1024 * 1024
 app = FastAPI(title="CareerLens API", version="1.1.0")
+app.include_router(consent_router)
 app.include_router(guest_router)
 
 
@@ -57,7 +59,7 @@ app.add_middleware(RequestGuard)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()],
-    allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"],
+    allow_credentials=False, allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "Authorization", "X-CareerLens-Consent", "X-CareerLens-Action"],
 )
 
 
@@ -164,6 +166,7 @@ async def health_check():
     })
     has_research_runtime = not public and all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
+            'job_feeds': not public or os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') == 'true',
             "analysis_mode": "Evidence_Rules" if public else "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,
             "groq_available": False, "local_ai": local_status, "ai_demo": tip_status(), "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
             "semantic_model": {"available": False} if public else semantic_matcher.status(),
@@ -324,6 +327,8 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
             raise HTTPException(status_code=413, detail="PDF files must be 5 MB or smaller.")
         if not content.lstrip().startswith(b"%PDF-"):
             raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
+        if pdfPassword and os.getenv('CAREERLENS_PUBLIC') == 'true':
+            raise HTTPException(422, 'Upload an unlocked PDF without a password.')
         if len(pdfPassword) > 200:
             raise HTTPException(status_code=422, detail='PDF password is too long.')
         # Automatic scan detection is authoritative, including for older clients.
@@ -348,8 +353,30 @@ async def get_graph_data(analysis_id: str):
     raise HTTPException(status_code=410, detail="Use detailed_results.graph_analysis from your analysis response.")
 
 
+class RoleSearch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    query: str = Field(default='', max_length=100)
+
+
+class JobSearch(RoleSearch):
+    limit: int = Field(default=10, ge=1, le=20)
+    source: Literal['arbeitnow', 'remoteok'] = 'arbeitnow'
+
+
+@app.post('/api/jobs')
+async def find_jobs(request: JobSearch):
+    return await search_jobs(request.query, request.limit, request.source)
+
+
+@app.post('/api/career-roles')
+async def find_roles(request: RoleSearch):
+    return await career_roles(request.query)
+
+
 @app.get('/api/jobs')
 async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow'):
+    if os.getenv('CAREERLENS_PUBLIC') == 'true' and os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') != 'true':
+        raise HTTPException(403, 'Job feeds are disabled. Paste an authorized description instead.')
     if len(query) > 100 or not 1 <= limit <= 20:
         raise HTTPException(status_code=422, detail='Use a search query of at most 100 characters and a limit of 1–20.')
     if source not in ('arbeitnow','remoteok'):

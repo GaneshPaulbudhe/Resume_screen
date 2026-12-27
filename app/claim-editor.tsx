@@ -8,7 +8,7 @@ type Verdict = { status: string; can_apply: boolean; reason: string; alternative
   changes: { kind: string; before: string[]; after: string[] }[] }
 
 export default function ClaimEditor({ resume, job, headers, onAccept, disabled, onDraftChange }: {
-  resume: string; job: string; headers: Record<string, string>; onAccept: (edit: TypedEdit) => void; disabled: boolean; onDraftChange: () => void
+  resume: string; job: string; headers: () => Record<string, string>; onAccept: (edit: TypedEdit) => void; disabled: boolean; onDraftChange: () => void
 }) {
   const bullets = resume.split('\n').map((original, index) => ({ line: index + 1, original }))
     .filter(item => /^\s*[-•●▪*]\s+/.test(item.original) && item.original.length <= 2000)
@@ -22,7 +22,7 @@ export default function ClaimEditor({ resume, job, headers, onAccept, disabled, 
     setBusy(true); setError(''); setVerdict(null); const version = requests.version.current
     try {
       const { response, data } = await requests.json<Verdict & { detail?: string }>('/api/workspace/audit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...headers() },
         body: JSON.stringify({ resume, jobDescription: job, edit: { line, original: bullets.find(b => b.line === line)?.original, proposed } }) })
       if (!response.ok) throw new Error(data.detail || 'Edit check failed. Retry with the current source.')
       setVerdict(data)

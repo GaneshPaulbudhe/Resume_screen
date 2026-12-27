@@ -27,6 +27,16 @@ def run(base):
         assert response.headers.get('cache-control') == 'no-store', 'Missing private response policy'
         return response
 
+    def check_denied():
+        denied = session.post(base + '/api/workspace/analyze', json=inputs, timeout=15)
+        assert denied.status_code == 403, 'Hosted analysis accepted missing or withdrawn permission'
+
+    check_denied()
+    grant = session.post(base + '/api/consent', json={
+        'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'}, timeout=15)
+    grant.raise_for_status()
+    assert 'no-store' in grant.headers.get('cache-control', '')
+    session.headers['X-CareerLens-Consent'] = grant.json()['token']
     result = post('analyze', inputs).json()
     safe_edit = {'line': 3, 'original': source, 'proposed': safe}
     for proposed, expected in [(safe.replace('6', '60'), {'quantity'}),
@@ -48,9 +58,12 @@ def run(base):
     assert source in uploaded.json()['text']
     for path in ['/api/export-pdf', '/api/workspace/review', '/api/rewrite-proposals', '/docs', '/openapi.json']:
         assert session.get(base + path, timeout=15).status_code == 404, f'Private route exposed: {path}'
-    for path in ['/local', '/review', '/guest']:
+    assert session.delete(base + '/api/consent', timeout=15).status_code == 204
+    check_denied()
+    session.headers.pop('X-CareerLens-Consent')
+    for path in ['/local', '/review', '/guest', '/privacy', '/terms', '/credits', '/ai-transparency']:
         assert session.get(base + path, timeout=15).status_code == 200, f'Preserved interface unavailable: {path}'
-    return {'status': 'passed', 'checks': ['analysis', 'quantity', 'responsibility', 'combined changes',
+    return {'status': 'passed', 'checks': ['consent and withdrawal', 'policy pages', 'analysis', 'quantity', 'responsibility', 'combined changes',
             'approved edit', 'unchanged coverage', 'PDF content', 'blocked export', 'PDF extraction', 'private routes'],
             'duration_seconds': round(time.perf_counter()-start, 2), 'inputs': 'fictional'}
 

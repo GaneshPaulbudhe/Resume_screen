@@ -119,6 +119,9 @@ def extract_pdf(content, use_ocr=True, password=''):
     try:
         reader = PdfReader(io.BytesIO(content))
         if reader.is_encrypted:
+            import os
+            if os.getenv('CAREERLENS_PUBLIC') == 'true':
+                raise HTTPException(400, 'Upload an unlocked PDF or paste your text.')
             if not reader.decrypt(password):
                 raise HTTPException(status_code=400, detail='This PDF needs the correct password. Enter it locally or upload an unlocked copy.')
             writer = PdfWriter(); writer.append_pages_from_reader(reader)

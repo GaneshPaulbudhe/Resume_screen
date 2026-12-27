@@ -1,6 +1,6 @@
 # Glass and Graphite — portable theme
 
-A self-contained design and implementation reference for the current CareerLens look. Copy this one file into another project or give it to a coding assistant. All essential styling, example markup and header behavior are included below; screenshots and files from the original repository are not required.
+A self-contained design and implementation reference for the current CareerLens look. Copy this one file into another project or give it to a coding assistant. All essential styling, example markup and header behavior are included below; screenshots and files from this repository are not required.
 
 ## 1. Apply this theme
 
@@ -810,7 +810,7 @@ A native browser/OS select popup cannot reliably reproduce these surfaces with C
 npm install --save-exact @radix-ui/react-select@2.5.1 lucide-react@1.57.0
 ```
 
-Save this as `components/ui/themed-select.tsx` (or the target project's equivalent). Its class helper is included; it does not import a utility from the original repository. Supply the existing option children and controlled values. `onValueChange` receives the original string, including an empty choice; convert numeric fields explicitly with `Number(value)` when appropriate. Keep the input's existing disabled guards and action handlers. This React enhancement is separate from the dependency-free HTML preview above.
+Save this as `components/ui/themed-select.tsx` (or the target project's equivalent). Its class helper is included; it does not import a utility from this repository. Supply the existing option children and controlled values. `onValueChange` receives the original string, including an empty choice; convert numeric fields explicitly with `Number(value)` when appropriate. Keep the input's existing disabled guards and action handlers. This React enhancement is separate from the dependency-free HTML preview above.
 
 ```tsx
 'use client'
@@ -895,4 +895,4 @@ Reference: [Radix Select accessibility and component API](https://www.radix-ui.c
 - Confirm there is no aurora element on ordinary tool/review screens. The optional hero preview should begin below the first screen and be fully readable after scrolling.
 - Retest real interactions, permissions, warnings and downloads after applying the theme. A visual preview cannot establish functional correctness or privacy.
 
-This file packages the current light visual language, not the source application's data, backend or brand identity. Its dependency-free example uses generic demonstration interactions. The original implementation was tested in Chromium at the widths and browser zoom levels above; a new target still needs its own verification, particularly for fonts, short viewports, browsers and real content. Do not infer a cross-browser or accessibility certification from these design rules.
+This file packages the current light visual language, not the source application's data, backend or brand identity. Its dependency-free example uses generic demonstration interactions. The implementation was tested in Chromium at the widths and browser zoom levels above; a new target still needs its own verification, particularly for fonts, short viewports, browsers and real content. Do not infer a cross-browser or accessibility certification from these design rules.

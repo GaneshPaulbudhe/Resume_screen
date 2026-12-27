@@ -1,5 +1,21 @@
 # Work history
 
+### 27 December 2026 · Hosted safeguards
+
+TASK-3 remains active. Implemented permission checks and renewal, hosted PDF restrictions, search privacy, provider gates and policy pages. Added a [launch review and local evidence](../reports/2026-12-27-launch-review.md) and [incident runbook](../../deploy/INCIDENT-RESPONSE.md). Public deployment, owner approvals and external acceptance remain open.
+
+### 25 December 2026 — Sequential roadmap for Tasks 4–7
+
+Added four [queued plans](../tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](../tasks/tasks.md#sequential-queue). [TASK-3](../tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](../tasks/TASK-5-plan.md). Implementation and release testing remain planned.
+
+### 25 December 2026 — making it legal
+
+Set [TASK-3 · making it legal](../tasks/TASK-3-plan.md) as the active task across the context index, handoff, plan and register. The checklist builds on local privacy evidence at revision `b41a8d5`. Legal review, implementation and host verification remain pending.
+
+### Standalone project profile for portfolio and résumé tailoring
+
+Created [CAREERLENS_PROJECT_PROFILE.md](reference/CAREERLENS_PROJECT_PROFILE.md) as a portable, self-contained account of Ganesh Paulbudhe's individual project ownership, implemented workflows, architecture, AI/NLP integration, document engineering and delivery work. Includes role-specific achievement IDs, an example résumé entry, interview examples and source-pinned evidence. Metrics retain lab/synthetic limitations; public deployment and live Gemini acceptance remain pending. Checked metric values, source paths, bullet-ID references and Markdown structure against source/reports; no application code changed. Local/unpushed after `b41a8d5`.
+
 ### 2026-12-21 — Authorized hosted AI/privacy delivery
 
 Prepared all pending source, configuration, tests, task status, three verification reports and privacy screenshots for `challenge/codex/testing` at `GaneshPaulbudhe/Resume_screen`. Fetched parent `81665ae` matches the local parent. Author/committer are Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>`. The [active handoff](../tasks/active/TASK.md) identifies this delivery and the other-machine pull/rebuild steps. Verification remains at 124 Python tests, lint/type, Docker builds and the recorded real/browser workflows. Contact selection and actual public-host acceptance remain pending; no public deployment is claimed. Earlier unpushed markers record prior checkpoints.

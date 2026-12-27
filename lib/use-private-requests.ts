@@ -2,6 +2,12 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { readJson, requestError } from './request-errors'
 
+export function checkPermission(status: number, headers?: HeadersInit) {
+  if (status !== 403) return
+  const token = new Headers(headers).get('X-CareerLens-Consent')
+  if (token) window.dispatchEvent(new CustomEvent('careerlens-permission-expired', { detail: token }))
+}
+
 export const isCancelled = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
 
 /** Requests are cancelled on unmount and stale responses cannot outlive their input revision. */
@@ -20,6 +26,7 @@ export function usePrivateRequests() {
     try {
       const response = await fetch(url, { ...init, cache: 'no-store',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeout), ...(init.signal ? [init.signal] : [])]) })
+      checkPermission(response.status, init.headers)
       const data = await readJson<T>(response)
       if (revision !== version.current) throw new DOMException('Discarded stale response', 'AbortError')
       return { response, data }
@@ -30,6 +37,7 @@ export function usePrivateRequests() {
     controllers.current.add(controller)
     try {
       const response = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]) })
+      checkPermission(response.status, init.headers)
       if (!response.ok) {
         const data = await response.json().catch(() => null)
         throw new Error(typeof data?.detail === 'string' ? data.detail : `Download failed (${response.status}).`)
@@ -45,6 +53,7 @@ export function usePrivateRequests() {
     try {
       const response = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.any([
         controller.signal, AbortSignal.timeout(90000), ...(init.signal ? [init.signal] : [])]) })
+      checkPermission(response.status, init.headers)
       const bytes = await response.arrayBuffer()
       if (revision !== version.current || controller.signal.aborted) throw new DOMException('Discarded stale response', 'AbortError')
       const buffered = new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers })
@@ -67,6 +76,7 @@ export function usePrivateRequests() {
         finish()
         if (revision !== version.current) { reject(new DOMException('Cancelled', 'AbortError')); return }
         try {
+          checkPermission(xhr.status, headers)
           const response = new Response(xhr.responseText, { status: xhr.status, headers: { 'Content-Type': xhr.getResponseHeader('Content-Type') || '', 'Retry-After': xhr.getResponseHeader('Retry-After') || '' } })
           const data = await readJson<T>(response)
           if (revision !== version.current) throw new DOMException('Cancelled', 'AbortError')

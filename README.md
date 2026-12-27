@@ -34,7 +34,7 @@ docker compose -p careerlens-guest -f compose.guest.yml up -d --build --wait
 
 Open [CareerLens](http://localhost:3010). This uses the same familiar tabbed interface. Its public-mode API allows the retained analysis, graph results, jobs, career and salary workflows and validated exports; local inference is available on the private stack when installed. No account or saved history is created. Inputs travel to the processing server and remain in browser memory while the tab is active; clear or reload starts fresh. The [guest runbook](deploy/GUEST-APP.md) explains controls and deployment limits. Public HTTPS hosting is pending. The earlier simplified layout remains available separately at `/guest`; `/local` is an alias for the full interface and `/review` retains the training-example workspace.
 
-Optional Gemini tips send only server-selected generic prompts. They are disabled until provider eligibility, a free model and an unbilled project are confirmed. No live Gemini verification or billing changes have occurred. The [static fallback](deploy/PUBLIC-DEMO.md) remains available separately.
+The guest build disables Gemini and holds external listing imports pending source approval. The [static fallback](deploy/PUBLIC-DEMO.md) remains available separately.
 
 ## Run with Docker
 
@@ -138,7 +138,7 @@ Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python 
 
 Résumé and job-description analysis run within the local stack. Job import retrieves public feeds and filters the cached listings by the entered keywords; résumés are excluded from those requests. Candidate content does not enter the training queue automatically. The default ports bind to loopback, and all upload routes share a bounded PDF worker slot.
 
-The competition build runs analysis, editing and export without an API key. Its optional self-hosted service provides detailed AI review and rewrite suggestions for user documents. Gemini receives only the built-in fictional demo and fixed writing topics. The training-example review link remains available. The typed-edit auditor approves supported transformations and explains changed facts. Independent accuracy and usability studies remain pending. See the [hosted runbook](deploy/GUEST-APP.md).
+The competition build runs analysis, editing and export without an API key. Its optional self-hosted service provides detailed AI review and rewrite suggestions for user documents. Hosted document processing requires temporary permission. Review [privacy and launch checks](.AI/reports/2026-12-27-launch-review.md) before sharing a URL. The training-example review link remains available. The typed-edit auditor approves supported transformations and explains changed facts. Independent accuracy and usability studies remain pending. See the [hosted runbook](deploy/GUEST-APP.md).
 
 The default Docker stack runs the core workflow, and the optional AI profile adds local Gemma. Career matching requires public occupation profiles and has a CPU fallback; optional semantic retrieval and trained research features require their additional dependencies and artifacts. The GAT, T5, BERT, Snorkel, and GraphSAGE experiments use synthetic or historical data and require independent evaluation before use in real hiring decisions. Salary coverage depends on the existing reference available for the role and experience band; expanded India salary coverage is outside the current scope.
 

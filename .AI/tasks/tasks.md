@@ -1,5 +1,85 @@
 # CareerLens task register
 
+**Current active task — [TASK-3 · making it legal](TASK-3-plan.md)** · Partial. [Local evidence](../reports/2026-12-27-launch-review.md) recorded. Owner, legal, licence and host acceptance remain open.
+
+## Sequential queue
+
+Follow [sequential delivery](plan.md#sequential-delivery). Each task depends on completion of its predecessor. P0 and P1 items are both in scope before submission.
+
+### [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)
+
+Start after TASK-3 closes. All items target submission. Priority sets the order of work within this task.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T4-01 | P0 | Safe PDF replacement | Planned | Cancel, corrupt file, timeout and failed OCR preserve text, accepted edits and export. A valid replacement clears old results. |
+| T4-02 | P0 | Job search consistency | Planned | Delay search A, complete B, then fail C. Only B ever appears for B and C shows a retry action with no stale listings. |
+| T4-03 | P0 | Salary comparisons | Planned | Edit each field during a delayed response. Obsolete reports and errors stay hidden. |
+| T4-04 | P0 | Career requests | Planned | Reverse response order and change target roles while waiting. Display only matching results. |
+| T4-05 | P0 | AI request lifecycle | Planned | Simulate delay, outage and cancellation. Editing and PDF export work throughout. Old feedback stays discarded. |
+| T4-06 | P0 | Document validation | Planned | Exercise text and PDF entry points including an assignment, an unusual valid résumé and a scanned page. |
+| T4-07 | P0 | Revision integrity | Planned | Compare exported text with the reviewed revision after undo and reanalysis. Reject duplicate, stale and exaggerated edits. |
+| T4-08 | P1 | Shared workspace logic | Planned | Run identical scenarios on the main and guest routes. Switching tabs preserves drafts and focus. |
+| T4-09 | P0 | Recoverable errors | Planned | Inject 429, 503, disconnect and malformed responses. Each reaches a usable state without a page reload. |
+| T4-10 | P0 | Regression suite | Planned | Pass Python, Node, lint, type, build and desktop/mobile browser checks. Record failures and retests. |
+
+### [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md)
+
+Start after TASK-4 closes. All items target submission. Priority sets the order of work within this task.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T5-01 | P0 | Context-aware extraction | Planned | The mixed Python and SQL examples below pass with exact source quotations. |
+| T5-02 | P0 | Experience classification | Planned | Paired résumés with identical skill lists but different work evidence retain equal coverage and different experience summaries. |
+| T5-03 | P0 | Requirement grouping | Planned | Python or Java counts once. Required takes precedence over a duplicate preferred item. |
+| T5-04 | P0 | Experience duration | Planned | Overlaps count once and overall tenure cannot satisfy a domain-specific requirement by itself. |
+| T5-05 | P0 | Qualification evidence | Planned | A degree mention or unsupported equivalence cannot establish verified credentials or proficiency. |
+| T5-06 | P1 | Transferable skills | Planned | Related concepts do not inflate coverage. The no-key CPU path works with optional models unavailable. |
+| T5-07 | P0 | Explainable results | Planned | Counts reconcile with detail rows after editing and undo. Unknown vocabulary shows unavailable coverage. |
+| T5-08 | P0 | Career retrieval | Planned | Report family and exact-role Top-1, Top-5 and reciprocal rank separately for each method. Investigate regressions before adopting changes. |
+| T5-09 | P1 | Development paths | Planned | Each step references an ESCO requirement and distinguishes future learning from completed work. |
+| T5-10 | P0 | Independent evaluation | Planned | Report actual denominators, disagreement, false positives, misses, quote accuracy, precision and recall by category. |
+
+### [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)
+
+Start after TASK-5 closes. All items target submission. Priority sets the order of work within this task.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T6-01 | P0 | Performance baseline | Planned | At least five cold and five warm runs per profile. Record medians, ranges, failures and transferred bytes. |
+| T6-02 | P1 | Rendering | Planned | Measure 20 loaded tab transitions and check for jumps, dropped drafts and duplicate requests. |
+| T6-03 | P1 | Network efficiency | Planned | Record cold and repeat transfers. Verify build rollover and isolation of private responses. |
+| T6-04 | P0 | Backend latency | Planned | Report per-operation p50 and p95 with sample sizes and peak memory. |
+| T6-05 | P0 | AI workload | Planned | Record live cold and warm latency, resource use and baseline responsiveness during inference. |
+| T6-06 | P0 | Concurrent workflows | Planned | Report capacity, saturation, recovery and resource cleanup. Confirm session isolation. |
+| T6-07 | P0 | Reproducible dependencies | Planned | Clean checkout runs core analysis, edit and export without credentials or model downloads. Verify optional overlays separately. |
+| T6-08 | P0 | Host suitability | Planned | Record host decision, verified costs and limits. Escalate any budget or provider change for owner review. |
+| T6-09 | P0 | Monitoring | Planned | Trigger test alerts and inspect telemetry for fictional markers, document text, search terms and credentials. |
+| T6-10 | P0 | Deployment rehearsal | Planned | Record revision and image identifiers, external HTTPS verification and successful smoke tests before and after rollback. |
+
+### [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)
+
+Start after TASK-6 closes. All items target submission. Priority sets the order of work within this task.
+
+| ID | Priority | Work | Status | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| T7-01 | P0 | Results hierarchy | Planned | Users can trace a result to a job requirement and an exact résumé excerpt. |
+| T7-02 | P0 | Revision comparison | Planned | Compare multiple edits, changed section order and restored originals with the exported revision. |
+| T7-03 | P0 | Professional PDFs | Planned | Verify text, pagination, multilingual output and visual rendering for every style in both workspaces. |
+| T7-04 | P0 | India job sourcing | Planned | Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples. |
+| T7-05 | P1 | Career guidance | Planned | Confirm each action maps to the selected role on desktop and mobile. |
+| T7-06 | P0 | Mobile experience | Planned | Verify touch use and browser zoom up to 200% with readable controls and no unintended page overflow. |
+| T7-07 | P0 | Accessibility | Planned | Complete sample to download using keyboard and record screen-reader and device results. |
+| T7-08 | P1 | Visual consistency | Planned | Review responsive screenshots including loading, empty, failure and populated states. |
+| T7-09 | P0 | Guided demonstration | Planned | Complete the no-key demonstration within 90 seconds from a running app. |
+| T7-10 | P0 | Usability study | Planned | Target at least 80% unaided completion. Record actual counts and limitations separately from scripted demos. |
+| T7-11 | P0 | Entry materials | Planned | Check reproducible startup, measured claims, attribution, fictional examples and signed-out links against the release revision. |
+| T7-12 | P0 | Release rehearsal | Planned | Record tested SHA, release artifacts, failures, retests and remaining decisions. Track publication and submission separately upon confirmation. |
+
+## Earlier delivery checkpoints
+
+**Project portfolio profile — Implemented locally.** Added the [portable project/contribution profile](../context/reference/CAREERLENS_PROJECT_PROFILE.md) with architecture, owned work, qualified metrics, résumé bullets and job-role mapping. Documentation checked against current source and recorded evidence; local/unpushed. No application change or new deployment/model validation is claimed.
+
 **Current authorized delivery — hosted AI and privacy.** All pending implementation, task/context updates and reports are packaged for `challenge/codex/testing` with Ganesh Paulbudhe as author and committer, based on fetched parent `81665ae`. See [handoff](active/TASK.md) for the delivery identifier and other-machine instructions. The batch has 124 passing Python tests, lint/type and Docker builds, with browser and live self-hosted AI evidence. Earlier local/unpushed notes are historical checkpoints. Public launch remains blocked on a monitored contact and pending actual-host/legal acceptance; live eligible Gemini remains unverified.
 
 **Privacy controls — Implemented locally, launch Partial.** Pre-upload notices and confirmation gates passed desktop/mobile cancellation, focus, error, edit and export checks. Live self-hosted review/rewrite and fictional-marker log/storage probes passed. Upload cleanup covers success/failure/timeout and incomplete-body interruption in regression tests. **Blocked:** monitored privacy contact not supplied. **Pending:** actual public-host logs/retention/backups, HTTPS, operator/legal review and live eligible Gemini acceptance. See [privacy evidence](../reports/2026-12-21-privacy-confirmations.md). Local/unpushed.

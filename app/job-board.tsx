@@ -18,7 +18,7 @@ export default function JobBoard({ onSelect, accessToken = '', wordCount }: { on
   const search = async () => {
     setLoading(true); setError('')
     try {
-      const response = await requests.fetch(`/api/jobs?query=${encodeURIComponent(query)}&source=${source}&limit=10`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, signal: AbortSignal.timeout(20000) })
+      const response = await requests.fetch('/api/jobs', { method: 'POST', body: JSON.stringify({query, source, limit: 10}), headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }, signal: AbortSignal.timeout(20000) })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail ?? 'Job search unavailable')
       setJobs(data.jobs); setSearched(true)

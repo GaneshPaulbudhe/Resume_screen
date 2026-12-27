@@ -52,6 +52,13 @@ class WorkspaceTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(main.app)
 
+    def authorize(self):
+        grant = self.client.post('/api/consent', json={
+            'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'})
+        self.assertEqual(grant.status_code, 200)
+        self.client.headers['X-CareerLens-Consent'] = grant.json()['token']
+        self.addCleanup(self.client.delete, '/api/consent')
+
     def test_edit_apply_and_pdf_match_and_undo(self):
         response = self.client.post('/api/workspace/analyze', json=INPUTS)
         self.assertEqual(response.status_code, 200, response.text)
@@ -111,6 +118,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_public_allowlist_and_sanitized_validation(self):
         with patch.dict(os.environ, {'CAREERLENS_PUBLIC': 'true'}):
+            self.authorize()
             for route in ['/api/export-pdf', '/api/rewrite-proposals', '/api/workspace/review', '/docs', '/openapi.json']:
                 self.assertEqual(self.client.post(route, json=INPUTS).status_code, 404)
             response = self.client.post('/api/workspace/analyze', json={**INPUTS, 'password': 'SECRET_MARKER'})
@@ -121,6 +129,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_public_without_key_runs_core_and_ignores_model_flags(self):
         with patch.dict(os.environ, {'CAREERLENS_PUBLIC': 'true', 'GEMINI_API_KEY': ''}), patch('main.semantic_matcher.analyze') as semantic, patch('main.review_locally') as reviewer:
+            self.authorize()
             response = self.client.post('/api/analyze', json={**INPUTS, 'useAI': True, 'useSemantic': True, 'useResearch': True, 'useEvidence': True})
             self.assertEqual(response.status_code, 200)
             semantic.assert_not_called()

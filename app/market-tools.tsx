@@ -10,7 +10,7 @@ type SalaryReport={comparison:string;reason?:string;note:string;location_note:st
 type CareerReport={available:boolean;reason?:string;note?:string;semantic_available?:boolean;roles?:CareerMatch[];experience_context?:{activity_excerpt_count:number;reported_tenure:string[];verified:boolean}}
 type Role={code:string;title:string}
 
-export default function MarketTools({resume,jobDescription,headers}:{resume:string;jobDescription:string;headers:Record<string,string>}) {
+export default function MarketTools({resume,jobDescription,headers}:{resume:string;jobDescription:string;headers:()=>Record<string,string>}) {
   const [references,setReferences]=useState<Reference[]>([])
   const [referenceId,setReferenceId]=useState('')
   const [custom,setCustom]=useState<Record<string,unknown>|null>(null)
@@ -32,7 +32,7 @@ export default function MarketTools({resume,jobDescription,headers}:{resume:stri
   const fileInput=useRef<HTMLInputElement>(null)
   const requests=usePrivateRequests()
   const request=async(url:string,body?:unknown)=>{
-    const response=await requests.fetch(url,{method:body?'POST':'GET',headers:{...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(90000)})
+    const response=await requests.fetch(url,{method:body?'POST':'GET',headers:{...headers(),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(90000)})
     const data=await response.json()
     if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:Array.isArray(data.detail)?data.detail.map((d:{msg:string})=>d.msg).join('; '):'Could not complete the request.')
     return data
@@ -57,13 +57,13 @@ export default function MarketTools({resume,jobDescription,headers}:{resume:stri
   }
   const findRoles=async()=>{
     setBusy('roles');setError('');setCurrentRole('');setCareer(null)
-    try{const data=await request('/api/career-roles?query='+encodeURIComponent(roleQuery));setRoles(data.roles);if(!data.roles.length)setError('No matching occupation in the catalog.')}
+    try{const data=await request('/api/career-roles',{query:roleQuery});setRoles(data.roles);if(!data.roles.length)setError('No matching occupation in the catalog.')}
     catch(e){setError(e instanceof Error?e.message:'Search failed')}
     finally{setBusy('')}
   }
   const findTargets=async()=>{
     setBusy('targets');setError('');setTargetRole('');setCareer(null)
-    try{const data=await request('/api/career-roles?query='+encodeURIComponent(targetQuery));setTargetRoles(data.roles);if(!data.roles.length)setError('No matching target occupation in the catalog.')}
+    try{const data=await request('/api/career-roles',{query:targetQuery});setTargetRoles(data.roles);if(!data.roles.length)setError('No matching target occupation in the catalog.')}
     catch(e){setError(e instanceof Error?e.message:'Search failed')}
     finally{setBusy('')}
   }

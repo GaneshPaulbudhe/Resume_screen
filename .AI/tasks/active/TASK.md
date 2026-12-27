@@ -1,5 +1,22 @@
 # Active task handoff
 
+**Current active task — [TASK-3 · making it legal](../TASK-3-plan.md)** · Partial
+
+Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Repeat the acceptance and rollback checks on protected staging before sharing a URL. The contact remains pending by request. No external deployment or push was made. Local preview uses port 3010. Earlier runtime notes below are historical.
+
+## Upcoming work
+
+Only TASK-3 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
+
+- [TASK-4 · Functional fixes and reliability](../TASK-4-plan.md) — Planned
+- [TASK-5 · Matching intelligence and career recommendations](../TASK-5-plan.md) — Planned
+- [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md) — Planned
+- [TASK-7 · Product polish and competition readiness](../TASK-7-plan.md) — Planned
+
+## Previous handoffs
+
+**Latest documentation — portable project profile.** Created [CareerLens project/contribution profile](../../context/reference/CAREERLENS_PROJECT_PROFILE.md) for copying into a project collection and tailoring résumés by job description. It records sole ownership by Ganesh Paulbudhe, technical implementation, qualified results, achievement bullets, role mapping and pinned evidence. Documentation-only verification completed; no app rebuild required. Local/unpushed after `b41a8d5`. Public hosting/privacy-contact and live eligible Gemini acceptance remain pending.
+
 **Current delivery — hosted AI and privacy publication.** The user authorized committing and pushing all current changes to `challenge/codex/testing` in `GaneshPaulbudhe/Resume_screen`. Fetched parent: `81665ae82b99df7c560b1ec62567f48df8ab8460`, with no remote divergence. Author and committer: Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>`. This batch includes hosted-mode gates, optional self-hosted document review/rewriting, isolated fictional Gemini demo, privacy page/notices/confirmations, configurable contact, bounded logs, the GraphSAGE import repair, regression checks and all three new verification reports/screenshots. Earlier local/unpushed notes describe their original checkpoints. Resolve this delivery with `git log -1 --format=%H -- .AI/tasks/active/TASK.md` and compare with `git ls-remote challenge refs/heads/codex/testing` to confirm remote publication.
 
 The source batch passed 124 Python tests, lint/type checks and Docker production builds. Reports record actual desktop/mobile edit/PDF flows, live self-hosted AI, no-key acceptance and storage/log probes; eligible live Gemini and actual public-host acceptance remain pending. A monitored privacy contact is still required before launch. This publication is not a public deployment or legal-compliance certification.

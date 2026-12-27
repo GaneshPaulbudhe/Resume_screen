@@ -1,41 +1,57 @@
 import Link from 'next/link'
+import { PolicyPage } from '@/components/policy-page'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Privacy and AI | CareerLens' }
 
 export default function PrivacyPage() {
   const candidate = process.env.PRIVACY_CONTACT_EMAIL?.trim() || ''
   const email = /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+$/i.test(candidate) ? candidate : ''
   const contactName = process.env.PRIVACY_CONTACT_NAME?.trim()
-  return <main className="mx-auto max-w-3xl space-y-7 px-5 py-12">
-    <Link href="/" className="text-sm underline">Back to CareerLens</Link>
-    <h1 className="theme-page-title text-3xl">Privacy and AI</h1>
-    <section className="space-y-2">
-      <h2 className="text-xl font-medium">Your documents</h2>
-      <p>CareerLens processes your résumé and job description on its server for skill matching, evidence checks, editing and exports. PDF extraction may use automatic OCR. A supplied PDF password is used for extraction. Share only documents you are allowed to use; remove unnecessary personal or sensitive information before uploading.</p>
-      <p>The app keeps work in the open browser tab and has no saved résumé history or account database. It does not save documents to browser local storage or cookies. Clear the session or reload to reset the tab. Downloaded files remain on your device until you delete them.</p>
-    </section>
-    <section className="space-y-2">
-      <h2 className="text-xl font-medium">Optional AI review and rewriting</h2>
-      <p>Each review or rewrite request asks for confirmation before sending résumé and job-description text to CareerLens’s self-hosted AI service. Real documents are not sent to Google Gemini. AI is optional for analysis, editing and downloads. Feedback can be inaccurate; review the source and any changes before exporting.</p>
-    </section>
-    <section className="space-y-2">
-      <h2 className="text-xl font-medium">Google Gemini</h2>
-      <p>The fictional AI demo sends a built-in sample to Google. General writing tips send a fixed topic. Both exclude your uploads, job description, edits and passwords. Google handles sample and tip requests under its own terms.</p>
-      <a href="https://ai.google.dev/gemini-api/terms" className="underline">Google Gemini API terms</a>
-    </section>
-    <section className="space-y-2">
-      <h2 className="text-xl font-medium">Temporary processing and service logs</h2>
-      <p>Requests, extracted text and generated files use server memory. Larger uploads may use temporary files. The supplied hosted Docker configuration keeps upload temporary files and frontend caches in memory-backed filesystems, without a document-history volume. Temporary uploads are closed after extraction. This is not a promise of immediate memory erasure: active requests, AI prompt caches, operating-system memory and your browser may retain data briefly.</p>
-      <p>Diagnostic logs can include timestamps, request paths, status codes, timings and errors. Application code does not intentionally log document bodies, PDF passwords or AI prompts. Logs are separate from document history. Hosting providers and network infrastructure may also process connection data. Actual hosting, log access, backups and retention must be reviewed before public launch.</p>
-    </section>
-    <section className="space-y-2">
-      <h2 className="text-xl font-medium">Your choices</h2>
-      <p>You can cancel before sending, skip AI, use fictional examples, or clear your session. Clearing the tab does not recall requests already sent or immediately stop server processing. Do not include a résumé or sensitive details in a privacy enquiry.</p>
-    </section>
-    <section className="space-y-2" id="contact">
-      <h2 className="text-xl font-medium">Privacy contact</h2>
-      {email ? <p>For privacy questions, access or correction enquiries, or to report a concern, contact {contactName ? `${contactName}: ` : ''}<a className="underline break-all" href={`mailto:${email}`}>{email}</a>. Include the approximate request time and issue; avoid sending the document itself.</p>
-        : <p role="status">The privacy contact is not configured yet. Public launch is pending a monitored contact address.</p>}
-    </section>
-  </main>
+  const hosted = process.env.CAREERLENS_PUBLIC === 'true'
+
+  return (
+    <PolicyPage path="/privacy">
+      <section className="theme-panel p-5">
+        <h2>Before you share a document</h2>
+        <p>CareerLens is a free résumé tool operated from India. Use a fictional example or a document you have permission to share. Remove unnecessary contact details, government IDs, banking and health information, references and confidential employer material first.</p>
+        <p>Read the <Link href="/terms">terms of use</Link> or <a href="#contact">contact the operator</a> before submitting personal information.</p>
+      </section>
+      <section>
+        <h2>What the server receives</h2>
+        <p>When you submit a résumé and job description, the server reads their contents, including any personal details you leave in them. It compares skills and qualifications, identifies supporting passages, checks your edits and produces the files you request. These actions can send the text, edits and layout choices back to the server.</p>
+        <p>PDF extraction may use automatic optical character recognition (OCR) on scanned pages. {hosted
+          ? 'Upload an unlocked copy. Never include a password in your document or message.'
+          : 'If you supply a PDF password in this private workspace, the server uses it for extraction.'}</p>
+        <p>Job and role searches send keywords to CareerLens. The server filters job feeds and occupation records. Career suggestions use résumé text and selected roles. Salary comparisons use the offer or job text, experience, city, compensation basis and selected or imported benchmark.</p>
+      </section>
+      <section>
+        <h2>Who processes your information</h2>
+        <p>The CareerLens server runs document analysis and OCR. If available, detailed review and rewriting each ask permission to send résumé and job text to the self-hosted AI service. You can skip both, edit and export. CareerLens keeps uploads out of its model training and Google Gemini requests.</p>
+        <p>{hosted ? 'Google Gemini is disabled on this preview.' : 'When enabled, Gemini receives a fixed writing topic or a built-in fictional example.'} When job feeds are enabled, CareerLens filters listings on the server without sending your search or résumé to the boards. Following external links opens services with their own policies. <Link href="/ai-transparency">Learn how AI works</Link>.</p>
+        <p>Hosting and network providers may process connection details, including IP address, request path, timing and device information, and may handle request content where they terminate encrypted connections. Processing locations may include countries outside India. Hosting locations, backup practices and provider retention periods are pending confirmation for the public preview.</p>
+      </section>
+      <section>
+        <h2>Storage and retention</h2>
+        <p>Your work stays in the open tab without a saved résumé history. CareerLens keeps documents out of browser cookies and local storage. Clearing or reloading resets the workspace. You control copies you download, print or email.</p>
+        <p>The server uses memory for analysis and export. Larger uploads can use temporary files that close after extraction. Server memory, browser memory and AI caches can retain content while resources are released.</p>
+        <p>Operational logs may include times, request paths, statuses, errors and processing durations. The hosted application limits requests using short-lived network counters. Avoid putting personal details in search terms. Support correspondence stays in the receiving mailbox under its own retention settings.</p>
+      </section>
+      <section>
+        <h2>Permission and withdrawal</h2>
+        {hosted && <p>Document processing requires adult confirmation and permission. The server keeps a temporary permission record in memory for this tab, including the notice version. Permission expires after 30 minutes. Use Analyze to renew it.</p>}
+        <p>Cancel before sending or select <strong>Clear session</strong> to withdraw permission for future requests from this tab. {hosted && 'The browser requests withdrawal from the server. If that request fails, the permission expires automatically. '}Closing or reloading the tab clears the browser’s permission. Requests already sent may finish.</p>
+      </section>
+      <section id="contact" className="theme-panel scroll-mt-6 p-5">
+        <h2>Privacy contact and complaints</h2>
+        {email ? (
+          <p>For privacy questions, complaints or security reports, contact {contactName ? <strong>{contactName}</strong> : 'the CareerLens operator'} at <a href={`mailto:${email}`}>{email}</a>.</p>
+        ) : (
+          <p role="status">The privacy contact is not configured yet. Public launch is pending a monitored contact address. Please use fictional examples until it is available.</p>
+        )}
+        <p>For access, correction, deletion or withdrawal requests, describe the action you want, the approximate time and time zone, and the feature used. The operator may need to verify the request and may be unable to recover temporary work once cleared.</p>
+        <p>For a security concern, report what happened and where. Omit résumés, passwords, access tokens and other people’s data. If someone else’s information appears, stop using the affected feature and report it privately.</p>
+      </section>
+    </PolicyPage>
+  )
 }

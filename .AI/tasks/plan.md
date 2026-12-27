@@ -1,5 +1,28 @@
 # CareerLens challenge plan
 
+**Current active task — [TASK-3 · making it legal](TASK-3-plan.md).** Partial. Review the [inventory and local checks](../reports/2026-12-27-launch-review.md) with the operator. Verify the selected host and close outstanding rights, contact and legal questions before sharing the competition URL.
+
+## Sequential delivery
+
+Work on one numbered task at a time in order from TASK-3 through TASK-7. This order supersedes earlier suggestions to run these work packages concurrently.
+
+- [TASK-4 · Functional fixes and reliability](TASK-4-plan.md) — Planned
+- [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md) — Planned
+- [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md) — Planned
+- [TASK-7 · Product polish and competition readiness](TASK-7-plan.md) — Planned
+
+- Keep the current task active through coding, handoff, verification and retests. Partial or Blocked work stays with the current task. Record the cause and next action.
+- Close a task when its acceptance checks are resolved and a dated report records the evidence. Record any owner-approved scope change explicitly. Update the checklist and register together.
+- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-7 record final readiness.
+- Use the CPU machine for development, tests and mock scenarios. Verify live models on the GPU laptop at the same commit and record hosted checks separately. Follow the [two-machine workflow](#two-machine-workflow).
+- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 repeats those checks on the polished release candidate as part of its own acceptance.
+
+The four queued tasks total an estimated 13–20 focused engineering days. External review, provider access, hosting and TASK-3 are additional.
+
+## Earlier delivery checkpoints
+
+**Portfolio documentation complete locally.** The [standalone project profile](../context/reference/CAREERLENS_PROJECT_PROFILE.md) captures project ownership, implementation, measured evidence and role-specific résumé bullets for a project collection. Existing release criteria and validation limits remain unchanged; no publication requested for this addition.
+
 **Authorized testing-branch delivery — hosted AI and privacy.** The complete current batch is prepared for `challenge/codex/testing` on fetched parent `81665ae`. [Active handoff](active/TASK.md) maps the containing commit, cross-machine pull/startup and evidence. Source verification passed 124 Python tests, lint/type and Docker builds; reports distinguish real self-hosted inference from mocked Gemini acceptance. Historical local/unpushed entries retain their checkpoint meaning. Contact configuration, public-host acceptance and applicable operator/legal review remain launch requirements.
 
 **Privacy confirmation follow-up — Implemented locally / public launch Partial.** Pre-upload notices, initial document-processing acknowledgement, separate AI review/rewrite confirmations and provider-specific fictional-demo confirmations are in both Docker previews. Runtime contact configuration is ready but awaits a monitored address. Docker logs now rotate by size. [Privacy audit](../reports/2026-12-21-privacy-confirmations.md) separates successful local storage/log checks from unverified host infrastructure and legal readiness. Do not treat UI acknowledgement as a durable consent register or compliance certificate.

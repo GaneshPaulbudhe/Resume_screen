@@ -33,6 +33,10 @@ def run(args):
         assert 'no-store' in response.headers.get('cache-control', ''), path
         return response
 
+    post('/api/workspace/analyze', expected=403, json=inputs)
+    grant = post('/api/consent', json={'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'})
+    token = grant.json()['token']
+    session.headers['X-CareerLens-Consent'] = token
     post('/api/workspace/analyze', json=inputs)
     post('/api/workspace/export', json=inputs)
     results['analysis_export_no_store'] = True
@@ -47,19 +51,26 @@ def run(args):
     response = post('/api/workspace/extract', files={'file': (marker + '.pdf', pdf, 'application/pdf')})
     assert marker in response.json()['text']
     bad_pdf = b'%PDF-1.7\n' + marker.encode() + b'x' * (1200 * 1024)
-    post('/api/workspace/extract', expected=400, files={'file': (marker + '.pdf', bad_pdf, 'application/pdf')}, data={'pdfPassword': marker})
+    post('/api/workspace/extract', expected=400, files={'file': (marker + '.pdf', bad_pdf, 'application/pdf')})
+    post('/api/workspace/extract', expected=422, files={'file': (marker + '.pdf', pdf, 'application/pdf')}, data={'pdfPassword': marker})
     post('/api/workspace/analyze', expected=422, json={**inputs, 'unexpected': marker})
     results['spooled_upload_success_and_parser_failure'] = True
     results['validation_failure'] = True
     if args.ai:
-        post('/api/workspace/review', json=inputs)
-        post('/api/rewrite-proposals', json=inputs)
+        post('/api/workspace/review', json=inputs, headers={'X-CareerLens-Action': 'review'})
+        post('/api/rewrite-proposals', json=inputs, headers={'X-CareerLens-Action': 'rewrite'})
         results['real_document_ai_calls'] = True
+    assert session.delete(args.url.rstrip('/') + '/api/consent', timeout=15).status_code == 204
+    post('/api/workspace/analyze', expected=403, json=inputs)
+    results['permission_required_and_revocable'] = True
 
     # Count matching bytes only. Never emit raw logs or uploaded document text.
     logs = {}
     configurations = {}
-    for name in (args.backend, args.frontend, args.model):
+    services = [args.backend, args.frontend]
+    if args.ai:
+        services.append(args.model)
+    for name in services:
         inspected = json.loads(docker('inspect', name))[0]
         config = inspected['HostConfig']
         configurations[name] = {
@@ -68,7 +79,9 @@ def run(args):
             'mounts': [{'destination': mount['Destination'], 'type': mount['Type'], 'writable': mount['RW']} for mount in inspected['Mounts']],
         }
         logged = subprocess.run(['docker', 'logs', name], capture_output=True, timeout=60, check=True)
-        logs[name] = (logged.stdout + logged.stderr).count(marker.encode())
+        log_bytes = logged.stdout + logged.stderr
+        assert token.encode() not in log_bytes, 'Permission token appeared in diagnostic logs'
+        logs[name] = log_bytes.count(marker.encode())
     assert not any(logs.values()), 'Fictional marker appeared in diagnostic logs'
     results['document_marker_log_matches'] = logs
 
@@ -79,11 +92,12 @@ print(json.dumps({'tmp_entries':len(list(root.iterdir())),
     results['backend_temporary_storage'] = json.loads(docker('exec', args.backend, 'python', '-c', probe))
     assert results['backend_temporary_storage']['tmp_entries'] == 0
     assert results['backend_temporary_storage']['deleted_tmp_open_descriptors'] == 0
-    # Scope: model volume, GPU kernel cache and temporary files, not host backups.
-    scan = r'for cache in /root/.ollama /root/.nv /tmp; do if [ -d "$cache" ]; then find "$cache" -type f -exec grep -a -l -F "$1" {} \;; fi; done'
-    matched = docker('exec', args.model, 'sh', '-c', scan, 'probe', marker)
-    assert not matched.strip(), 'Fictional marker found in the AI cache volume'
-    results['ai_volume_and_runtime_cache_marker_matches'] = 0
+    if args.ai:
+        # Scope: model volume, GPU kernel cache and temporary files, not host backups.
+        scan = r'for cache in /root/.ollama /root/.nv /tmp; do if [ -d "$cache" ]; then find "$cache" -type f -exec grep -a -l -F "$1" {} \;; fi; done'
+        matched = docker('exec', args.model, 'sh', '-c', scan, 'probe', marker)
+        assert not matched.strip(), 'Fictional marker found in the AI cache volume'
+        results['ai_volume_and_runtime_cache_marker_matches'] = 0
     policy = session.get(args.url.rstrip('/') + '/privacy', timeout=20)
     policy.raise_for_status()
     results['privacy_contact_configured'] = bool(re.search(r'href="mailto:', policy.text))

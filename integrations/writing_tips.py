@@ -17,6 +17,8 @@ _calls = []
 
 
 def tip_status():
+    if os.getenv("CAREERLENS_PUBLIC") == "true":
+        return False
     return bool(os.getenv('GEMINI_API_KEY') and os.getenv('GEMINI_MODEL') and
                 os.getenv('GEMINI_FREE_TIER_CONFIRMED') == 'true' and
                 os.getenv('GEMINI_ELIGIBILITY_CONFIRMED') == 'true')

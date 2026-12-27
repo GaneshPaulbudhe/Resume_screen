@@ -1,10 +1,22 @@
 # Context index
 
-Open the [active task](../tasks/active/TASK.md) after this page. Read only the context relevant to the work.
+**Current active task — [TASK-3 · making it legal](../tasks/TASK-3-plan.md).** Partial. Read the [launch review](../reports/2026-12-27-launch-review.md) and [active handoff](../tasks/active/TASK.md) for the next action and dependencies.
+
+## Planned queue
+
+Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
+
+- [TASK-4 · Functional fixes and reliability](../tasks/TASK-4-plan.md) — Planned
+- [TASK-5 · Matching intelligence and career recommendations](../tasks/TASK-5-plan.md) — Planned
+- [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md) — Planned
+- [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md) — Planned
+
+## Context pages
 
 | File | Use |
 | --- | --- |
 | [Product and MVP](product-and-mvp.md) | Audience, purpose, and product scope |
+| [CareerLens project and contribution profile](reference/CAREERLENS_PROJECT_PROFILE.md) | Standalone portfolio/resume source with ownership, architecture, verified metrics, role mapping and achievement bullets |
 | [Pipeline and architecture](pipeline-and-architecture.md) | Request flow, analysis layers, and data boundaries |
 | [Codebase and runtime](codebase-and-runtime.md) | Where code lives, how to start it, and what was observed |
 | [Current capabilities](WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md) | User-visible features and optional components |

@@ -151,6 +151,8 @@ async def extract(file: UploadFile = File(...), pdfPassword: str = Form('')):
             raise HTTPException(413, 'PDF files must be 5 MB or smaller.')
         if not (file.filename or '').lower().endswith('.pdf') or not content.lstrip().startswith(b'%PDF-'):
             raise HTTPException(422, 'Choose a readable PDF file.')
+        if pdfPassword and os.getenv('CAREERLENS_PUBLIC') == 'true':
+            raise HTTPException(422, 'Upload an unlocked PDF without a password.')
         if len(pdfPassword) > 200:
             raise HTTPException(422, 'PDF password is too long.')
         return await asyncio.to_thread(parse_guest_pdf, content, pdfPassword)

@@ -2,6 +2,7 @@
 import { ThemedSelect } from '@/components/ui/themed-select'
 import { pdfProblem } from '../lib/request-errors'
 import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
+import { MatchSummaries, type SummaryData } from '@/components/match-summaries'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { RequestProgress } from '@/components/request-progress'
@@ -29,7 +30,7 @@ type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: st
 type GraphNode = { id: string; type: string; weight: number }
 type GraphEdge = { source: string; target: string; weight: number }
 type GraphData = { resume_graph: { nodes: GraphNode[]; edges: GraphEdge[] }; jd_graph: { nodes: GraphNode[]; edges: GraphEdge[] } } | null
-type DetailedResults = {
+type DetailedResults = SummaryData & {
   matching?: { graph_similarity: number; skill_overlap: string[]; missing_skills: string[]; match_score: number | null }
   bias_detection?: { bias_detected: boolean; bias_types: string[]; flags: { type: string; phrase: string }[]; note: string }
   graph_analysis?: NonNullable<GraphData>
@@ -716,7 +717,11 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                 </div>
               </div>
 
-              {detailedResults?.requirements && (
+              {detailedResults?.evidence_summary && detailedResults.qualification_summary ? (
+                <MatchSummaries data={detailedResults}>
+                  <button onClick={() => navigate('optimize')} className="metallic-button px-5 py-3 text-sm">Review edits and export</button>
+                </MatchSummaries>
+              ) : detailedResults?.requirements && (
                 <section className="theme-panel space-y-4 rounded-lg border border-neutral-200 p-5">
                   <h3 className="font-medium">Qualification Evidence</h3>
                   <p className="text-sm text-neutral-500">Open a requirement to see the job wording and resume excerpts. The headline score counts recognized skills individually.</p>

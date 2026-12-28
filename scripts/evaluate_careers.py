@@ -29,6 +29,16 @@ def baseline(resume):
                       for i in sorted(range(len(scores)), key=lambda i: (-scores[i], profiles[i]['code']))[:5]]}
 
 
+def metrics(rows):
+    return {'cases': len(rows), 'family_hit_at_1': sum(r['family_rank'] == 1 for r in rows),
+            'family_hit_at_5': sum(r['family_rank'] is not None for r in rows),
+            'family_mrr_at_5': round(sum(1 / r['family_rank'] if r['family_rank'] else 0 for r in rows) / len(rows), 4),
+            'target_hit_at_1': sum(r['target_role_rank'] == 1 for r in rows),
+            'target_hit_at_5': sum(r['target_role_rank'] is not None for r in rows),
+            'target_mrr_at_5': round(sum(1 / r['target_role_rank'] if r['target_role_rank'] else 0 for r in rows) / len(rows), 4),
+            'median_seconds': round(statistics.median(r['seconds'] for r in rows), 3)}
+
+
 def measure(cases, method):
     rows = []
     for case in cases:
@@ -39,12 +49,7 @@ def measure(cases, method):
         exact = next((i + 1 for i, role in enumerate(roles) if role['code'] == case['target_code']), None)
         rows.append({'id': case['id'], 'family_rank': rank, 'target_role_rank': exact, 'seconds': round(time.perf_counter() - start, 3),
                      'roles': [{'code': r['code'], 'role': r['role']} for r in roles]})
-    return {'cases': len(rows), 'family_hit_at_1': sum(r['family_rank'] == 1 for r in rows),
-            'family_hit_at_5': sum(r['family_rank'] is not None for r in rows),
-            'family_mrr_at_5': round(sum(1 / r['family_rank'] if r['family_rank'] else 0 for r in rows) / len(rows), 4),
-            'target_hit_at_1': sum(r['target_role_rank'] == 1 for r in rows),
-            'target_hit_at_5': sum(r['target_role_rank'] is not None for r in rows),
-            'median_seconds': round(statistics.median(r['seconds'] for r in rows), 3), 'rows': rows}
+    return {**metrics(rows), 'original_12': metrics(rows[:12]), 'rows': rows}
 
 
 def invariants(cases):
@@ -71,8 +76,12 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('tmp/career-evaluation.json'))
     args = parser.parse_args()
     fixture = json.loads(Path('evaluation/career_cases.json').read_text(encoding='utf-8'))
-    _, _, metadata = load_profiles()
-    source_files = ['ml/career_matching.py', 'ml/career_evidence.py', 'scripts/evaluate_careers.py',
+    profiles, _, metadata = load_profiles()
+    codes = {p['code'] for p in profiles}
+    if any(c['target_code'] not in codes or c['target_code'].split('.')[0] not in c['families']
+           for c in fixture['cases']):
+        raise ValueError('Review target occupation codes and families before evaluation.')
+    source_files = ['ml/career_matching.py', 'ml/career_evidence.py', 'ml/skills.py', 'scripts/evaluate_careers.py',
                     'evaluation/career_cases.json', 'tests/test_career_matching.py']
     result = {'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
               'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),

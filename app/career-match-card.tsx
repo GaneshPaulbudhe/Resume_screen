@@ -9,6 +9,9 @@ export type CareerMatch = {
   essential_count: number; matched_essential_count: number
   applied_essential_count?: number; mentioned_essential_count?: number
   learning_skills?: CareerSkill[]; explanation?: string[]
+  development_path?: (Pick<CareerSkill, 'name' | 'uri' | 'priority' | 'status'> & {
+    practice: string; artifact: string
+  })[]
 }
 
 export default function CareerMatchCard({ role, semantic }: { role: CareerMatch; semantic: boolean }) {
@@ -23,6 +26,18 @@ export default function CareerMatchCard({ role, semantic }: { role: CareerMatch;
       {skill.evidence.map((quote, i) => <blockquote key={i} className="theme-evidence border-l-2 pl-3 text-neutral-600 mt-1 break-words">{quote}</blockquote>)}
     </div>) : <p className="mt-2 text-neutral-500">No direct taxonomy skill matches; inspect the role before pursuing it.</p>}
     <a href={`https://esco.ec.europa.eu/en/classification/occupation?uri=${encodeURIComponent(role.source_uri)}`} target="_blank" rel="noopener noreferrer" className="block underline mt-3">Occupation requirements source</a>
+    {!!role.development_path?.length && <section className="theme-inset mt-4 rounded-xl p-4">
+      <h4 className="font-medium">What to practise next</h4>
+      <p className="mt-1 text-xs text-neutral-600">Future exercises only. Describe completed work accurately and check any required qualifications.</p>
+      <ol className="mt-3 list-decimal space-y-4 pl-5">
+        {role.development_path.map(step => <li key={step.uri}>
+          <a href={`https://esco.ec.europa.eu/en/classification/skill?uri=${encodeURIComponent(step.uri)}`} target="_blank" rel="noopener noreferrer" className="underline break-words">{step.name}</a>
+          <span className="text-neutral-600"> · {step.priority}</span>
+          <p className="mt-1">{step.practice}</p>
+          <p className="mt-1 text-neutral-600">Evidence to prepare: {step.artifact}</p>
+        </li>)}
+      </ol>
+    </section>}
     <h4 className="mt-4 font-medium">Requirements to verify or develop</h4>
     {role.development.length ? <ul className="list-disc pl-5 mt-2 space-y-1">{role.development.map(skill => <li key={skill.uri}>{skill.name}{skill.status === 'learning' ? ' · learning only' : ''}</li>)}</ul> : <p className="mt-2">Each essential skill has a source mention or activity. Confirm depth, tenure and credentials separately.</p>}
     {!!role.learning_skills?.length && <details className="mt-4">

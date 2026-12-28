@@ -26,7 +26,7 @@ Let users see how their reviewed résumé will look before downloading it. Exten
 - [ ] **T8-06 · Document fidelity (P0)** · Preserve selectable text, consistent A4 margins, heading placement, bullets, reading order, Unicode and Devanagari support. Keep headings with their following content. Reflow long lines and avoid blank trailing pages.
   - **Verify** · Compare normalized extracted text with the approved revision and inspect rendered pages for every style, including long names, URLs, short and multipage documents, unsupported glyphs and the page limit.
 
-- [ ] **T8-07 · Cross-workspace acceptance (P0)** · Exercise the complete sample, edit, preview, undo, reorder, download and clear flow on both hosted and private builds without an API key. Include guest and main routes.
+- [ ] **T8-07 · Cross-workspace acceptance (P0)** · Exercise the complete sample, edit, preview, undo, reorder, download and clear flow locally on both hosted and private builds without an API key. [TASK-10](TASK-10-plan.md) repeats the export check over deployed HTTPS. Include guest and main routes.
   - **Verify** · Record browser checks at 320, 390, 768, 1024 and 1440 px, keyboard navigation, 200% zoom, preview errors and downloaded file inspection.
 
 ## Gallery

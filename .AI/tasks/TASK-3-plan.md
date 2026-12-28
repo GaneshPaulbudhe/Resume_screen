@@ -31,11 +31,12 @@ The [local privacy audit](../reports/2026-12-21-privacy-confirmations.md) covers
 - [x] Remove hosted PDF password submission from both interfaces and reject credentials on the server. Explain how to supply an unlocked copy. Preserve OCR. Warn about sensitive and third-party details. Evaluate optional browser redaction through final export.
 - [x] Keep user documents on self-hosted inference. Keep Gemini disabled pending [provider eligibility review](https://ai.google.dev/gemini-api/terms) covering age, geography and use. Restrict any activation to fixed topics and server-owned fictional examples.
 
-## 3. Verify hosting and operations
+## 3. Prepare hosting and operations
 
-- [ ] Select a host and verify processing regions, subprocessors, HTTPS, private API and model networking, secret management and access controls. Check ingress, caches, backups, swap, crash reports and log retention. Keep sensitive searches out of URLs and document content out of logs.
-- [ ] Verify proxy-aware rate limits, shared quotas, concurrent OCR and AI limits, upload isolation, timeouts, cost alerts and dependency updates. Document incident triage, notification, shutdown and rollback. Rehearse with fictional data.
-- [ ] On protected staging, test desktop and mobile sample and upload flows through editing and PDF export with Gemini disabled. Check cancellation, missing or withdrawn consent, encrypted PDFs, scanned pages, interrupted requests, session isolation and cleanup. Repeat the marker audit across host and service logs.
+- [ ] Select the provider, review terms, regions, subprocessors, support access, retention, backups and costs. Define HTTPS, private networking, secret handling, ingress and logging requirements before provisioning.
+- [ ] Configure access restrictions, isolation, rate and resource limits, timeouts, updates, telemetry and cost alerts. Test locally where possible and prepare the incident, shutdown and rollback procedures.
+
+The real infrastructure audit, deployed permission and upload tests, log tracing and operational rehearsals are tracked in [TASK-10](TASK-10-plan.md). These do not block local completion. Outstanding operator decisions and safeguards still block public access.
 
 ## Completion evidence
 

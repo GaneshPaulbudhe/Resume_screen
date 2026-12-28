@@ -1,20 +1,19 @@
 # Active task handoff
 
-**Current active task · [TASK-4 · Functional fixes and reliability](../TASK-4-plan.md)** · Partial. See [verification and retests](../../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../../reports/2026-12-27-launch-review.md) remain open and block public release.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
-Next, repeat the regression suite on the pinned release revision with separate request windows for hosted tests. The local hosted preview uses port 3010.
+Next, establish the local Task 6 baseline using the same fictional fixtures across profiles. No performance run has started. Real-host checks remain in Task 10.
 
-**Parked TASK-3.** Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Repeat the acceptance and rollback checks on protected staging before sharing a URL. The contact remains pending by request. No external deployment or push was made. Local preview uses port 3010. Earlier runtime notes below are historical.
+**Parked TASK-3.** Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Task 10 covers protected acceptance and rollback before sharing a URL. The contact remains pending by request. No external deployment is recorded. Earlier runtime notes below are historical.
 
 ## Upcoming work
 
-Only TASK-4 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
+Only TASK-6 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
 
-- [TASK-5 · Matching intelligence and career recommendations](../TASK-5-plan.md) — Planned
-- [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](../TASK-7-plan.md) — Planned
 - [TASK-8 · Résumé template studio](../TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](../TASK-9-plan.md) · Planned
+- [TASK-10 · Post-deployment verification](../TASK-10-plan.md) · Planned after protected deployment
 
 ## Previous handoffs
 

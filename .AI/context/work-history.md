@@ -1,5 +1,17 @@
 # Work history
 
+### 28 December 2026 · Task 5 AI review
+
+The owner requested two GPT-6.2 Sol reviewers at medium effort. [AI ratings and scoring](../reports/2026-12-28-ai-review.md) complete the revised fictional exercise. Task 6 is next. No human validation is claimed.
+
+### 28 December 2026 · Task 5
+
+Started by owner request. Implemented separate skill and qualification evidence, domain duration checks, career retrieval and practice suggestions. [Local checks](../reports/2026-12-28-matching.md) passed. Two offline reviewer packs and a conflict form are ready. Actual ratings remain pending.
+
+### 28 December 2026 · Post-deployment checks
+
+Consolidated real-host acceptance from Tasks 3–9 and earlier UX-07 and CL-15 in [Task 10](../tasks/TASK-10-plan.md). Task 4 remains active for local pinned-revision checks. No deployment or live acceptance was performed.
+
 ### 27 December 2026 · Template and Results plans
 
 Scheduled [four résumé designs](../tasks/TASK-8-plan.md) and an [overview-first Results page](../tasks/TASK-9-plan.md). Moved overlapping Task 7 checks and the final rehearsal to their new owners. Task 4 remains active. These are plans only.

@@ -119,6 +119,8 @@ async def analyze(request: Revision):
     result = await asyncio.to_thread(engine.analyze_resume_jd_pair, text, request.jobDescription)
     # Return only this request's data. No shared results, cookies, tokens containing text, or history.
     return {'resume': text, 'sourceResume': request.resume, 'coverage': result['analysis']['atsScore'],
+            'evidence_summary': result['detailed_results']['evidence_summary'],
+            'qualification_summary': result['detailed_results']['qualification_summary'],
             'requirements': result['detailed_results']['requirements'], 'proposals': proposals(text),
             'templates': [{'id': key, 'label': val['label']} for key, val in TEMPLATES.items()],
             'bullets': [{'line': i+1, 'original': line} for i, line in enumerate(text.splitlines())

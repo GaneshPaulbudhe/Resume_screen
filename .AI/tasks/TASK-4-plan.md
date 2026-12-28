@@ -1,6 +1,6 @@
 # TASK-4 — Functional fixes and reliability
 
-**Current active task · Partial** · [Verification and retests](../reports/2026-12-27-workspace-reliability.md). Owner requested work while TASK-3 remains a launch gate.
+**Parked · Partial** · [Verification and retests](../reports/2026-12-27-workspace-reliability.md). Owner moved on to Task 5. The pinned-build retest remains open.
 
 Protect the last usable document through failed operations in both workspaces. Extend UX-01 through UX-05 and CL-11 through CL-13. Start with the [existing browser evidence](../reports/2026-12-21-performance-implementation.md).
 
@@ -42,7 +42,7 @@ Protect the last usable document through failed operations in both workspaces. E
 
 Reproduce each suspected issue before changing its implementation. Start with the guest PDF handler, which previously cleared the résumé before extraction succeeded. Capture the expected state before each test and compare it after failure. Explicit Clear session always wins over restoring previous work.
 
-Run CPU and mocked tests first. On the verification laptop repeat real scanned PDF extraction and cold and warm AI review and rewriting. Include the no-key guest smoke flow and inspect the downloaded PDF.
+Run the pinned revision locally, including the Docker hosted configuration. The external regression run and shared proxy check belong to [TASK-10](TASK-10-plan.md) and do not block T4-10. Run CPU and mocked tests first. On the verification laptop repeat real scanned PDF extraction and cold and warm AI review and rewriting. Include the no-key guest smoke flow and inspect the downloaded PDF.
 
 ## Handoff
 

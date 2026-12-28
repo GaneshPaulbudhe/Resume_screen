@@ -1,8 +1,8 @@
 # TASK-6 — Performance, scalability and deployment readiness
 
-**Planned** · Queued after [TASK-5](TASK-5-plan.md) · Estimated 3–5 focused development days excluding external dependencies.
+**Current active task · Planned** · Follows [TASK-5](TASK-5-plan.md) · Estimated 3–5 focused development days excluding external dependencies.
 
-Measure the complete workflow on the host selected under Task 3. Extend UX-07 and CL-15 using [local performance results](../reports/2026-12-21-performance-implementation.md) and the [guest runbook](../../deploy/GUEST-APP.md). Task 3 establishes hosting safeguards. This task verifies capacity and reproducibility after reliability and matching changes.
+Measure the complete workflow locally using production settings. [TASK-10](TASK-10-plan.md) owns all real-host measurements, external HTTPS, provider alerts and staging rollback. Extend UX-07 and CL-15 using [local performance results](../reports/2026-12-21-performance-implementation.md) and the [guest runbook](../../deploy/GUEST-APP.md). Task 3 establishes hosting safeguards. This task verifies capacity and reproducibility after reliability and matching changes.
 
 **Main components** — Next.js rendering and request clients, FastAPI analysis and workers, requirements, Docker Compose and deployment scripts.
 
@@ -23,20 +23,20 @@ Measure the complete workflow on the host selected under Task 3. Extend UX-07 an
 - [ ] **T6-05 · AI workload (P0)** — Measure bounded inference, queue waits, timeout handling and overload feedback. Account for server work after client cancellation.
   - **Verify** — Record live cold and warm latency, resource use and baseline responsiveness during inference.
 
-- [ ] **T6-06 · Concurrent workflows (P0)** — Run the load matrix below on controlled infrastructure with synthetic documents and independent sessions.
+- [ ] **T6-06 · Concurrent workflows (P0)** — Run the load matrix below in a controlled local environment with synthetic documents and independent sessions.
   - **Verify** — Report capacity, saturation, recovery and resource cleanup. Confirm session isolation.
 
 - [ ] **T6-07 · Reproducible dependencies (P0)** — Lock tested Python dependency sets by supported runtime and CPU/model variant. Retain npm lockfile and verify fresh Docker builds.
   - **Verify** — Clean checkout runs core analysis, edit and export without credentials or model downloads. Verify optional overlays separately.
 
 - [ ] **T6-08 · Host suitability (P0)** — Check Task 3’s selected host against the complete workload, regional processing, HTTPS, runtime support, quotas and costs. Compare Amplify with a separate backend, Mumbai containers and eligible alternatives if capacity falls short.
-  - **Verify** — Record host decision, verified costs and limits. Escalate any budget or provider change for owner review.
+  - **Verify** — Record host decision, published costs, quotas and assumptions. Escalate any budget or provider change for owner review.
 
 - [ ] **T6-09 · Monitoring (P0)** — Capture approved aggregate operation timings, health, errors, resource use and capacity alerts. Follow Task 3 retention rules.
-  - **Verify** — Trigger test alerts and inspect telemetry for fictional markers, document text, search terms and credentials.
+  - **Verify** — Trigger local test alerts and inspect local telemetry for fictional markers, document text, search terms and credentials.
 
-- [ ] **T6-10 · Deployment rehearsal (P0)** — Use a protected staging revision. Rehearse restart, health checks, network isolation, worker cleanup, failure recovery and rollback to retained images.
-  - **Verify** — Record revision and image identifiers, external HTTPS verification and successful smoke tests before and after rollback.
+- [ ] **T6-10 · Local deployment rehearsal (P0)** — Use the local Docker build. Rehearse restart, health checks, network isolation, worker cleanup, failure recovery and rollback to retained images.
+  - **Verify** — Record revision and image identifiers, local health and successful smoke tests before and after rollback.
 
 ## Measurement and acceptance
 
@@ -51,7 +51,7 @@ Measure the complete workflow on the host selected under Task 3. Extend UX-07 an
 
 Use 1, 5, 10, 25 and 50 concurrent users in ascending order. Exercise text analysis first, then mixed editing, OCR, export and bounded optional AI. Warm each level for one minute and measure for five. Stop escalation on resource exhaustion, failed health checks, isolation failures or budget limits. Verify recovery before resuming. Report intentional capacity rejections separately from unexpected errors. Publish the highest sustained level meeting the targets without capacity rejections or unexpected failures.
 
-Record physical Android and iOS checks, actual cellular conditions, host cold starts and lab simulations separately. Keep field metrics pending until real observations exist. Supply Task 7 with the exact repeatable release checks.
+Record local device and simulated runs separately. Supply the repeatable matrix to Task 10 for actual host cold starts, cellular tests and field observations.
 
 ## Handoff
 

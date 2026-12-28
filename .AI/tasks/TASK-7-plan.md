@@ -7,7 +7,7 @@ Prepare the comparison, India-focused job discovery, career cards and demonstrat
 ## Work transferred to later tasks
 
 - T7-03 is covered by [TASK-8](TASK-8-plan.md), including PDF preview and mobile checks.
-- T7-01, T7-10 and T7-12 are covered by [TASK-9](TASK-9-plan.md), including Results hierarchy, the first-time study and final rehearsal. These checks gate release after TASK-9.
+- T7-01, T7-10 and T7-12 are covered by [TASK-9](TASK-9-plan.md), including Results hierarchy, the first-time study and local rehearsal. [TASK-10](TASK-10-plan.md) owns the external walkthrough, signed-out link checks and live release verification.
 
 ## Work and acceptance checks
 
@@ -33,7 +33,7 @@ Prepare the comparison, India-focused job discovery, career cards and demonstrat
   - **Verify** — Run the no-key walkthrough with the existing download. Time the full design selection flow in T9-09.
 
 - [ ] **T7-11 · Entry materials (P0)** — Verify current organizer requirements and prepare README, screenshots, architecture explanation, credits, recording and examples of Codex-assisted fixes tied to diffs and tests.
-  - **Verify** — Check startup, claims, attribution and fictional examples. Refresh screenshots and verify signed-out links in T9-09.
+  - **Verify** — Check startup, claims, attribution and fictional examples. Refresh screenshots and verify local links in T9-09.
 
 ## India job discovery
 

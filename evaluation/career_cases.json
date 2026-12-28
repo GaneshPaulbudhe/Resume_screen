@@ -105,6 +105,310 @@
         "2521"
       ],
       "target_code": "2521.1"
+    },
+    {
+      "id": "astronomy",
+      "resume": "Analysed telescope observations to estimate the orbits of variable stars. Prepared sky survey catalogues.",
+      "families": [
+        "2111"
+      ],
+      "target_code": "2111.1"
+    },
+    {
+      "id": "weather",
+      "resume": "Prepared weather forecasts from pressure maps and rainfall records. Monitored storm patterns using radar.",
+      "families": [
+        "2112"
+      ],
+      "target_code": "2112.1"
+    },
+    {
+      "id": "chemistry",
+      "resume": "Performed chemical analyses on solvent samples. Tested compound purity by chromatography.",
+      "families": [
+        "2113"
+      ],
+      "target_code": "2113.1"
+    },
+    {
+      "id": "geology",
+      "resume": "Analysed rock and mineral samples. Prepared geological maps using field survey observations.",
+      "families": [
+        "2114"
+      ],
+      "target_code": "2114.1"
+    },
+    {
+      "id": "statistics",
+      "resume": "Designed statistical surveys and analysed probability distributions. Prepared confidence intervals for sampling estimates.",
+      "families": [
+        "2120"
+      ],
+      "target_code": "2120.6"
+    },
+    {
+      "id": "biology",
+      "resume": "Monitored wildlife populations and analysed relationships between organisms and their habitats.",
+      "families": [
+        "2131"
+      ],
+      "target_code": "2131.4"
+    },
+    {
+      "id": "architecture",
+      "resume": "Designed residential buildings around accessibility standards. Prepared floor plans and construction drawings.",
+      "families": [
+        "2161"
+      ],
+      "target_code": "2161.1"
+    },
+    {
+      "id": "landscape",
+      "resume": "Designed public gardens and landscaped parks. Prepared planting layouts and urban green space plans.",
+      "families": [
+        "2162"
+      ],
+      "target_code": "2162.1"
+    },
+    {
+      "id": "midwifery",
+      "resume": "Provided maternity care during pregnancy and childbirth. Monitored mothers and newborn babies after delivery.",
+      "families": [
+        "2222"
+      ],
+      "target_code": "2222.1"
+    },
+    {
+      "id": "pharmacy",
+      "resume": "Checked prescriptions for drug interactions. Prepared and dispensed medicines for community patients.",
+      "families": [
+        "2262"
+      ],
+      "target_code": "2262.1"
+    },
+    {
+      "id": "rehabilitation",
+      "resume": "Assessed patient mobility after surgery. Designed physical rehabilitation exercises to restore movement.",
+      "families": [
+        "2264"
+      ],
+      "target_code": "2264.2"
+    },
+    {
+      "id": "nutrition",
+      "resume": "Assessed dietary needs and prepared nutrition plans for patients with food allergies.",
+      "families": [
+        "2265"
+      ],
+      "target_code": "2265.1"
+    },
+    {
+      "id": "secondary",
+      "resume": "Taught mathematics in a secondary school. Prepared examinations and assessed teenage students.",
+      "families": [
+        "2330"
+      ],
+      "target_code": "2330.1"
+    },
+    {
+      "id": "finance",
+      "resume": "Analysed corporate financial reports and prepared investment forecasts for portfolio managers.",
+      "families": [
+        "2413"
+      ],
+      "target_code": "2413.1"
+    },
+    {
+      "id": "web",
+      "resume": "Developed accessible web pages with HTML and CSS. Implemented website navigation using JavaScript.",
+      "families": [
+        "2513"
+      ],
+      "target_code": "2513.5"
+    },
+    {
+      "id": "testing",
+      "resume": "Designed software test cases and performed regression testing. Maintained bug reports for each release.",
+      "families": [
+        "2519"
+      ],
+      "target_code": "2519.7"
+    },
+    {
+      "id": "law",
+      "resume": "Prepared legal arguments and provided advice to clients in civil litigation. Reviewed contracts before court proceedings.",
+      "families": [
+        "2611"
+      ],
+      "target_code": "2611.1"
+    },
+    {
+      "id": "library",
+      "resume": "Managed library collections and maintained book catalogues. Provided reference services to readers.",
+      "families": [
+        "2622"
+      ],
+      "target_code": "2622.2"
+    },
+    {
+      "id": "economics",
+      "resume": "Analysed inflation and employment trends. Prepared economic forecasts from national trade data.",
+      "families": [
+        "2631"
+      ],
+      "target_code": "2631.2"
+    },
+    {
+      "id": "psychology",
+      "resume": "Performed psychological assessments and monitored behavioural changes during counselling sessions.",
+      "families": [
+        "2634"
+      ],
+      "target_code": "2634.2"
+    },
+    {
+      "id": "socialwork",
+      "resume": "Coordinated social services for vulnerable families and assessed eligibility for community support.",
+      "families": [
+        "2635"
+      ],
+      "target_code": "2635.3"
+    },
+    {
+      "id": "journalism",
+      "resume": "Interviewed witnesses and checked sources. Prepared news articles for a daily newspaper.",
+      "families": [
+        "2642"
+      ],
+      "target_code": "2642.1"
+    },
+    {
+      "id": "translation",
+      "resume": "Prepared written translations of technical manuals from French into English. Maintained bilingual terminology lists.",
+      "families": [
+        "2643"
+      ],
+      "target_code": "2643.6"
+    },
+    {
+      "id": "photography",
+      "resume": "Created studio portraits using digital cameras. Managed lighting and edited photographs for clients.",
+      "families": [
+        "3431"
+      ],
+      "target_code": "3431.1"
+    },
+    {
+      "id": "banking",
+      "resume": "Processed cash deposits and withdrawals. Reconciled bank branch transactions at the end of each shift.",
+      "families": [
+        "4211"
+      ],
+      "target_code": "4211.1"
+    },
+    {
+      "id": "reception",
+      "resume": "Managed front desk appointments and provided visitor information. Coordinated incoming telephone calls.",
+      "families": [
+        "4226"
+      ],
+      "target_code": "4226.1"
+    },
+    {
+      "id": "cabin",
+      "resume": "Provided passenger service on commercial flights and checked cabin safety before takeoff.",
+      "families": [
+        "5111"
+      ],
+      "target_code": "5111.2.1"
+    },
+    {
+      "id": "bar",
+      "resume": "Prepared cocktails and served drinks at a hotel bar. Managed beverage stock.",
+      "families": [
+        "5132"
+      ],
+      "target_code": "5132.1"
+    },
+    {
+      "id": "hair",
+      "resume": "Provided hair cuts and colouring services. Maintained salon equipment and advised clients on hairstyles.",
+      "families": [
+        "5141"
+      ],
+      "target_code": "5141.1"
+    },
+    {
+      "id": "checkout",
+      "resume": "Operated a cash register at a supermarket checkout. Processed customer payments and maintained till balances.",
+      "families": [
+        "5230"
+      ],
+      "target_code": "5230.1"
+    },
+    {
+      "id": "security",
+      "resume": "Monitored building entrances and checked visitor identification. Prepared security incident reports.",
+      "families": [
+        "5414"
+      ],
+      "target_code": "5414.1"
+    },
+    {
+      "id": "brickwork",
+      "resume": "Built brick walls and prepared mortar for masonry repairs on residential sites.",
+      "families": [
+        "7112"
+      ],
+      "target_code": "7112.1"
+    },
+    {
+      "id": "carpentry",
+      "resume": "Built timber frames and installed wooden doors. Used carpentry tools to cut joinery.",
+      "families": [
+        "7115"
+      ],
+      "target_code": "7115.1"
+    },
+    {
+      "id": "plumbing",
+      "resume": "Installed water supply pipes and repaired leaking plumbing fixtures in residential buildings.",
+      "families": [
+        "7126"
+      ],
+      "target_code": "7126.8"
+    },
+    {
+      "id": "cycle",
+      "resume": "Repaired bicycle chains and adjusted brakes. Maintained wheels and gears for commuter bicycles.",
+      "families": [
+        "7234"
+      ],
+      "target_code": "7234.1"
+    },
+    {
+      "id": "baking",
+      "resume": "Prepared bread dough and baked loaves in commercial ovens. Checked bakery ingredient stocks.",
+      "families": [
+        "7512"
+      ],
+      "target_code": "7512.1"
+    },
+    {
+      "id": "tailoring",
+      "resume": "Designed clothing patterns and performed garment alterations. Used sewing machines for custom suits.",
+      "families": [
+        "7531"
+      ],
+      "target_code": "7531.5"
+    },
+    {
+      "id": "bus",
+      "resume": "Operated a passenger bus on city routes. Checked tickets and maintained public transport timetables.",
+      "families": [
+        "8331"
+      ],
+      "target_code": "8331.1"
     }
   ]
 }

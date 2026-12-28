@@ -1,22 +1,21 @@
 # CareerLens challenge plan
 
-**Current active task · [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)** · Partial. See [verification and retests](../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../reports/2026-12-27-launch-review.md) remain open and block public release.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
 ## Sequential delivery
 
-Work on one numbered task at a time in order from TASK-3 through TASK-9. This order supersedes earlier suggestions to run these work packages concurrently.
+Work on one numbered task at a time in order from TASK-3 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
 
-- [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md) — Planned
-- [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](TASK-7-plan.md) — Planned
 - [TASK-8 · Résumé template studio](TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](TASK-9-plan.md) · Planned
+- [TASK-10 · Post-deployment verification](TASK-10-plan.md) · Planned after protected deployment
 
 - Keep the current task active through coding, handoff, verification and retests. Partial or Blocked work stays with the current task. Record the cause and next action.
 - Close a task when its acceptance checks are resolved and a dated report records the evidence. Record any owner-approved scope change explicitly. Update the checklist and register together.
-- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-9 record final readiness and any remaining TASK-3 launch blockers.
+- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-9 record local readiness and wait for protected deployment. Activate TASK-10 when a deployed candidate is available.
 - Use the CPU machine for development, tests and mock scenarios. Verify live models on the GPU laptop at the same commit and record hosted checks separately. Follow the [two-machine workflow](#two-machine-workflow).
-- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then repeats the release checks on the final candidate.
+- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then rehearses locally. TASK-10 owns real-host checks, including historical UX-07 and CL-15 staging requirements. These checks do not block local task closure. Keep public access restricted pending TASK-3 clearance and protected acceptance.
 
 TASK-8 and TASK-9 are estimated at 8–11 focused engineering days combined. They absorb the overlapping TASK-7 work. Allow additional time for recruitment, external review and host acceptance.
 

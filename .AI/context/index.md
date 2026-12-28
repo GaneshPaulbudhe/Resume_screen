@@ -1,16 +1,15 @@
 # Context index
 
-**Current active task · [TASK-4 · Functional fixes and reliability](../tasks/TASK-4-plan.md)** · Partial. See [verification and retests](../reports/2026-12-27-workspace-reliability.md). The owner started TASK-4 while [TASK-3 launch decisions](../reports/2026-12-27-launch-review.md) remain open and block public release.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-5 · Matching intelligence and career recommendations](../tasks/TASK-5-plan.md) — Planned
-- [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md) — Planned
 - [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md) — Planned
 - [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Planned
+- [TASK-10 · Post-deployment verification](../tasks/TASK-10-plan.md) · Planned after protected deployment
 
 ## Context pages
 

@@ -1,6 +1,6 @@
 # TASK-1 — Independent validation and coverage
 
-Status: Blocked on data permission and reviewer ownership.
+Status: Reviewers available for the [fictional Task 5 exercise](../../evaluation/TASK-5-review.md). Independent real-world evaluation remains blocked on permission, data and adjudication.
 
 ## 1. Establish an independent evaluation set
 

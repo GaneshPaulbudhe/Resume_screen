@@ -1,4 +1,5 @@
 'use client'
+import { PdfStudio, defaultAppearance } from '@/components/pdf-studio'
 import { RevisionComparison, WordComparison } from './revision-comparison'
 import { ThemedSelect } from '@/components/ui/themed-select'
 import { pdfProblem } from '../lib/request-errors'
@@ -25,7 +26,7 @@ import { MetallicButton } from '@/components/ui/metallic-button'
 import { LandingIntro } from '@/components/landing-intro'
 import { WorkspaceHeader } from '@/components/workspace-header'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
-import { Upload, FileText, Target, Download, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown, AlignLeft, PanelsTopLeft, SlidersHorizontal, LockKeyhole } from 'lucide-react'
+import { Upload, FileText, Target, Brain, BarChart3, Zap, TrendingUp, Shield, CheckCircle, AlertCircle, Activity, Network, Database, Play, Briefcase, Code, Globe, Sparkles, ChevronDown, AlignLeft, PanelsTopLeft, SlidersHorizontal, LockKeyhole } from 'lucide-react'
 
 type SystemStatus = { status: string; authentication_required?: boolean; public?: boolean; ai_demo?: boolean; job_feeds?: boolean; analysis_mode?: string; ml_engine: boolean; local_ai?: { available: boolean; model: string; reason?: string }; semantic_model?: { available: boolean; experimental: boolean; reason?: string }; capabilities?: { ocr: boolean; semantic_evidence_retrieval: boolean; job_wording_experiment: boolean; t5_rewrite_experiment: boolean } } | null
 type Analysis = { atsScore: number | null; atsFeedback: string; techFeedback: string; hrFeedback: string; skillGaps: string[]; recommendations: string[] } | null
@@ -262,7 +263,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [analysis, setAnalysis] = useState<Analysis>(null)
   const [optimizedResume, setOptimizedResume] = useState('')
   const [transfer, setTransfer] = useState('')
-  const [exporting, setExporting] = useState(false)
   const [optionalBusy, setOptionalBusy] = useState(false)
   const optionalRequests = usePrivateRequests()
   const [loading, setLoading] = useState(false)
@@ -324,7 +324,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
   const aiRequests = usePrivateRequests()
-  const exports = usePrivateRequests()
   const privacy = usePrivacyConfirmation(publicDeployment)
   const statusRequests = usePrivateRequests()
   const options = {
@@ -361,24 +360,26 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   }
   const cancelPending = () => {
     stopAI()
-    exports.cancel()
-    setExporting(false)
     privacy.cancel()
     requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setEditLoading(false)
   }
-  const invalidateFeedback = () => {
+  const [draftPending, setDraftPending] = useState(false)
+  const invalidateFeedback = (pending: boolean) => {
+    setDraftPending(pending)
     stopAI()
     if (detailedResults?.local_review) setAiReviewStale(true)
   }
   const clearResults = () => {
     baselineOnly.current = false
-    setSessionKey(key => key + 1)
+    setDraftPending(false); setSessionKey(key => key + 1)
     cancelPending(); setLoading(false); setError(''); setWarnings([]); setAnalysis(null); setOptimizedResume('')
     setDetailedResults(null); setGraphData(null); setOptimization(null); setReviewedRevision(null)
     setAcceptedEdits([]); setCustomEdits([]); setTemplate('original'); setComparison(null); setProposalNote(''); setAdvisoryEdits([]); setSourceDraft('')
     setInputReview(null); setConfirmedResume(false); setAiReviewStale(false); setNotice('')
   }
+  const [appearance, setAppearance] = useState(defaultAppearance)
   const clearSession = () => {
+    setAppearance(defaultAppearance)
     privacy.withdraw()
     clearResults(); setResume(''); setJobDescription(''); setAnalyzedJob(''); setSelectedFile(null); setPdfPassword('')
     setAccessToken(''); setSelectedSample(''); setShowSampleMenu(false); setUploadMode('text'); positions.current = {}; setVisited(new Set(['input'])); navigate('input', true)
@@ -523,7 +524,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
             comparison.scrollIntoView({ block: 'start' })
           }
         })
-        setSessionKey(key => key + 1); setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
+        setDraftPending(false); setSessionKey(key => key + 1); setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
     } catch (e) { showError(e, 'Edit preview failed') } finally { if (version === requests.version.current) setEditLoading(false) }
   }
   const acceptTypedEdit = (edit: TypedEdit) => {
@@ -563,17 +564,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       }
     } catch (e) { showError(e, 'Corrected text analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
-  const downloadAsPDF = async () => {
-    if (!reviewedRevision) return
-    if (exporting) return
-    const version = exports.version.current
-    setExporting(true); setError('')
-    try {
-      const data = await exports.blob('/api/export-reviewed', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders, ...privacy.headers() }, body: JSON.stringify(reviewedRevision) })
-      downloadBlob(data, 'careerlens-resume.pdf')
-    } catch (e) { showError(e, 'PDF export failed') } finally { if (version === exports.version.current) setExporting(false) }
-  }
-
   const pendingRevision = reviewedRevision && (
     template !== reviewedRevision.template ||
     acceptedEdits.length !== reviewedRevision.acceptedEdits.length ||
@@ -600,7 +590,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
           label={aiLoading ? 'Reviewing your resume. You can continue editing or export.' : 'Checking rewrite suggestions. You can continue editing or export.'}
           onCancel={() => { stopAI(); setNotice('Stopped waiting for AI. Server processing may still finish. Request it again to retry.') }} />}
         {optionalBusy && <RequestProgress skeleton={false} label="Baseline ready. Running selected optional analysis…" onCancel={() => { optionalRequests.cancel(); setOptionalBusy(false) }} />}
-        {(editLoading || exporting) && <RequestProgress skeleton={false} label={exporting ? 'Preparing reviewed PDF…' : 'Applying changes and checking the new revision…'} />}
+        {editLoading && <RequestProgress skeleton={false} label={'Applying changes and checking the new revision…'} />}
         {notice && <p role="status" className="mb-4 text-sm text-neutral-600">{notice}</p>}
         {error && <div id="workspace-error" tabIndex={-1} role="alert" className="theme-panel mb-6 p-4 text-sm text-slate-800"><span className="font-semibold">Unable to complete this request. </span>{error}</div>}
 
@@ -828,7 +818,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
               {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={editLoading || loading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
 
               <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
-                <h3 className="font-medium">Review Proposed Changes</h3>
+                <h3 id="review-proposals" className="font-medium scroll-mt-28">Review Proposed Changes</h3>
                 <p className="text-sm text-neutral-600">Check suggestions to accept them or leave them unchecked to keep the source. Apply your selection to update the reviewed version.</p>
                 <label className="theme-form-field text-sm flex flex-wrap items-center gap-3">Section order
                   <ThemedSelect aria-label="Section order" disabled={editLoading || loading} value={template}
@@ -873,15 +863,17 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                 </div>
                 {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}{advisoryEdits.map(edit => <div key={edit.id} className="theme-evidence p-3 text-sm space-y-1"><p className="font-medium">Needs human review</p><WordComparison original={edit.original} proposed={edit.proposed} label="Suggestion" /></div>)}</section>}
               {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
-                {pendingRevision && <p role="status" className="text-sm text-neutral-600">Apply pending changes to include them in downloads. Until then, exports use the last reviewed version.</p>}
-                <div className="flex flex-wrap gap-3"><button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button><MetallicButton disabled={exporting || editLoading} onClick={downloadAsPDF} className="px-5 py-3">
-                  <Download className="w-4 h-4" />{exporting ? 'Preparing PDF…' : 'Download as PDF'}
-                </MetallicButton></div>
+              {reviewedRevision && <PdfStudio revision={reviewedRevision} endpoint="/api/export-reviewed"
+                headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading}
+                appearance={appearance} onChange={setAppearance} pending={!!pendingRevision || draftPending}
+                editId={draftPending ? 'typed-proposal' : 'review-proposals'}>
+                <button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button>
+              </PdfStudio>}
               <p className="text-sm text-neutral-500">{optimization?.note}</p>
               <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 font-mono"><div className="w-2 h-2 rounded-full bg-neutral-900" />careerlens-resume.pdf</div>
-                  <span className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">Preview</span>
+                  <div className="flex items-center gap-2 text-xs text-neutral-500 font-mono"><div className="w-2 h-2 rounded-full bg-neutral-900" />Reviewed résumé</div>
+                  <span className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">Text</span>
                 </div>
                 <pre className="theme-inset whitespace-pre-wrap break-words text-sm text-neutral-700 font-mono leading-relaxed bg-neutral-50 rounded-md p-5 border border-neutral-100">{optimizedResume}</pre>
               </div>

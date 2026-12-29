@@ -86,6 +86,8 @@ pytz==2026.5
 PyYAML==6.0.3
 rapidocr-onnxruntime==1.2.3
 regex==2026.9.29
+lxml==6.2.1
+python-docx==1.2.0
 reportlab==5.0.1
 requests==2.34.2
 rich==15.0.0

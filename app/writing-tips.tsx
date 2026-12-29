@@ -9,7 +9,7 @@ export default function WritingTips({ headers }: { headers: Record<string, strin
   const [text, setText] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
   const requests = usePrivateRequests(), json = requests.json
   useEffect(() => {
-    json<{tips: boolean}>('/api/workspace/capabilities', { headers }).then(({data}) => { setAvailable(data.tips); setConnection(data.tips ? '' : 'Optional tips are unavailable. Core tools remain available.') }).catch(() => setConnection('Unable to check optional tips. Recheck your connection and try again.'))
+    json<{tips: boolean}>('/api/workspace/capabilities?tips_only=true', { headers }).then(({data}) => { setAvailable(data.tips); setConnection(data.tips ? '' : 'Optional tips are unavailable. Core tools remain available.') }).catch(() => setConnection('Unable to check optional tips. Recheck your connection and try again.'))
     // The parent remounts this component when the document or revision changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [json])

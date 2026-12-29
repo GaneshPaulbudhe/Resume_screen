@@ -14,6 +14,8 @@ from ml.claim_auditor import audit_claim
 from ml.careerlens_engine import CareerLensEngine
 from ml.pdf_processing import extract_pdf_isolated, read_pdf_upload
 from ml.pdf_export import create_pdf
+from ml.pdf_settings import PdfAppearance
+from ml.word_export import create_docx, DOCX_MIME
 from ml.rewrite_workflow import proposals, reorder_sections, TEMPLATES
 from ml.input_suitability import suitability_warning
 from integrations.writing_tips import generate_demo_json, get_tip, tip_status
@@ -57,6 +59,10 @@ class Edit(BaseModel):
 class Revision(Inputs):
     edits: list[Edit] = Field(default_factory=list, max_length=100)
     template: str = Field(default='original', max_length=40)
+
+
+class GuestExport(Revision, PdfAppearance):
+    pass
 
 
 class Audit(Inputs):
@@ -103,7 +109,10 @@ def reconstruct(request):
 
 
 @router.get('/capabilities')
-async def capabilities():
+async def capabilities(tips_only: bool = False):
+    # The writing panel remounts after edits. It needs no inference server probe.
+    if tips_only:
+        return {'tips': tip_status()}
     ai_available = document_ai_enabled() and (await asyncio.to_thread(local_model.status))['available']
     return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(), 'ai_demo': tip_status(),
             'ai_review': ai_available, 'local_review': ai_available,
@@ -135,10 +144,14 @@ async def audit(request: Audit):
 
 
 @router.post('/export')
-async def export(request: Revision):
+async def export(request: GuestExport):
     text = reconstruct(request)
     try:
-        content = await asyncio.to_thread(create_pdf, text)
+        if request.exportFormat == 'docx':
+            content = await asyncio.to_thread(create_docx, text, **request.render_options())
+            return Response(content, media_type=DOCX_MIME, headers={
+                'Content-Disposition': 'attachment; filename="careerlens-resume.docx"'})
+        content = await asyncio.to_thread(create_pdf, text, **request.render_options())
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return Response(content, media_type='application/pdf', headers={

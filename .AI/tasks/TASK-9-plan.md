@@ -1,6 +1,6 @@
 # TASK-9 · Results experience redesign
 
-**Planned** · Queued after [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
+**Current active task · Ready to start** · Follows [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
 
 Help a first-time user answer three questions in order. How well does my résumé match? What needs attention first? Where can I check or improve it? This task takes over T7-01 and the final study and rehearsal from T7-10 and T7-12.
 

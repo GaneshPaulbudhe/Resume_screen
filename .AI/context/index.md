@@ -1,12 +1,12 @@
 # Context index
 
-**Current active task · [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md)** · Ready to start. Tasks 1–8 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Planned
+- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Active
 - [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md) · Planned after Task 9, starting with preflight
 
 ## Context pages

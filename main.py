@@ -31,6 +31,8 @@ from ml.model_registry import artifact_status
 from integrations.request_guard import RequestGuard
 from integrations.operations import Monitor, Operations
 from ml.pdf_export import create_pdf
+from ml.pdf_settings import PdfAppearance
+from ml.word_export import create_docx, DOCX_MIME
 from ml.career_matching import status as career_matching_status
 from ml.guest_workspace import router as guest_router, Edit
 from ml.reviewed_revision import prepare_revision
@@ -94,6 +96,10 @@ class RewriteRequest(AnalysisRequest):
     template: str = Field(default='original', max_length=40)
     proposalToken: str = Field(default='', max_length=50000)
     customEdits: list[Edit] = Field(default_factory=list, max_length=100)
+
+
+class ReviewedExport(RewriteRequest, PdfAppearance):
+    pass
 
 
 class ProposalRequest(AnalysisRequest):
@@ -288,11 +294,15 @@ async def optimize_preview(request: RewriteRequest):
 
 
 @app.post('/api/export-reviewed')
-async def export_reviewed(request: RewriteRequest):
+async def export_reviewed(request: ReviewedExport):
     try:
         revision = prepare_revision(request.resume, request.jobDescription, request.acceptedEdits,
                                     request.template, request.proposalToken, request.customEdits)
-        content = await asyncio.to_thread(create_pdf, revision['resume'])
+        if request.exportFormat == 'docx':
+            content = await asyncio.to_thread(create_docx, revision['resume'], **request.render_options())
+            return Response(content, media_type=DOCX_MIME, headers={
+                'Content-Disposition': 'attachment; filename="careerlens-resume.docx"'})
+        content = await asyncio.to_thread(create_pdf, revision['resume'], **request.render_options())
         return Response(content, media_type='application/pdf', headers={
             'Content-Disposition': 'attachment; filename="careerlens-resume.pdf"'})
     except ValueError as exc:

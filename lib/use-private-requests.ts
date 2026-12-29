@@ -48,7 +48,7 @@ export function usePrivateRequests() {
       throw requestError(error)
     } finally { controllers.current.delete(controller) }
   }, [checkDelay, inspect])
-  const blob = useCallback(async (url: string, init: RequestInit = {}) => {
+  const blob = useCallback(async (url: string, init: RequestInit = {}, format: 'pdf' | 'docx' = 'pdf') => {
     const revision = version.current, controller = new AbortController()
     controllers.current.add(controller)
     try {
@@ -60,7 +60,12 @@ export function usePrivateRequests() {
         throw new Error(typeof data?.detail === 'string' ? data.detail : `Download failed (${response.status}).`)
       }
       const data = await response.blob()
-      if (data.type !== 'application/pdf' || await data.slice(0, 5).text() !== '%PDF-') {
+      if (format === 'docx') {
+        if (data.type !== 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+            await data.slice(0, 4).text() !== 'PK\x03\x04') {
+          throw new Error('The server did not return a Word document. Please retry.')
+        }
+      } else if (data.type !== 'application/pdf' || await data.slice(0, 5).text() !== '%PDF-') {
         throw new Error('The server did not return a PDF. Your reviewed document is still available. Please retry.')
       }
       if (revision !== version.current) throw new DOMException('Discarded stale download', 'AbortError')

@@ -1,12 +1,13 @@
 # CareerLens challenge plan
 
-**Current active task · [TASK-8 · Résumé template studio](TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Ready to start. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Sequential delivery
 
-Work on one numbered task at a time in order from TASK-8 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
+Work on one numbered task at a time in order from TASK-9 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
 
-- [TASK-9 · Results experience redesign](TASK-9-plan.md) · Planned
+- [TASK-8 · Résumé template studio](../reports/2026-12-29-task8.md) · Implemented and verified locally
+- [TASK-9 · Results experience redesign](TASK-9-plan.md) · Active
 - [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md) · Planned after Task 9, starting with preflight
   - After the final staging rehearsal, produce the [animated walkthrough and competition README](TASK-10-plan.md#final-video-and-readme-before-release) in that order before release.
 
@@ -16,7 +17,7 @@ Work on one numbered task at a time in order from TASK-8 through TASK-10. This o
 - Use the CPU machine for development, tests and mock scenarios. Verify live models on the GPU laptop at the same commit and record hosted checks separately. Follow the [two-machine workflow](#two-machine-workflow).
 - TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then rehearses locally. TASK-10 owns real-host checks, including historical UX-07 and CL-15 staging requirements. These checks do not block local task closure. Keep public access restricted pending the operator and legal checks in T10-00B and protected acceptance.
 
-TASK-8 and TASK-9 are estimated at 8–11 focused engineering days combined. They absorb the overlapping TASK-7 work. Allow additional time for recruitment, external review and host acceptance.
+TASK-9 is estimated at 4–5 focused engineering days. Allow additional time for recruitment, external review and host acceptance.
 
 ## Earlier delivery checkpoints
 

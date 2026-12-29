@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Task 8](2026-12-29-task8.md) | Reviewed PDF and Word templates, Docker export checks, custom settings, browser fidelity and error recovery |
 | [Task 7](2026-12-29-task7.md) | Sample recording, comparisons, job discovery and responsive verification |
 | [Zero-cost cloud feasibility](2026-12-28-cloud-feasibility.md) | Arm image portability, CPU-only AI, guest workflow and remaining parity gates |
 | [Task 6](2026-12-28-task6.md) | Load, AI, build pins, rollback and hosting choices |

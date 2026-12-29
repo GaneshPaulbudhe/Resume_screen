@@ -6,6 +6,7 @@ export const metadata = { title: 'Licences and credits | CareerLens' }
 
 // Read the notices shipped with the installed versions during static generation.
 const notices = [
+  ['PDF.js', 'pdfjs-dist/LICENSE'],
   ['React', 'react/LICENSE'],
   ['React DOM', 'react-dom/LICENSE'],
   ['Next.js', 'next/license.md'],

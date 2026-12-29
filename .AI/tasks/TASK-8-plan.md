@@ -1,6 +1,6 @@
 # TASK-8 · Résumé template studio
 
-**Current active task · Ready to start** · Estimated 4–6 focused development days.
+**Implemented · [Verified locally on 29 December 2026](../reports/2026-12-29-task8.md)** · Deployed HTTPS acceptance stays with Task 10.
 
 Let users see how their reviewed résumé will look before downloading it. Extend the existing Resume tab and the guest workspace’s reviewed document section. This task takes over T7-03. Follow the [theme guide](../context/reference/theme_Career_lense.md).
 
@@ -8,26 +8,28 @@ Let users see how their reviewed résumé will look before downloading it. Exten
 
 ## Work and acceptance checks
 
-- [ ] **T8-01 · Four design choices (P0)** · Add a Choose template control and a labelled radio group with four thumbnails generated from the same fictional résumé. Show the selected design and a one-line description. Keep Section order separate.
+- [x] **T8-01 · Four design choices (P0)** · Add a Choose template control and a labelled radio group with four thumbnails generated from the same fictional résumé. Show the selected design and a one-line description. Keep Section order separate.
   - **Verify** · Each design is identifiable by name and keyboard selectable. Switching designs preserves section order, accepted edits, pending edits and scores.
 
-- [ ] **T8-02 · Reviewed PDF generation (P0)** · Extend both reviewed export routes using the contract below. Apply visual styles only after server validation. Reuse the existing renderer, font checks and pagination limits.
+- [x] **T8-02 · Reviewed PDF generation (P0)** · Extend both reviewed export routes using the contract below. Apply visual styles only after server validation. Reuse the existing renderer, font checks and pagination limits.
   - **Verify** · Both routes accept all four styles, reject invalid settings and still serve old requests. Changing appearance makes no analysis or AI requests.
 
-- [ ] **T8-03 · Preview and download (P0)** · Place the gallery beside a paginated preview on desktop. On phones use a two-by-two grid and full-screen preview with back, page count and zoom controls. Offer a direct download if inline viewing fails.
+- [x] **T8-03 · Preview and download (P0)** · Place the gallery beside a paginated preview on desktop. On phones use a two-by-two grid and full-screen preview with back, page count and zoom controls. Offer a direct download if inline viewing fails.
   - **Verify** · Preview and download use identical PDF bytes. Returning from preview restores selection and focus. A plain download still works without opening the gallery.
 
-- [ ] **T8-04 · Appearance controls (P1)** · Offer preset accents (ink, navy, teal), heading fonts (sans or serif) and spacing (compact, standard or comfortable). Use bundled fonts with existing script fallbacks. Reset restores the selected design’s defaults.
+- [x] **T8-04 · Appearance controls (P1)** · Offer preset accents (ink, navy, teal), heading fonts (sans or serif) and spacing (compact, standard or comfortable). Use bundled fonts with existing script fallbacks. Reset restores the selected design’s defaults.
   - **Verify** · Settings apply only in this session, survive tab switches and reset on Clear session. Text download stays unchanged.
 
-- [ ] **T8-05 · Safe preview lifecycle (P0)** · Render only the selected style on demand. Debounce rapid changes, cancel obsolete requests and show progress. Reuse a matching preview for download. Keep a failed selection separate from the last valid preview.
+- [x] **T8-05 · Safe preview lifecycle (P0)** · Render only the selected style on demand. Debounce rapid changes, cancel obsolete requests and show progress. Reuse a matching preview for download. Keep a failed selection separate from the last valid preview.
   - **Verify** · Delayed responses, offline errors and quota limits cannot substitute an older PDF. Retry works, and clearing or replacing a résumé removes the old preview.
 
-- [ ] **T8-06 · Document fidelity (P0)** · Preserve selectable text, consistent A4 margins, heading placement, bullets, reading order, Unicode and Devanagari support. Keep headings with their following content. Reflow long lines and avoid blank trailing pages.
+- [x] **T8-06 · Document fidelity (P0)** · Preserve selectable text, consistent A4 margins, heading placement, bullets, reading order, Unicode and Devanagari support. Keep headings with their following content. Reflow long lines and avoid blank trailing pages.
   - **Verify** · Compare normalized extracted text with the approved revision and inspect rendered pages for every style, including long names, URLs, short and multipage documents, unsupported glyphs and the page limit.
 
-- [ ] **T8-07 · Cross-workspace acceptance (P0)** · Exercise the complete sample, edit, preview, undo, reorder, download and clear flow locally on both hosted and private builds without an API key. [TASK-10](TASK-10-plan.md) repeats the export check over deployed HTTPS. Include guest and main routes.
+- [x] **T8-07 · Cross-workspace acceptance (P0)** · Exercise the complete sample, edit, preview, undo, reorder, download and clear flow locally on both hosted and private builds without an API key. [TASK-10](TASK-10-plan.md) repeats the export check over deployed HTTPS. Include guest and main routes.
   - **Verify** · Record browser checks at 320, 390, 768, 1024 and 1440 px, keyboard navigation, 200% zoom, preview errors and downloaded file inspection.
+
+- [x] **Editable Word export** · Both workspaces passed the local Docker download check for all four designs in DOCX and PDF. See the [verification report](../reports/2026-12-29-task8.md#docker-retest-after-word-integration).
 
 ## Gallery
 

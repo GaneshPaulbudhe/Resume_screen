@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task · [TASK-8 · Résumé template studio](TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Ready to start. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Sequential queue
 
@@ -8,21 +8,21 @@ Follow [sequential delivery](plan.md#sequential-delivery). See [earlier plans](h
 
 ### [TASK-8 · Résumé template studio](TASK-8-plan.md)
 
-Ready to start. All items target submission.
+Implemented and [verified locally](../reports/2026-12-29-task8.md).
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| T8-01 | P0 | Four design choices | Planned | Each design is identifiable by name and keyboard selectable. Switching designs preserves section order, accepted edits, pending edits and scores. |
-| T8-02 | P0 | Reviewed PDF generation | Planned | Both routes accept all four styles, reject invalid settings and still serve old requests. Changing appearance makes no analysis or AI requests. |
-| T8-03 | P0 | Preview and download | Planned | Preview and download use identical PDF bytes. Returning from preview restores selection and focus. A plain download still works without opening the gallery. |
-| T8-04 | P1 | Appearance controls | Planned | Settings apply only in this session, survive tab switches and reset on Clear session. Text download stays unchanged. |
-| T8-05 | P0 | Safe preview lifecycle | Planned | Delayed responses, offline errors and quota limits cannot substitute an older PDF. Retry works, and clearing or replacing a résumé removes the old preview. |
-| T8-06 | P0 | Document fidelity | Planned | Compare normalized extracted text with the approved revision and inspect rendered pages for every style, including long names, URLs, short and multipage documents, unsupported glyphs and the page limit. |
-| T8-07 | P0 | Cross-workspace acceptance | Planned | Record browser checks at 320, 390, 768, 1024 and 1440 px, keyboard navigation, 200% zoom, preview errors and downloaded file inspection. |
+| T8-01 | P0 | Four design choices | Implemented | Each design is identifiable by name and keyboard selectable. Switching designs preserves section order, accepted edits, pending edits and scores. |
+| T8-02 | P0 | Reviewed PDF generation | Implemented | Both routes accept all four styles, reject invalid settings and still serve old requests. Changing appearance makes no analysis or AI requests. |
+| T8-03 | P0 | Preview and download | Implemented | Preview and download use identical PDF bytes. Returning from preview restores selection and focus. A plain download still works without opening the gallery. |
+| T8-04 | P1 | Appearance controls | Implemented | Settings apply only in this session, survive tab switches and reset on Clear session. Text download stays unchanged. |
+| T8-05 | P0 | Safe preview lifecycle | Implemented | Delayed responses, offline errors and quota limits cannot substitute an older PDF. Retry works, and clearing or replacing a résumé removes the old preview. |
+| T8-06 | P0 | Document fidelity | Implemented | Compare normalized extracted text with the approved revision and inspect rendered pages for every style, including long names, URLs, short and multipage documents, unsupported glyphs and the page limit. |
+| T8-07 | P0 | Cross-workspace acceptance | Implemented | [All 16 Docker PDF and Word downloads passed](../reports/2026-12-29-task8.md#docker-retest-after-word-integration). Browser checks at 320, 390, 768, 1024 and 1440 px, keyboard navigation, 200% zoom, preview errors and downloaded file inspection. |
 
 ### [TASK-9 · Results experience redesign](TASK-9-plan.md)
 
-Start after TASK-8 closes. All items target submission.
+Ready to start. All items target submission.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |

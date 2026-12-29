@@ -18,7 +18,7 @@ Before public launch, configure a monitored privacy contact with `PRIVACY_CONTAC
 | --- | --- |
 | Compare a résumé with a role | Start with pasted text, a PDF, or a built-in example. Review matched skills, gaps, required and preferred qualifications, and excerpts from the résumé. |
 | Request local AI feedback | Get ATS structure, technical evidence, and recruiter clarity perspectives from Gemma. The app checks quoted evidence against the source. |
-| Revise and export | Compare each suggested edit with the original, apply selected changes, and rerun the comparison. Download a paginated PDF or plain text. |
+| Revise and export | Compare each suggested edit with the original, apply selected changes, and rerun the comparison. Download a paginated PDF, editable Word document (.docx) or plain text. |
 | Explore related roles | Rank ESCO occupations using work activities and skill evidence. Distinguish applied activities, skill mentions and learning interests, inspect source quotes and gaps, or compare a specific target. Local MiniLM adds semantic retrieval when installed. |
 | Compare an offer in India | Check a salary offer against dated references or a local benchmark. The comparison accounts for INR units, experience bands, and base pay versus total compensation. [Salary reference details](.AI/context/reference/SALARY_REFERENCES.md). |
 

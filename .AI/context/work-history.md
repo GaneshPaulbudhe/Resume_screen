@@ -1,5 +1,9 @@
 # Work history
 
+### 29 December 2026 · Task 8 completed locally
+
+Editable Word export now accompanies PDF in both workspaces. The rebuilt Docker stack passed all 16 template downloads. Both reviewed workspaces now offer Classic by default plus Professional, Modern and Compact, session appearance settings and an exact PDF preview. A tips-only capability check avoids unnecessary inference probes during edits. [Verification](../reports/2026-12-29-task8.md) covers both local production configurations. Task 9 is active. Task 10 retains the live HTTPS check.
+
 ### 29 December 2026 · Task consolidation
 
 Closed Tasks 1–7 for tracking at the owner's request. [Original plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) remain in Git. Moved outstanding decisions, regression tests and device checks into [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) and set [Task 8](../tasks/TASK-8-plan.md) as next. Historical verification limits still apply.

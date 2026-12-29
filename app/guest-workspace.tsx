@@ -1,4 +1,5 @@
 'use client'
+import { PdfStudio, defaultAppearance } from '@/components/pdf-studio'
 import { isCancelled, usePrivateRequests } from '../lib/use-private-requests'
 import { RequestProgress } from '@/components/request-progress'
 import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
@@ -8,7 +9,7 @@ import { MatchSummaries, type SummaryData } from '@/components/match-summaries'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { pdfProblem, requestError } from '../lib/request-errors'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Download, FileText, RotateCcw, ShieldCheck } from 'lucide-react'
+import { ArrowRight, FileText, RotateCcw, ShieldCheck } from 'lucide-react'
 import demo from '../data/edit_demo.json'
 
 type Edit = { line: number; original: string; proposed: string }
@@ -59,7 +60,9 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     setBusy(''); setVerdict(null); setReviewed(null); setLine(0); setProposed('')
     setError(''); setInputWarning(''); setConfirmed(false); setNotice('')
   }
+  const [appearance, setAppearance] = useState(defaultAppearance)
   const clearSession = () => {
+    setAppearance(defaultAppearance)
     privacy.withdraw()
     clearResults(); setResume(''); setJob(''); setPassword(''); if (upload.current) upload.current.value = ''
     setNotice('Session cleared. Start again or load a fictional example.')
@@ -168,17 +171,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (!verdict?.can_apply || !result) return
     analyze([...edits.filter(e => e.line !== line), { line, original: result.sourceResume.split('\n')[line - 1], proposed }])
   }
-  const download = async () => {
-    if (!reviewed) return
-    await runDocument('Preparing PDF', async current => {
-      const blob = await documents.blob('/api/workspace/export', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...privacy.headers() }, body: JSON.stringify(reviewed.revision) })
-      if (current !== documents.version.current) return
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'careerlens-resume.pdf'; anchor.click()
-      URL.revokeObjectURL(url); setNotice('PDF downloaded from the server-validated revision.')
-    })
-  }
   const getAI = async (operation: 'tips' | 'review' | 'rewrite' = 'tips') => {
     if (aiBusy || !result) return
     if (operation !== 'tips') {
@@ -239,7 +231,12 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         <RevisionComparison source={result.sourceResume} reviewed={result.resume} edits={edits} disabled={!!busy}
           order={template === 'original' ? 'Original section order' : result.templates.find(item => item.id === template)?.label ?? template}
           onUndo={edit => analyze(edits.filter(item => item.line !== edit.line))} />
-        <section className={surface}><div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-xl font-semibold">Your reviewed résumé</h2><button className={primary} onClick={download} disabled={!!busy}><Download className="h-4 w-4" />Download validated PDF</button></div><label className="theme-form-field mt-5 block max-w-sm text-sm">Section order<ThemedSelect aria-label="Section template" value={template} disabled={!!busy} onValueChange={value => analyze(edits, value)} className={`${field} mt-2`}>{result.templates.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</ThemedSelect></label><pre className="theme-inset mt-5 whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-4 text-sm leading-relaxed">{result.resume}</pre><p className="mt-4 text-xs text-neutral-500">Export rechecks selected edits against the original source on the server. It cannot establish that the original claims happened.</p></section>
+        <section className={surface}><h2 className="text-xl font-semibold mb-4">Your reviewed résumé</h2>
+          {reviewed && <PdfStudio revision={reviewed.revision} endpoint="/api/workspace/export" headers={privacy.headers}
+            disabled={!!busy} appearance={appearance} onChange={setAppearance} downloadLabel="Download validated PDF"
+            pending={template === 'original' && !!line && proposed !== result.bullets.find(b => b.line === line)?.original
+              && !edits.some(edit => edit.line === line && edit.proposed === proposed)} editId="guest-proposed-wording" />}
+          <label className="theme-form-field mt-5 block max-w-sm text-sm">Section order<ThemedSelect aria-label="Section template" value={template} disabled={!!busy} onValueChange={value => analyze(edits, value)} className={`${field} mt-2`}>{result.templates.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</ThemedSelect></label><pre className="theme-inset mt-5 whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-4 text-sm leading-relaxed">{result.resume}</pre><p className="mt-4 text-xs text-neutral-500">Export rechecks selected edits against the original source on the server. It cannot establish that the original claims happened.</p></section>
         <section className="grid gap-5 md:grid-cols-2"><div className={surface}><h2 className="font-semibold">Recognized skill coverage</h2><p className="my-3 text-3xl font-semibold">{result.coverage === null ? '—' : `${result.coverage}%`}</p><p className="text-sm text-neutral-500">Share of recognized job skills found in the résumé. A clearer sentence may leave coverage unchanged. This is not a hiring probability.</p></div><div className={surface}><h2 className="font-semibold">Optional writing guidance</h2><p className="mt-2 text-sm text-neutral-500">Gemini receives a fixed general topic only. Your documents and edits are excluded. Tips cannot approve edits or change coverage.</p><ThemedSelect aria-label="Writing topic" className={`${field} my-3`} value={topic} disabled={aiBusy} onValueChange={value => { setTip(''); setTopic(value) }}><option value="evidence">Describe demonstrated skills</option><option value="supporting-role">Describe a supporting role</option><option value="metrics">Keep metrics accurate</option></ThemedSelect><button className={secondary} onClick={() => getAI()} disabled={!caps?.tips || aiBusy}>Get general AI tips</button>{!caps?.tips && <p className="mt-2 text-xs text-neutral-500">AI tips are disabled on this installation. Evidence checks and export remain available.</p>}
           {caps?.ai_review && <div className="mt-5 space-y-3 border-t border-neutral-200 pt-4">
             <p className="text-sm text-neutral-500">These actions send the résumé and job description to CareerLens’s AI service. <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</a></p>

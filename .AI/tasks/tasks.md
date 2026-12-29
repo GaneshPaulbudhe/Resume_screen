@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)** · Partial. [Local verification](../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
 ## Sequential queue
 
@@ -42,20 +42,20 @@ Completed under revised AI-only scope. See [matching checks](../reports/2026-12-
 
 ### [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)
 
-Next for implementation. All items target submission. Priority sets the order of work within this task.
+[Local results](../reports/2026-12-28-task6.md) · [Browser](../reports/2026-12-28-frontend-performance.md) · [Backend](../reports/2026-12-28-backend-performance.md)
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| T6-01 | P0 | Performance baseline | Planned | At least five cold and five warm runs per profile. Record medians, ranges, failures and transferred bytes. |
-| T6-02 | P1 | Rendering | Planned | Measure 20 loaded tab transitions and check for jumps, dropped drafts and duplicate requests. |
-| T6-03 | P1 | Network efficiency | Planned | Record cold and repeat transfers. Verify build rollover and isolation of private responses. |
-| T6-04 | P0 | Backend latency | Planned | Report per-operation p50 and p95 with sample sizes and peak memory. |
-| T6-05 | P0 | AI workload | Planned | Record live cold and warm latency, resource use and baseline responsiveness during inference. |
-| T6-06 | P0 | Concurrent workflows | Planned | Report capacity, saturation, recovery and resource cleanup. Confirm session isolation. |
-| T6-07 | P0 | Reproducible dependencies | Planned | Clean checkout runs core analysis, edit and export without credentials or model downloads. Verify optional overlays separately. |
-| T6-08 | P0 | Host suitability | Planned | Record host decision, published costs, quotas and assumptions. Escalate any budget or provider change for owner review. |
-| T6-09 | P0 | Monitoring | Planned | Trigger local test alerts and inspect local telemetry for fictional markers, document text, search terms and credentials. |
-| T6-10 | P0 | Local deployment rehearsal | Planned | Record revision and image identifiers, local health and successful smoke tests before and after rollback. |
+| T6-01 | P0 | Performance baseline | Implemented | At least five cold and five warm runs per profile. Record medians, ranges, failures and transferred bytes. |
+| T6-02 | P1 | Rendering | Implemented | Measure 20 loaded tab transitions and check for jumps, dropped drafts and duplicate requests. |
+| T6-03 | P1 | Network efficiency | Implemented | Record cold and repeat transfers. Verify build rollover and isolation of private responses. |
+| T6-04 | P0 | Backend latency | Implemented | Report per-operation p50 and p95 with sample sizes and peak memory. |
+| T6-05 | P0 | AI workload | Implemented | Record live cold and warm latency, resource use and baseline responsiveness during inference. |
+| T6-06 | P0 | Concurrent workflows | Implemented | Report capacity, saturation, recovery and resource cleanup. Confirm session isolation. |
+| T6-07 | P0 | Reproducible dependencies | Implemented | Clean checkout runs core analysis, edit and export without credentials or model downloads. Verify optional overlays separately. |
+| T6-08 | P0 | Host suitability | Partial | ₹0 required. Confirm the host and review window against the Task 10 comparison. No paid fallback. |
+| T6-09 | P0 | Monitoring | Implemented | Trigger local test alerts and inspect local telemetry for fictional markers, document text, search terms and credentials. |
+| T6-10 | P0 | Local deployment rehearsal | Implemented | Record revision and image identifiers, local health and successful smoke tests before and after rollback. |
 
 ### [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)
 
@@ -108,10 +108,11 @@ Start after TASK-8 closes. All items target submission.
 
 ### [TASK-10 · Post-deployment verification](TASK-10-plan.md)
 
-Run T10-01 through T10-10 on protected staging before opening access. Run T10-11 only after separate authorization and publication.
+Check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decision) first. Run T10-01 through T10-10 on protected staging before opening access. Run T10-11 only after separate authorization and publication.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
+| T10-00 | P0 | Zero-cost hosting preflight | Partial | [Local experiments](../reports/2026-12-28-cloud-feasibility.md) only. Verify native Arm timing, full public parity, isolation, uptime and actual zero cost on approved staging. |
 | T10-01 | P0 | Host and access boundaries | Planned | Confirm the intended build from a second network, valid TLS, restricted staging access, correct public routes and denial of private routes. |
 | T10-02 | P0 | Consent and AI routing | Planned | Confirm no premature transmission, body-only searches, no real document route to Gemini, correct denial and recovery, and working consent withdrawal. |
 | T10-03 | P0 | Data handling on the host | Planned | Document evidence at every layer. Flag inaccessible layers as unverified. Confirm no sensitive payloads or credentials in logs or shared caches and cleanup within the agreed limits. |

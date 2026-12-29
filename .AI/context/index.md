@@ -1,6 +1,6 @@
 # Context index
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md)** · Partial. [Local verification](../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](../tasks/TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
 ## Planned queue
 

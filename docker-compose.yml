@@ -87,6 +87,7 @@ services:
       - "127.0.0.1:8001:8001"
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
+      - CAREERLENS_METRICS_TOKEN=${CAREERLENS_METRICS_TOKEN:-}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma4:e4b}
       - OLLAMA_CONTEXT=${OLLAMA_CONTEXT:-8192}
       - OLLAMA_TIMEOUT=${OLLAMA_TIMEOUT:-300}

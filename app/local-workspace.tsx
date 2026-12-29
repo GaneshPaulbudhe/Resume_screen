@@ -315,6 +315,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [customEdits, setCustomEdits] = useState<TypedEdit[]>([])
   const [reviewedRevision, setReviewedRevision] = useState<ReviewedRevision | null>(null)
   const [sessionKey, setSessionKey] = useState(0)
+  const baselineOnly = useRef(false)
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
   const aiRequests = usePrivateRequests()
@@ -365,6 +366,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (detailedResults?.local_review) setAiReviewStale(true)
   }
   const clearResults = () => {
+    baselineOnly.current = false
     setSessionKey(key => key + 1)
     cancelPending(); setLoading(false); setError(''); setWarnings([]); setAnalysis(null); setOptimizedResume('')
     setDetailedResults(null); setGraphData(null); setOptimization(null); setReviewedRevision(null)
@@ -410,6 +412,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       setUploadMode('text')
       discardFile()
     }
+    baselineOnly.current = !Object.values(options).some(Boolean)
     setAnalysis(data.analysis); setOptimizedResume(data.optimizedResume); setDetailedResults(data.detailed_results ?? null)
     setGraphData(data.detailed_results?.graph_analysis ?? null); setOptimization(data.optimization ?? null)
     setWarnings(data.warnings ?? []); setReviewMethod(data.review_method ?? 'Rule_Based'); setComparison(data.comparison ?? null)
@@ -462,6 +465,15 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     }
     if (uploadMode === 'pdf') { if (selectedFile && jobDescription.trim()) await runPDF(selectedFile); return }
     if (!resume.trim() || !jobDescription.trim()) return
+    // Reopen only the current successful baseline. Never retain a second copy of the inputs.
+    if (analysis && baselineOnly.current && !Object.values(options).some(Boolean) &&
+        !inputReview && !error && !loading && !editLoading && reviewedRevision &&
+        reviewedRevision.resume === resume && analyzedJob === jobDescription &&
+        !reviewedRevision.acceptedEdits.length && !reviewedRevision.customEdits.length &&
+        reviewedRevision.template === 'original') {
+      navigate('results', true)
+      return
+    }
     const target = jobDescription
     startAnalysis(); const version = requests.version.current
     try {

@@ -1,5 +1,17 @@
 # Work history
 
+### 29 December 2026 · Cloud feasibility
+
+[Local probes](../reports/2026-12-28-cloud-feasibility.md) verified Arm64 builds and guest text workflows. Emulated OCR exceeded the worker deadline. Gemma timed out on two x86 CPUs. Qwen3 1.7B completed reviews and rewrites with two explicit threads but exceeded the requested qualification count. Both test stacks were removed and the model volumes retained. [Task 10 preflight](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) remains partial pending public feature parity, output quality and native cloud checks. No default model change or deployment.
+
+### 28 December 2026 · Hosting constraint
+
+The owner requires zero hosting spend and full functionality. [Task 10](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) compares options and records the cloud-only requirement, Gemini restrictions, remaining guest feature gaps and preflight checks. The owner ruled out laptop hosting. No host selected or exposed.
+
+### 28 December 2026 · Task 6 local verification
+
+Reduced initial font transfer, reused unchanged baseline results, accelerated skills and career matching, pinned runtime versions and added private aggregate monitoring. [Evidence and hosting options](../reports/2026-12-28-task6.md) include shared quota saturation, slow OCR and Docker recovery. T6-08 remains open pending owner decision.
+
 ### 28 December 2026 · Task 5 AI review
 
 The owner requested two GPT-6.2 Sol reviewers at medium effort. [AI ratings and scoring](../reports/2026-12-28-ai-review.md) complete the revised fictional exercise. Task 6 is next. No human validation is claimed.

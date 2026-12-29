@@ -118,26 +118,32 @@ def usable(quote):
     return level(quote) != 'learning' and not re.search(r'\b(?:no|not|never|without|lack|lacking)\b', re.sub(r'\bnot only\b', '', quote, flags=re.I), re.I)
 
 
-def match_requirement(requirement, quotes):
+_LABEL_ALIASES = {
+    alias.casefold(): (canonical, *aliases)
+    for canonical, aliases in SKILL_ALIASES.items()
+    for alias in (canonical, *aliases)
+}
+
+
+def match_requirement(requirement, quotes, *, quote_terms=None):
     label = re.sub(r'\s*\([^)]*\)', '', requirement).strip()
-    names = [requirement]
-    for canonical, aliases in SKILL_ALIASES.items():
-        if label.casefold() in {alias.casefold() for alias in [canonical, *aliases]}:
-            names = [canonical, *aliases]
-            break
+    names = _LABEL_ALIASES.get(label.casefold(), (requirement,))
+    patterns = [(name, _pattern(name)) for name in names]
     required = set(terms(label))
     matches = []
     for quote in quotes:
         direct = False
-        for name in names:
-            for match in _pattern(name).finditer(quote):
+        for name, pattern in patterns:
+            for match in pattern.finditer(quote):
                 if name in ('Go', 'R') and match.group() != name:
                     continue
                 if not is_negated(quote, match.start(), match.end()):
                     direct = True
         # All meaningful requirement terms must occur in the same short clause.
         # A tool mention alone never proves a broader responsibility.
-        phrase = len(required) >= 2 and required <= set(terms(quote)) and usable(quote)
+        phrase = (len(required) >= 2
+                  and required <= (quote_terms[quote] if quote_terms is not None else set(terms(quote)))
+                  and usable(quote))
         if direct or phrase:
             if any(is_negated(quote, m.start(), m.end()) for m in _pattern(label).finditer(quote)):
                 continue

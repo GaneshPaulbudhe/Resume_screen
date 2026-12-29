@@ -143,7 +143,10 @@ def recommend(resume, current_role='', target_roles=None):
         positive = [quote for quote in quotes if usable(quote)]
         evidence = skill_evidence('\n'.join(positive))
         applied = [quote for quote in positive if level(quote) == 'applied']
-        activity_terms = [set(terms(quote)) for quote in applied]
+        # Reuse normalized terms across thousands of catalog requirements.
+        # This index lives only for the duration of this recommendation.
+        quote_terms = {quote: set(terms(quote)) for quote in quotes}
+        activity_terms = [quote_terms[quote] for quote in applied]
         listed = [quote for quote in positive if re.match(r'(?i)^skills?\s*:', quote)]
         if not evidence and not applied and not any(len(quote.split()) >= 4 for quote in listed):
             return {'available': False, 'reason': 'Add applied work activities or current skills. Learning goals and negated skills do not establish career evidence.'}
@@ -167,7 +170,8 @@ def recommend(resume, current_role='', target_roles=None):
             skills = []
             for group in ('essential', 'optional'):
                 for skill in profile[group]:
-                    skills.append({**skill, 'priority': group, **match_requirement(skill['name'], quotes)})
+                    skills.append({**skill, 'priority': group,
+                                   **match_requirement(skill['name'], quotes, quote_terms=quote_terms)})
             matched = [s for s in skills if s['evidence']]
             essentials = [s for s in skills if s['priority'] == 'essential']
             applied_count = sum(s['status'] == 'applied' for s in essentials)

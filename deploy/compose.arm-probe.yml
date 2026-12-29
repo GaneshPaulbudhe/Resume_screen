@@ -1,0 +1,14 @@
+# Disposable local rehearsal. Requires ARM64 Docker or ARM64 emulation.
+# Use after compose.guest.yml, under a separate project name.
+services:
+  frontend:
+    platform: linux/arm64
+    restart: "no"
+    ports: !override ["127.0.0.1:3019:3000"]
+  backend:
+    platform: linux/arm64
+    restart: "no"
+    environment:
+      CORS_ORIGINS: http://127.0.0.1:3019
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"

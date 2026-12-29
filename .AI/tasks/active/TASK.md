@@ -1,8 +1,8 @@
 # Active task handoff
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md)** · Planned. Task 5 closed under the owner-approved [AI review scope](../../reports/2026-12-28-ai-review.md). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md)** · Partial. [Local verification](../../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](../TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
 
-Next, establish the local Task 6 baseline using the same fictional fixtures across profiles. No performance run has started. Real-host checks remain in Task 10.
+Next, resolve the [CPU and guest parity findings](../../reports/2026-12-28-cloud-feasibility.md) before testing native Arm on approved cloud staging. No cloud account is available. Keep the laptop out of the deployment. Self-hosting is excluded. No infrastructure or spend is approved. The restricted guest stack sustained one paced workflow. Five clients reached the shared quota. Recheck throughput and OCR on the protected host in Task 10.
 
 **Parked TASK-3.** Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Task 10 covers protected acceptance and rollback before sharing a URL. The contact remains pending by request. No external deployment is recorded. Earlier runtime notes below are historical.
 

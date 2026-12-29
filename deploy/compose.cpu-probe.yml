@@ -1,0 +1,37 @@
+# Local-only capacity experiment over compose.guest.yml. Requires preloaded assets.
+services:
+  frontend:
+    cpuset: "0,1"
+    ports: !override ["127.0.0.1:3018:3000"]
+    restart: "no"
+  backend:
+    cpuset: "0,1"
+    restart: "no"
+    environment:
+      CAREERLENS_HOSTED_AI: "true"
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${PROBE_MODEL:-gemma4:e4b}
+      CORS_ORIGINS: http://127.0.0.1:3018
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    networks: [default, inference]
+  ollama:
+    image: ollama/ollama:0.21.1@sha256:cd33c5656285ca365c9c5495fe0240a70aef642088c6427c461fd54b62f80ffb
+    cpuset: "0,1"
+    mem_limit: 9g
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MODELS: /cache/models
+    networks: [inference]
+    volumes:
+      - model_cache:/cache:ro
+volumes:
+  model_cache:
+    external: true
+    name: ${PROBE_MODEL_VOLUME:?Specify an existing Ollama volume}
+networks:
+  inference:
+    internal: true

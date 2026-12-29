@@ -34,6 +34,13 @@ def _pattern(alias):
     return re.compile(r"(?<![\w+#])" + re.escape(alias) + r"(?![\w+#])", re.I)
 
 
+# Only the public vocabulary is retained. A substring check skips boundary
+# scans for absent aliases, while the original regex still decides every hit.
+_ALIASES = tuple((skill, alias, alias.lower(), _pattern(alias))
+                 for skill, aliases in SKILL_ALIASES.items() for alias in [skill, *aliases])
+_CASE_EQUIVALENTS = str.maketrans("İıſK", "iisk")
+
+
 _CONTACT = re.compile(r'(?:(?<!\S)\S+@\S+|(?:https?://|www\.|github\.com/|linkedin\.com/)\S+)', re.I)
 # Retain punctuation in names such as Node.js and C++. An independent predicate
 # starts a new evidence span, whereas lists such as "used Python and SQL" stay intact.
@@ -82,13 +89,16 @@ def is_negated(text, start, end):
 def skill_spans(text):
     """One match per canonical name and offset, preferring the longest alias."""
     found = {}
-    for skill, aliases in SKILL_ALIASES.items():
-        for alias in [skill, *aliases]:
-            for match in _pattern(alias).finditer(text):
-                if alias in ("Go", "R") and match.group() != alias:
-                    continue
-                key = (match.start(), skill)
-                found[key] = max(found.get(key, 0), match.end())
+    # re.I treats these non-ASCII code points as equivalent to ASCII I/S/K.
+    folded = text.lower() if text.isascii() else text.translate(_CASE_EQUIVALENTS).lower()
+    for skill, alias, needle, pattern in _ALIASES:
+        if needle not in folded:
+            continue
+        for match in pattern.finditer(text):
+            if alias in ("Go", "R") and match.group() != alias:
+                continue
+            key = (match.start(), skill)
+            found[key] = max(found.get(key, 0), match.end())
     if not found:
         return
     spans = iter(evidence_spans(text))

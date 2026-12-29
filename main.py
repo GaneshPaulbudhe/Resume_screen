@@ -29,6 +29,7 @@ from integrations.job_boards import Arbeitnow, RemoteOK
 from ml.pdf_processing import MAX_PDF_BYTES, read_pdf_upload, extract_pdf, extract_pdf_isolated, ocr_available
 from ml.model_registry import artifact_status
 from integrations.request_guard import RequestGuard
+from integrations.operations import Monitor, Operations
 from ml.pdf_export import create_pdf
 from ml.career_matching import status as career_matching_status
 from ml.guest_workspace import router as guest_router, Edit
@@ -62,6 +63,7 @@ async def invalid_request(_request, exc):
 if os.getenv('API_AUTH_TOKEN', '') and len(os.getenv('API_AUTH_TOKEN', '').strip()) < 32:
     raise ValueError('API_AUTH_TOKEN must contain at least 32 characters, or be unset for local development.')
 app.add_middleware(RequestGuard)
+app.add_middleware(Monitor, operations=Operations())
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()],

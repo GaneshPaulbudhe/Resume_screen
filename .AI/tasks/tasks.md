@@ -1,84 +1,14 @@
 # CareerLens task register
 
-**Current active task · [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)** · Partial. [Local verification](../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
+**Current active task · [TASK-8 · Résumé template studio](TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Sequential queue
 
-Follow [sequential delivery](plan.md#sequential-delivery). Tasks 3–9 retain local implementation, testing and operator decisions. All real-host acceptance, including earlier UX-07 and CL-15 staging checks, moves to [TASK-10](TASK-10-plan.md). Deployment-dependent evidence does not block local task closure.
-
-### [TASK-4 · Functional fixes and reliability](TASK-4-plan.md)
-
-Active by owner request. All items target submission. Priority sets the order of work within this task.
-
-| ID | Priority | Work | Status | Acceptance evidence |
-| --- | --- | --- | --- | --- |
-| T4-01 | P0 | Safe PDF replacement | Implemented | Cancel, corrupt file, timeout and failed OCR preserve text, accepted edits and export. A valid replacement clears old results. |
-| T4-02 | P0 | Job search consistency | Implemented | Delay search A, complete B, then fail C. Only B ever appears for B and C shows a retry action with no stale listings. |
-| T4-03 | P0 | Salary comparisons | Implemented | Edit each field during a delayed response. Obsolete reports and errors stay hidden. |
-| T4-04 | P0 | Career requests | Implemented | Reverse response order and change target roles while waiting. Display only matching results. |
-| T4-05 | P0 | AI request lifecycle | Implemented | Simulate delay, outage and cancellation. Editing and PDF export work throughout. Old feedback stays discarded. |
-| T4-06 | P0 | Document validation | Implemented | Exercise text and PDF entry points including an assignment, an unusual valid résumé and a scanned page. |
-| T4-07 | P0 | Revision integrity | Implemented | Compare exported text with the reviewed revision after undo and reanalysis. Reject duplicate, stale and exaggerated edits. |
-| T4-08 | P1 | Shared workspace logic | Implemented | Run identical scenarios on the main and guest routes. Switching tabs preserves drafts and focus. |
-| T4-09 | P0 | Recoverable errors | Implemented | Inject 429, 503, disconnect and malformed responses. Each reaches a usable state without a page reload. |
-| T4-10 | P0 | Regression suite | Partial | Repeat Python, Node, lint, type, build and desktop/mobile browser checks locally on the pinned revision. Record failures and retests. |
-
-### [TASK-5 · Matching intelligence and career recommendations](TASK-5-plan.md)
-
-Completed under revised AI-only scope. See [matching checks](../reports/2026-12-28-matching.md) and [career retrieval](../reports/2026-12-28-career-retrieval.md).
-
-| ID | Priority | Work | Status | Acceptance evidence |
-| --- | --- | --- | --- | --- |
-| T5-01 | P0 | Context-aware extraction | Implemented | The mixed Python and SQL examples in the task plan pass with exact source quotations. |
-| T5-02 | P0 | Experience classification | Implemented | Paired résumés with identical skill lists but different work evidence retain equal coverage and different experience summaries. |
-| T5-03 | P0 | Requirement grouping | Implemented | Python or Java counts once. Required takes precedence over a duplicate preferred item. |
-| T5-04 | P0 | Experience duration | Implemented | Overlaps count once and overall tenure cannot satisfy a domain-specific requirement by itself. |
-| T5-05 | P0 | Qualification evidence | Implemented | A degree mention or unsupported equivalence cannot establish verified credentials or proficiency. |
-| T5-06 | P1 | Transferable skills | Implemented | Related concepts do not inflate coverage. The no-key CPU path works with optional models unavailable. |
-| T5-07 | P0 | Explainable results | Implemented | Counts reconcile with detail rows after editing and undo. Unknown vocabulary shows unavailable coverage. |
-| T5-08 | P0 | Career retrieval | Implemented | Report family and exact-role Top-1, Top-5 and reciprocal rank separately for each method. Investigate regressions before adopting changes. |
-| T5-09 | P1 | Development paths | Implemented | Each step references an ESCO requirement and distinguishes future learning from completed work. |
-| T5-10 | P0 | AI review of fictional cases | Implemented | [Two completed packs, adjudication and limits](../reports/2026-12-28-ai-review.md). |
-
-### [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)
-
-[Local results](../reports/2026-12-28-task6.md) · [Browser](../reports/2026-12-28-frontend-performance.md) · [Backend](../reports/2026-12-28-backend-performance.md)
-
-| ID | Priority | Work | Status | Acceptance evidence |
-| --- | --- | --- | --- | --- |
-| T6-01 | P0 | Performance baseline | Implemented | At least five cold and five warm runs per profile. Record medians, ranges, failures and transferred bytes. |
-| T6-02 | P1 | Rendering | Implemented | Measure 20 loaded tab transitions and check for jumps, dropped drafts and duplicate requests. |
-| T6-03 | P1 | Network efficiency | Implemented | Record cold and repeat transfers. Verify build rollover and isolation of private responses. |
-| T6-04 | P0 | Backend latency | Implemented | Report per-operation p50 and p95 with sample sizes and peak memory. |
-| T6-05 | P0 | AI workload | Implemented | Record live cold and warm latency, resource use and baseline responsiveness during inference. |
-| T6-06 | P0 | Concurrent workflows | Implemented | Report capacity, saturation, recovery and resource cleanup. Confirm session isolation. |
-| T6-07 | P0 | Reproducible dependencies | Implemented | Clean checkout runs core analysis, edit and export without credentials or model downloads. Verify optional overlays separately. |
-| T6-08 | P0 | Host suitability | Partial | ₹0 required. Confirm the host and review window against the Task 10 comparison. No paid fallback. |
-| T6-09 | P0 | Monitoring | Implemented | Trigger local test alerts and inspect local telemetry for fictional markers, document text, search terms and credentials. |
-| T6-10 | P0 | Local deployment rehearsal | Implemented | Record revision and image identifiers, local health and successful smoke tests before and after rollback. |
-
-### [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)
-
-Activated by owner request with T6-08 parked. All items target submission. Priority sets the order of work within this task.
-
-| ID | Priority | Work | Status | Acceptance evidence |
-| --- | --- | --- | --- | --- |
-| T7-01 | P0 | Results hierarchy | Planned | Tracked under T9-01 to T9-05. |
-| T7-02 | P0 | Revision comparison | Implemented | Compare multiple edits, changed section order and restored originals with the exported revision. |
-| T7-03 | P0 | Professional PDFs | Planned | Tracked under T8-01 to T8-07. |
-| T7-04 | P0 | India job sourcing | Implemented | Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples. |
-| T7-05 | P1 | Career guidance | Implemented | Confirm each action maps to the selected role on desktop and mobile. |
-| T7-06 | P0 | Mobile experience | Partial | Verify touch use and browser zoom up to 200% with readable controls and no unintended page overflow. |
-| T7-07 | P0 | Accessibility | Partial | Complete sample to download using keyboard and record screen-reader and device results. |
-| T7-08 | P1 | Visual consistency | Implemented | Review responsive screenshots including loading, empty, failure and populated states. |
-| T7-09 | P0 | Guided demonstration | Implemented | Verify the no-key walkthrough with current export. Final timing belongs to T9-09. |
-| T7-10 | P0 | Usability study | Planned | Tracked under T9-08. |
-| T7-11 | P0 | Entry materials | Implemented | Verify startup, measured claims, credits and examples. Refresh materials in T9-09. |
-| T7-12 | P0 | Release rehearsal | Planned | Tracked under T9-09. |
+Follow [sequential delivery](plan.md#sequential-delivery). See [earlier plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) and [verification reports](../reports/README.md) for Tasks 1–7.
 
 ### [TASK-8 · Résumé template studio](TASK-8-plan.md)
 
-Start after TASK-7 closes. All items target submission.
+Ready to start. All items target submission.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
@@ -106,13 +36,17 @@ Start after TASK-8 closes. All items target submission.
 | T9-08 | P0 | First-time usability study | Planned | Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending. |
 | T9-09 | P0 | Local competition rehearsal | Planned | Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, local Docker results, failures, retests and unresolved owner decisions. Track submission and publication separately. |
 
-### [TASK-10 · Post-deployment verification](TASK-10-plan.md)
+### [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md)
 
-Check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decision) first. Run T10-01 through T10-10 on protected staging before opening access. Run T10-11 only after separate authorization and publication.
+Review [outstanding work from Tasks 1–7](TASK-10-plan.md#outstanding-work-from-tasks-17) and check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decision) first. Run T10-01 through T10-10 on protected staging, then complete the [final video and README](TASK-10-plan.md#final-video-and-readme-before-release) before release. Run T10-11 only after separate authorization and publication.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | T10-00 | P0 | Zero-cost hosting preflight | Partial | [Local experiments](../reports/2026-12-28-cloud-feasibility.md) only. Verify native Arm timing, full public parity, isolation, uptime and actual zero cost on approved staging. |
+| T10-00A | P0 | Entry and validation | Partial | Confirm eligibility and demo evidence. Independent validation remains blocked for general accuracy claims. |
+| T10-00B | P0 | Legal and operator readiness | Blocked | Resolve contact, naming, permissions, policies, licences and provider review before public access. |
+| T10-00C | P0 | Regression and host suitability | Partial | Complete T4-10 on the pinned build and confirm T6-08 within ₹0. |
+| T10-00D | P0 | Devices and accessibility | Partial | Complete T7-06 and T7-07 with physical touch and screen-reader evidence. |
 | T10-01 | P0 | Host and access boundaries | Planned | Confirm the intended build from a second network, valid TLS, restricted staging access, correct public routes and denial of private routes. |
 | T10-02 | P0 | Consent and AI routing | Planned | Confirm no premature transmission, body-only searches, no real document route to Gemini, correct denial and recovery, and working consent withdrawal. |
 | T10-03 | P0 | Data handling on the host | Planned | Document evidence at every layer. Flag inaccessible layers as unverified. Confirm no sensitive payloads or credentials in logs or shared caches and cleanup within the agreed limits. |
@@ -122,8 +56,10 @@ Check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decisi
 | T10-07 | P0 | Hosted performance and capacity | Planned | Record supported concurrency, timings, error counts, memory, costs, recovery and target misses. Distinguish real devices from emulation and capacity rejections from unexpected failures. |
 | T10-08 | P0 | Monitoring and incident rehearsal | Planned | Confirm alert delivery, escalation, containment and shutdown steps without recording private content or sending real incident notifications. |
 | T10-09 | P0 | Recovery and rollback | Planned | Record before and after image IDs, recovery times, smoke results and restored release SHA. Recheck affected controls after any fix. |
-| T10-10 | P0 | External competition walkthrough | Planned | Record elapsed time, successful PDF download, session reset, remaining blockers and operator decision. Require Task 3 clearance and separate approval before opening access. |
-| T10-11 | P0 | Public smoke and observation | Planned | Record actual live status and retests before distributing the link. Track field p75 metrics separately when sufficient approved observations exist. Leave missing field data pending. |
+| T10-10 | P0 | External competition walkthrough | Planned | Record elapsed time, successful PDF download, session reset, remaining blockers and operator decision. Require T10-00B clearance and separate approval before opening access. |
+| T10-10A | P0 | Animated product walkthrough | Planned | After feature and layout freeze, verify every available feature, click sequence, captions and playback against the final candidate. |
+| T10-10B | P0 | Competition README | Planned | After the video is final, verify the linked thumbnail, sample path, screenshots, claims and setup in rendered Markdown before release. |
+| T10-11 | P0 | Public smoke and observation | Planned | Recheck the published video, README and app links signed out before distribution. Track field p75 metrics separately when sufficient approved observations exist. Leave missing field data pending. |
 
 ## Earlier delivery checkpoints
 

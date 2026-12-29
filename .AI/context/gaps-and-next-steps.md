@@ -1,6 +1,6 @@
 # Gaps and next steps
 
-See the [active handoff](../tasks/active/TASK.md) for the next action and the [validation plan](../tasks/TASK-1-plan.md) for acceptance criteria.
+See the [active handoff](../tasks/active/TASK.md) for the next action and the [validation plan](../tasks/TASK-10-plan.md#independent-validation) for acceptance criteria.
 
 | Area | Status | Missing outcome |
 | --- | --- | --- |

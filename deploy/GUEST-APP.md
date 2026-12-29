@@ -79,4 +79,4 @@ The [label template](../evaluation/claim_review_template.jsonl) is explicitly fi
 .\.venv\Scripts\python.exe scripts/evaluate_claims.py C:\private\reviewed-holdout.jsonl --kind human
 ```
 
-The evaluator reports confusion counts by category, unsafe approvals, useful blocks and uncertain useful edits, with the base revision and dirty-worktree status. It does not copy document text into the aggregate output. Reviewer identifiers are required metadata; the tool cannot attest that reviewers are independent. Follow [the evaluation protocol](../.AI/tasks/TASK-1-plan.md) for matching labels and first-time user studies. Synthetic checks cannot close CL-08.
+The evaluator reports confusion counts by category, unsafe approvals, useful blocks and uncertain useful edits, with the base revision and dirty-worktree status. It does not copy document text into the aggregate output. Reviewer identifiers are required metadata; the tool cannot attest that reviewers are independent. Follow [the evaluation protocol](../.AI/tasks/TASK-10-plan.md#independent-validation) for matching labels and first-time user studies. Synthetic checks cannot close CL-08.

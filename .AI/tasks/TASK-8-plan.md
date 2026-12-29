@@ -1,6 +1,6 @@
 # TASK-8 · Résumé template studio
 
-**Planned** · Queued after [TASK-7](TASK-7-plan.md) · Estimated 4–6 focused development days.
+**Current active task · Ready to start** · Estimated 4–6 focused development days.
 
 Let users see how their reviewed résumé will look before downloading it. Extend the existing Resume tab and the guest workspace’s reviewed document section. This task takes over T7-03. Follow the [theme guide](../context/reference/theme_Career_lense.md).
 

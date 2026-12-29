@@ -1,5 +1,13 @@
 # Work history
 
+### 29 December 2026 · Task consolidation
+
+Closed Tasks 1–7 for tracking at the owner's request. [Original plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) remain in Git. Moved outstanding decisions, regression tests and device checks into [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) and set [Task 8](../tasks/TASK-8-plan.md) as next. Historical verification limits still apply.
+
+### 29 December 2026 · Final competition materials
+
+Added [T10-10A and T10-10B](../tasks/TASK-10-plan.md#final-video-and-readme-before-release) as required pre-release work. Capture the stable interface first, then refresh the README around the final video. Task 7 remains active.
+
 ### 29 December 2026 · Task 7
 
 Started Task 7 at owner request with T6-08 parked. Added the guided fictional workflow, revision comparison, role-specific practice plans and India job discovery. [Browser and test evidence](../reports/2026-12-29-task7.md) includes the recording and open device checks.
@@ -42,11 +50,11 @@ TASK-3 remains active. Implemented permission checks and renewal, hosted PDF res
 
 ### 25 December 2026 — Sequential roadmap for Tasks 4–7
 
-Added four [queued plans](../tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](../tasks/tasks.md#sequential-queue). [TASK-3](../tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](../tasks/TASK-5-plan.md). Implementation and release testing remain planned.
+Added four [queued plans](../tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](../tasks/tasks.md#sequential-queue). [TASK-3](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-5-plan.md). Implementation and release testing remain planned.
 
 ### 25 December 2026 — making it legal
 
-Set [TASK-3 · making it legal](../tasks/TASK-3-plan.md) as the active task across the context index, handoff, plan and register. The checklist builds on local privacy evidence at revision `b41a8d5`. Legal review, implementation and host verification remain pending.
+Set [TASK-3 · making it legal](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) as the active task across the context index, handoff, plan and register. The checklist builds on local privacy evidence at revision `b41a8d5`. Legal review, implementation and host verification remain pending.
 
 ### Standalone project profile for portfolio and résumé tailoring
 
@@ -258,7 +266,7 @@ Measured the local production app at `c210cb0` with fictional data and simulated
 
 ### 2026-12-19 — Challenge readiness review
 
-- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](../tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
+- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
 
 ### 2026-12-19 — Repository layout and AI context
 

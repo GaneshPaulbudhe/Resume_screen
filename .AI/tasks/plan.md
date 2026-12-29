@@ -1,20 +1,20 @@
 # CareerLens challenge plan
 
-**Current active task · [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)** · Partial. [Local verification](../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
+**Current active task · [TASK-8 · Résumé template studio](TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Sequential delivery
 
-Work on one numbered task at a time in order from TASK-3 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
+Work on one numbered task at a time in order from TASK-8 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
 
-- [TASK-8 · Résumé template studio](TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](TASK-9-plan.md) · Planned
-- [TASK-10 · Post-deployment verification](TASK-10-plan.md) · Planned after protected deployment
+- [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md) · Planned after Task 9, starting with preflight
+  - After the final staging rehearsal, produce the [animated walkthrough and competition README](TASK-10-plan.md#final-video-and-readme-before-release) in that order before release.
 
 - Keep the current task active through coding, handoff, verification and retests. Partial or Blocked work stays with the current task. Record the cause and next action.
 - Close a task when its acceptance checks are resolved and a dated report records the evidence. Record any owner-approved scope change explicitly. Update the checklist and register together.
-- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-9 record local readiness and wait for protected deployment. Activate TASK-10 when a deployed candidate is available.
+- At closure, move the active pointer in the context index, handoff, plan and register together. Update the outgoing and incoming task headings and work history. After TASK-9 activate TASK-10 for preflight before any approved deployment.
 - Use the CPU machine for development, tests and mock scenarios. Verify live models on the GPU laptop at the same commit and record hosted checks separately. Follow the [two-machine workflow](#two-machine-workflow).
-- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then rehearses locally. TASK-10 owns real-host checks, including historical UX-07 and CL-15 staging requirements. These checks do not block local task closure. Keep public access restricted pending TASK-3 clearance and protected acceptance.
+- TASK-6 establishes the performance measurements and deployment procedure. TASK-7 prepares the demonstration. TASK-8 adds PDF designs and TASK-9 redesigns Results, then rehearses locally. TASK-10 owns real-host checks, including historical UX-07 and CL-15 staging requirements. These checks do not block local task closure. Keep public access restricted pending the operator and legal checks in T10-00B and protected acceptance.
 
 TASK-8 and TASK-9 are estimated at 8–11 focused engineering days combined. They absorb the overlapping TASK-7 work. Allow additional time for recruitment, external review and host acceptance.
 
@@ -194,7 +194,7 @@ Use simulated delays and failures on CPU. Consider caching only identical fictio
 
 ### 5. Measure usefulness and errors
 
-CL-08 follows the [independent evaluation protocol](TASK-1-plan.md). Compare keyword matching, the recorded baseline and the candidate revision on the same permitted cases. Report matching and edit outcomes separately. Freeze the rubric and thresholds before testing. Keep public scenarios and development tests outside the holdout.
+CL-08 follows the [independent evaluation protocol](TASK-10-plan.md#independent-validation). Compare keyword matching, the recorded baseline and the candidate revision on the same permitted cases. Report matching and edit outcomes separately. Freeze the rubric and thresholds before testing. Keep public scenarios and development tests outside the holdout.
 
 Proposed targets are at least 50 résumé and job pairs, 100 unsafe edits, 100 useful factual edits and 5–10 first-time users. Aim for zero critical fabrications accepted in the tested set and at least 80% unaided completion. Report counts and denominators, including useful edits rejected. A system that refuses everything fails the usefulness test. If the sample falls short, publish the observed scope and limitations.
 
@@ -229,7 +229,7 @@ Use the 3 January rehearsal to check whether someone can find the supporting quo
 
 Make CareerLens easy to run and demonstrate its strongest feature in 90 seconds. A reviewer loads a fictional résumé and job description, sees the source evidence, compares a supported edit with an exaggerated edit that the app rejects, and exports the approved résumé. The same walkthrough should work on a CPU with no Ollama model installed. Local Gemma adds a second, optional demo path.
 
-The [task register](tasks.md) assigns each work package to the CPU coding machine, the GPU verification machine, or the entrant. The [gap analysis](../reports/2026-12-19-challenge-review.md) records the baseline findings. The [independent validation plan](TASK-1-plan.md) covers broader research.
+The [task register](tasks.md) assigns each work package to the CPU coding machine, the GPU verification machine, or the entrant. The [gap analysis](../reports/2026-12-19-challenge-review.md) records the baseline findings. The [independent validation plan](TASK-10-plan.md#independent-validation) covers broader research.
 
 ## Delivery order
 

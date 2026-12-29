@@ -8,7 +8,7 @@ Help a first-time user answer three questions in order. How well does my résum�
 
 ## Work and acceptance checks
 
-- [ ] **T9-01 · Overview first (P0)** · Show one Results heading and three linked summaries for skill coverage, experience evidence and qualifications. Reuse [Task 5](TASK-5-plan.md) counts and reasons. Give each a plain-language label, denominator and link to its evidence.
+- [ ] **T9-01 · Overview first (P0)** · Show one Results heading and three linked summaries for skill coverage, experience evidence and qualifications. Reuse [Task 5](../reports/2026-12-28-matching.md) counts and reasons. Give each a plain-language label, denominator and link to its evidence.
   - **Verify** · Counts agree with the detail rows after edits and undo. Unavailable coverage is distinct from zero. Explain that coverage measures recognized job skills and cannot predict hiring.
 
 - [ ] **T9-02 · What to improve next (P0)** · Show up to three distinct actions using the priority rules below. Each names the issue, why it matters and the next action. Put the highest priority first and let users see all remaining findings.
@@ -32,7 +32,7 @@ Help a first-time user answer three questions in order. How well does my résum�
 - [ ] **T9-08 · First-time usability study (P0)** · Give 5–10 first-time users a fictional résumé and a job. Ask them to explain the result, find the most important gap, inspect the supporting text, make a supported edit and export a chosen design without coaching.
   - **Verify** · Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending.
 
-- [ ] **T9-09 · Local competition rehearsal (P0)** · Run the [Task 7 walkthrough](TASK-7-plan.md#timed-rehearsal) with the final screens and all four designs available. Refresh submission materials. Repeat the local Task 6 and Task 3 checks on the release revision. Hand external verification to [TASK-10](TASK-10-plan.md).
+- [ ] **T9-09 · Local competition rehearsal (P0)** · Run the [Task 7 walkthrough](TASK-10-plan.md#timed-rehearsal) with the final screens and all four designs available. Refresh submission materials. Repeat the local Task 6 and Task 3 checks on the release revision. Hand external verification to [TASK-10](TASK-10-plan.md).
   - **Verify** · Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, local Docker results, failures, retests and unresolved owner decisions. Track submission and publication separately.
 
 ## Reading order and interactions

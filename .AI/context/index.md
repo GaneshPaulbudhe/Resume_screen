@@ -1,14 +1,13 @@
 # Context index
 
-**Current active task · [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md)** · Partial. [Local verification](../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](../tasks/TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
+**Current active task · [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md)** · Ready to start. Tasks 1–7 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Planned
-- [TASK-10 · Post-deployment verification](../tasks/TASK-10-plan.md) · Planned after protected deployment
+- [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md) · Planned after Task 9, starting with preflight
 
 ## Context pages
 

@@ -33,4 +33,4 @@ CareerLens is a new project created for this challenge. The root commit attribut
 4. **60–75 seconds.** Accept the supported edit, review the highlighted changes and download the PDF. Show why coverage stayed constant.
 5. **75–90 seconds.** Use the unrelated document example to show when CareerLens asks for better input. End with measured results and a link to the Codex work.
 
-This walkthrough is a proposed target. The current app lacks the interactive rejected-edit explanation and input suitability step. See the [challenge plan](../tasks/TASK-2-plan.md).
+This walkthrough is a proposed target. The current app lacks the interactive rejected-edit explanation and input suitability step. See the [challenge plan](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-2-plan.md).

@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](TASK-6-plan.md)** · Partial. [Local verification](../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)** · Partial. [Local verification](../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
 
 ## Sequential queue
 
@@ -59,21 +59,21 @@ Completed under revised AI-only scope. See [matching checks](../reports/2026-12-
 
 ### [TASK-7 · Product polish and competition readiness](TASK-7-plan.md)
 
-Start after TASK-6 closes. All items target submission. Priority sets the order of work within this task.
+Activated by owner request with T6-08 parked. All items target submission. Priority sets the order of work within this task.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | T7-01 | P0 | Results hierarchy | Planned | Tracked under T9-01 to T9-05. |
-| T7-02 | P0 | Revision comparison | Planned | Compare multiple edits, changed section order and restored originals with the exported revision. |
+| T7-02 | P0 | Revision comparison | Implemented | Compare multiple edits, changed section order and restored originals with the exported revision. |
 | T7-03 | P0 | Professional PDFs | Planned | Tracked under T8-01 to T8-07. |
-| T7-04 | P0 | India job sourcing | Planned | Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples. |
-| T7-05 | P1 | Career guidance | Planned | Confirm each action maps to the selected role on desktop and mobile. |
-| T7-06 | P0 | Mobile experience | Planned | Verify touch use and browser zoom up to 200% with readable controls and no unintended page overflow. |
-| T7-07 | P0 | Accessibility | Planned | Complete sample to download using keyboard and record screen-reader and device results. |
-| T7-08 | P1 | Visual consistency | Planned | Review responsive screenshots including loading, empty, failure and populated states. |
-| T7-09 | P0 | Guided demonstration | Planned | Verify the no-key walkthrough with current export. Final timing belongs to T9-09. |
+| T7-04 | P0 | India job sourcing | Implemented | Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples. |
+| T7-05 | P1 | Career guidance | Implemented | Confirm each action maps to the selected role on desktop and mobile. |
+| T7-06 | P0 | Mobile experience | Partial | Verify touch use and browser zoom up to 200% with readable controls and no unintended page overflow. |
+| T7-07 | P0 | Accessibility | Partial | Complete sample to download using keyboard and record screen-reader and device results. |
+| T7-08 | P1 | Visual consistency | Implemented | Review responsive screenshots including loading, empty, failure and populated states. |
+| T7-09 | P0 | Guided demonstration | Implemented | Verify the no-key walkthrough with current export. Final timing belongs to T9-09. |
 | T7-10 | P0 | Usability study | Planned | Tracked under T9-08. |
-| T7-11 | P0 | Entry materials | Planned | Verify startup, measured claims, credits and examples. Refresh materials in T9-09. |
+| T7-11 | P0 | Entry materials | Implemented | Verify startup, measured claims, credits and examples. Refresh materials in T9-09. |
 | T7-12 | P0 | Release rehearsal | Planned | Tracked under T9-09. |
 
 ### [TASK-8 · Résumé template studio](TASK-8-plan.md)

@@ -1,12 +1,11 @@
 # Context index
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../tasks/TASK-6-plan.md)** · Partial. [Local verification](../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](../tasks/TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md)** · Partial. [Local verification](../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](../tasks/TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-7 · Product polish and competition readiness](../tasks/TASK-7-plan.md) — Planned
 - [TASK-8 · Résumé template studio](../tasks/TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Planned
 - [TASK-10 · Post-deployment verification](../tasks/TASK-10-plan.md) · Planned after protected deployment

@@ -1,5 +1,9 @@
 # Work history
 
+### 29 December 2026 · Task 7
+
+Started Task 7 at owner request with T6-08 parked. Added the guided fictional workflow, revision comparison, role-specific practice plans and India job discovery. [Browser and test evidence](../reports/2026-12-29-task7.md) includes the recording and open device checks.
+
 ### 29 December 2026 · Cloud feasibility
 
 [Local probes](../reports/2026-12-28-cloud-feasibility.md) verified Arm64 builds and guest text workflows. Emulated OCR exceeded the worker deadline. Gemma timed out on two x86 CPUs. Qwen3 1.7B completed reviews and rewrites with two explicit threads but exceeded the requested qualification count. Both test stacks were removed and the model volumes retained. [Task 10 preflight](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) remains partial pending public feature parity, output quality and native cloud checks. No default model change or deployment.

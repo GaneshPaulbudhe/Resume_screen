@@ -54,7 +54,7 @@ Then run the model initializer in the foreground:
 
     docker compose --profile ai run --rm --no-deps -T ollama-init
 
-The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After baseline analysis, use **Request detailed local AI review** in **Results**. **Refresh connection** is under **Advanced analysis** in the Analyze workspace. The first review can spend time loading the model. Editing and export remain available during the separate review.
+The initializer checks for `gemma4:e4b` and downloads it if needed. Its exit status tells you whether setup succeeded. After baseline analysis, use **Request detailed AI review** in **Results**. **Refresh connection** is under **Advanced analysis** in the Analyze workspace. The first review can spend time loading the model. Editing and export remain available during the separate review.
 
 Stop the stack with `docker compose --profile ai --profile model-init down`. The model stays in the `ollama_data` volume.
 
@@ -104,10 +104,12 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ## Demo walkthrough
 
-This fictional timed walkthrough uses baseline analysis without invoking Gemma.
+[Watch the fictional walkthrough](.AI/reports/media/task7-walkthrough.webm) or select **Explore a sample** to start a four-step, no-key walkthrough with fictional data. Dismiss the guide at any time. Editing either document exits the guide. The same validator checks manual and sample edits.
+
+![Comparison of an accepted edit with its original wording](.AI/reports/media/task7-reviewed.png)
 
 1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. Inspect SQL and Team leadership under **Qualification Evidence** in Results.
-2. Open **Resume**. In **Check Your Own Edit**, type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
+2. Open **Resume**. In **Check Your Own Edit**, choose **Try an exaggerated claim** or type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
 3. Choose **Use source-preserving alternative**, check it, then **Accept typed edit & reanalyze**. The original proposal checkboxes and section templates remain available alongside typed edits. Skill coverage may remain unchanged.
 4. Select **Download as PDF** and inspect the accepted wording. Try **Undo all accepted changes** and **Clear session**. Text download and Print remain available. Open **Graphs**, career/salary tools in **Results**, or job imports in **Analyze** as needed.
 
@@ -117,7 +119,7 @@ Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) 
 
     .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
 
-Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed local AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
+Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
 
 The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 
@@ -133,6 +135,14 @@ flowchart LR
 ```
 
 Next.js and TypeScript provide the UI and proxy API requests to FastAPI. Python handles document extraction, evidence checks, and edit validation. ReportLab and HarfBuzz generate shaped PDFs. Ollama provides local generation, while MiniLM supports optional passage retrieval. See the [project structure](.AI/context/reference/PROJECT_STRUCTURE.md) for entry points.
+
+## Building with Codex
+
+- [Task 5](https://github.com/GaneshPaulbudhe/Resume_screen/commit/617bbe3) separated skill mentions from qualification evidence. The SQL example illustrates why matching a skill does not establish leadership.
+- [Task 6](https://github.com/GaneshPaulbudhe/Resume_screen/commit/b0a7b4d) reused unchanged baseline results and reduced font transfer. [Browser measurements](.AI/reports/2026-12-28-frontend-performance.md) document the test conditions.
+- [Task 7](.AI/reports/2026-12-29-task7.md) added word-level comparisons and tested the downloaded revision against the accepted wording. The [browser journey](scripts/browser-task7.cjs) exercises the actual consent, validation and export endpoints.
+
+**Finding roles in India.** In Analyze, open **Find a job description** for fictional Pune and remote examples or visit [National Career Service](https://ncs.gov.in/job-listing). Paste only descriptions you can use. Where feeds are enabled, check each original listing on Arbeitnow or Remote OK for restrictions. An unspecified remote region stays unconfirmed. See [credits and data sources](app/credits/page.tsx).
 
 ## Privacy and validation
 
@@ -160,5 +170,5 @@ With the app running and the local Python development dependencies installed, `.
 - [Developer reference](.AI/context/reference/DEVELOPER_REFERENCE.md) — configuration, API endpoints, review workflow, and research reproduction.
 - [Project context](.AI/context/index.md) — product scope, runtime map, and pending work.
 - [Delivery plan](.AI/tasks/plan.md) and [task register](.AI/tasks/tasks.md) — priorities, implementation status and acceptance work.
-- [Portable theme guide](.AI/context/reference/theme.md) — reusable styles, components and responsive behavior.
+- [Portable theme guide](.AI/context/reference/theme_Career_lense.md) — reusable styles, components and responsive behavior.
 - [Evidence index](.AI/reports/README.md) — recorded experiments and verification results.

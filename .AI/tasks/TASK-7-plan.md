@@ -1,8 +1,10 @@
 # TASK-7 — Product polish and competition readiness
 
-**Planned** · Queued after [TASK-6](TASK-6-plan.md) · Estimated 4–6 focused development days excluding external dependencies.
+**Current active task · Partial** · Started at the owner’s request with T6-08 parked in [TASK-6](TASK-6-plan.md) · Estimated 4–6 focused development days excluding external dependencies.
 
 Prepare the comparison, India-focused job discovery, career cards and demonstration. Follow the [theme guide](../context/reference/theme_Career_lense.md) and extend CL-00, CL-08, CL-09 and CL-12.
+
+[Verification and walkthrough](../reports/2026-12-29-task7.md) · T7-06 and T7-07 passed browser checks. A physical phone and listening pass with a screen reader remain. The public feed approval and submission decisions are separate from local feature testing.
 
 ## Work transferred to later tasks
 
@@ -11,13 +13,13 @@ Prepare the comparison, India-focused job discovery, career cards and demonstrat
 
 ## Work and acceptance checks
 
-- [ ] **T7-02 · Revision comparison (P0)** — Highlight changed words in original and reviewed text, side by side on desktop and stacked on mobile. Support accept, reject and undo.
+- [x] **T7-02 · Revision comparison (P0)** — Highlight changed words in original and reviewed text, side by side on desktop and stacked on mobile. Support accept, reject and undo.
   - **Verify** — Compare multiple edits, changed section order and restored originals with the exported revision.
 
-- [ ] **T7-04 · India job sourcing (P0)** — Implement India and remote eligibility filters, a permitted India source, board attribution, original links and supported imports as described below.
+- [x] **T7-04 · India job sourcing (P0)** — Implement India and remote eligibility filters, a permitted India source, board attribution, original links and supported imports as described below.
   - **Verify** — Verify an authorized live India listing, location labels, unavailable feed fallback and credential-free fictional examples.
 
-- [ ] **T7-05 · Career guidance (P1)** — Display prioritized gaps, reasons, evidence and next steps from Task 5 in expandable role cards.
+- [x] **T7-05 · Career guidance (P1)** — Display prioritized gaps, reasons, evidence and next steps from Task 5 in expandable role cards.
   - **Verify** — Confirm each action maps to the selected role on desktop and mobile.
 
 - [ ] **T7-06 · Mobile experience (P0)** — Check graphs, document inputs, dropdowns, comparison, current export controls and compact navigation at 320, 390, 768, 1024 and 1440 px.
@@ -26,13 +28,13 @@ Prepare the comparison, India-focused job discovery, career cards and demonstrat
 - [ ] **T7-07 · Accessibility (P0)** — Exercise keyboard-only use, focus restoration, screen-reader announcements, reduced motion, contrast and validation messages.
   - **Verify** — Complete sample to download using keyboard and record screen-reader and device results.
 
-- [ ] **T7-08 · Visual consistency (P1)** — Apply the established typography, spacing, buttons and chevrons across secondary tools, errors, loaders and policy pages. Keep aurora in the hero.
+- [x] **T7-08 · Visual consistency (P1)** — Apply the established typography, spacing, buttons and chevrons across secondary tools, errors, loaders and policy pages. Keep aurora in the hero.
   - **Verify** — Review responsive screenshots including loading, empty, failure and populated states.
 
-- [ ] **T7-09 · Guided demonstration (P0)** — Offer a dismissible sample walkthrough using the real edit validator, preserving manual upload and normal navigation.
+- [x] **T7-09 · Guided demonstration (P0)** — Offer a dismissible sample walkthrough using the real edit validator, preserving manual upload and normal navigation.
   - **Verify** — Run the no-key walkthrough with the existing download. Time the full design selection flow in T9-09.
 
-- [ ] **T7-11 · Entry materials (P0)** — Verify current organizer requirements and prepare README, screenshots, architecture explanation, credits, recording and examples of Codex-assisted fixes tied to diffs and tests.
+- [x] **T7-11 · Entry materials (P0)** — Verify current organizer requirements and prepare README, screenshots, architecture explanation, credits, recording and examples of Codex-assisted fixes tied to diffs and tests.
   - **Verify** — Check startup, claims, attribution and fictional examples. Refresh screenshots and verify local links in T9-09.
 
 ## India job discovery

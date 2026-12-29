@@ -1,16 +1,17 @@
 # Active task handoff
 
-**Current active task · [TASK-6 · Performance, scalability and deployment readiness](../TASK-6-plan.md)** · Partial. [Local verification](../../reports/2026-12-28-task6.md) complete. Budget fixed at ₹0. T6-08 needs a verified [cloud-only option](../TASK-10-plan.md#zero-cost-hosting-decision). Task 4 pinned-build checks and Task 3 launch decisions remain open.
+**Current active task · [TASK-7 · Product polish and competition readiness](../TASK-7-plan.md)** · Partial. [Local verification](../../reports/2026-12-29-task7.md) covers the guided demo, comparisons, job discovery and career cards. Physical touch and screen-reader checks remain. TASK-6 is parked at T6-08 pending [cloud verification](../TASK-10-plan.md#zero-cost-hosting-decision). No deployment approved.
 
-Next, resolve the [CPU and guest parity findings](../../reports/2026-12-28-cloud-feasibility.md) before testing native Arm on approved cloud staging. No cloud account is available. Keep the laptop out of the deployment. Self-hosting is excluded. No infrastructure or spend is approved. The restricted guest stack sustained one paced workflow. Five clients reached the shared quota. Recheck throughput and OCR on the protected host in Task 10.
+Next, complete a physical phone and assistive technology pass on the fictional sample. Confirm entry details against the invitation before sharing.
+
+**Parked TASK-6.** Resolve the [CPU and guest parity findings](../../reports/2026-12-28-cloud-feasibility.md) before testing native Arm on approved cloud staging. No cloud account is available. Keep the laptop out of the deployment. Self-hosting is excluded. No infrastructure or spend is approved. The restricted guest stack sustained one paced workflow. Five clients reached the shared quota. Recheck throughput and OCR on the protected host in Task 10.
 
 **Parked TASK-3.** Local safeguards and [verification](../../reports/2026-12-27-launch-review.md) are ready for operator review. Next, resolve the name, monitored contact, provider, regions, audience, licensing, incident responsibilities and retention decisions in the report. Task 10 covers protected acceptance and rollback before sharing a URL. The contact remains pending by request. No external deployment is recorded. Earlier runtime notes below are historical.
 
 ## Upcoming work
 
-Only TASK-6 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
+Only TASK-7 is active. Follow the [sequential delivery rules](../plan.md#sequential-delivery) at completion.
 
-- [TASK-7 · Product polish and competition readiness](../TASK-7-plan.md) — Planned
 - [TASK-8 · Résumé template studio](../TASK-8-plan.md) · Planned
 - [TASK-9 · Results experience redesign](../TASK-9-plan.md) · Planned
 - [TASK-10 · Post-deployment verification](../TASK-10-plan.md) · Planned after protected deployment

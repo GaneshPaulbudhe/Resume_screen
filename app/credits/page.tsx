@@ -27,7 +27,7 @@ export default async function CreditsPage() {
       <section>
         <h2>Occupations and job listings</h2>
         <p>Career matches use the European Commission’s <a href="https://esco.ec.europa.eu/en/use-esco/use-esco-services-api">ESCO classification v1.1.2</a> when installed. CareerLens extracts, reformats and indexes English occupation and skill records and may generate text embeddings. EU-owned material follows the <a href="https://commission.europa.eu/legal-notice_en">Commission’s reuse notice</a> and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> where applicable. CareerLens produces the rankings independently.</p>
-        <p>Job search uses listings from <a href="https://www.arbeitnow.com/">Arbeitnow</a> and <a href="https://remoteok.com/">Remote OK</a>. Descriptions are converted to plain text and may be shortened. Feeds can be cached for six hours. Check the linked original for availability and application instructions.</p>
+        <p>Where enabled, job search uses listings from <a href="https://www.arbeitnow.com/">Arbeitnow</a> and <a href="https://remoteok.com/">Remote OK</a>. Descriptions are converted to plain text. Missing or oversized descriptions cannot be imported. Feeds can be cached for six hours. Check the linked original for eligibility and application instructions. The <a href="https://ncs.gov.in/job-listing">National Career Service</a> opens separately. Built-in examples are fictional.</p>
       </section>
       <section>
         <h2>India salary references</h2>

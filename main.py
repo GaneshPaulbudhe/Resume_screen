@@ -25,7 +25,7 @@ from ml.local_review import review_locally
 from integrations.local_llm import local_model, LocalModelError, document_ai_enabled
 from integrations.writing_tips import tip_status
 from ml.semantic_matching import SemanticMatcher
-from integrations.job_boards import Arbeitnow, RemoteOK
+from integrations.job_boards import Arbeitnow, RemoteOK, LocationFilter
 from ml.pdf_processing import MAX_PDF_BYTES, read_pdf_upload, extract_pdf, extract_pdf_isolated, ocr_available
 from ml.model_registry import artifact_status
 from integrations.request_guard import RequestGuard
@@ -359,11 +359,12 @@ class RoleSearch(BaseModel):
 class JobSearch(RoleSearch):
     limit: int = Field(default=10, ge=1, le=20)
     source: Literal['arbeitnow', 'remoteok'] = 'arbeitnow'
+    location: LocationFilter = 'all'
 
 
 @app.post('/api/jobs')
 async def find_jobs(request: JobSearch):
-    return await search_jobs(request.query, request.limit, request.source)
+    return await search_jobs(request.query, request.limit, request.source, request.location)
 
 
 @app.post('/api/career-roles')
@@ -372,7 +373,7 @@ async def find_roles(request: RoleSearch):
 
 
 @app.get('/api/jobs')
-async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow'):
+async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow', location: LocationFilter = 'all'):
     if os.getenv('CAREERLENS_PUBLIC') == 'true' and os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') != 'true':
         raise HTTPException(403, 'Job feeds are disabled. Paste an authorized description instead.')
     if len(query) > 100 or not 1 <= limit <= 20:
@@ -380,7 +381,8 @@ async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow
     if source not in ('arbeitnow','remoteok'):
         raise HTTPException(status_code=422, detail='Choose Arbeitnow or Remote OK.')
     try:
-        return await asyncio.to_thread((job_board if source == 'arbeitnow' else remote_job_board).search, query, limit)
+        board = job_board if source == 'arbeitnow' else remote_job_board
+        return await asyncio.to_thread(board.search, query, limit, location)
     except Exception:
         raise HTTPException(status_code=502, detail='Job listings are temporarily unavailable. Paste a job description instead.')
 

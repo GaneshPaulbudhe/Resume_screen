@@ -597,3 +597,11 @@ button:not(:disabled), summary {
 .skeleton-card div:first-child { width: 45%; height: 32px; }
 @media (max-width: 600px) { .skeleton-grid { grid-template-columns: 1fr; } }
 .aurora-decoration.is-paused::after, .aurora-decoration.is-paused .aurora-light-field::after { animation-play-state: paused; }
+
+/* Leave room for the floating header on keyboard and walkthrough jumps. */
+#workspace-main :is(button, summary, input, textarea, a, [tabindex], aside) { scroll-margin-top: 104px; }
+#workspace-main .theme-panel { min-width: 0; overflow-wrap: anywhere; }
+#workspace-main .theme-panel .text-neutral-500 { color: #606575; }
+@media (max-width: 640px) {
+  #workspace-main :is(.theme-secondary, .metallic-button, .disclosure-summary) { min-height: 44px; }
+}

@@ -1,6 +1,6 @@
 # TASK-6 — Performance, scalability and deployment readiness
 
-**Current active task · Partial** · Follows [TASK-5](TASK-5-plan.md) · Estimated 3–5 focused development days excluding external dependencies.
+**Parked · Partial** · Follows [TASK-5](TASK-5-plan.md) · Estimated 3–5 focused development days excluding external dependencies.
 
 Measure the complete workflow locally using production settings. [TASK-10](TASK-10-plan.md) owns all real-host measurements, external HTTPS, provider alerts and staging rollback. Extend UX-07 and CL-15 using [local performance results](../reports/2026-12-21-performance-implementation.md) and the [guest runbook](../../deploy/GUEST-APP.md). Task 3 establishes hosting safeguards. This task verifies capacity and reproducibility after reliability and matching changes.
 

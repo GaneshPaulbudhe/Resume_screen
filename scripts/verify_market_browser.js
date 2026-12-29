@@ -73,6 +73,7 @@ async (page, url = 'http://127.0.0.1:3034', width = 1440) => {
     check(!await button('Retry search').count(), 'Old error remained after changing feed')
     await button('Analyze Resume').click()
     await button('Continue to analysis').click()
+    await tab.getByText('Career and salary',{exact:true}).click()
     await tab.getByText('Career Matches From Your Skills',{exact:true}).waitFor({timeout:30000})
     for (const role of ['current','target']) {
       const isCurrent = role === 'current'

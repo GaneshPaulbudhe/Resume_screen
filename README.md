@@ -108,7 +108,7 @@ Open [CareerLens](http://localhost:3000). To use Gemma, run Ollama locally and d
 
 ![Comparison of an accepted edit with its original wording](.AI/reports/media/task7-reviewed.png)
 
-1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. Inspect SQL and Team leadership under **Qualification Evidence** in Results.
+1. In **Analyze**, open **Try an example**, choose **SQL reporting and safe edits**, and select **Analyze Resume**. In **Results**, compare skill coverage, experience evidence and qualifications. Select **Check the leadership requirement** to see why helping four teams does not establish leadership. Open **Experience evidence** to compare SQL and Excel.
 2. Open **Resume**. In **Check Your Own Edit**, choose **Try an exaggerated claim** or type `- Led SQL reporting for 40 internal teams.` and select **Check this edit**. Inspect separate quantity and responsibility findings.
 3. Choose **Use source-preserving alternative**, check it, then **Accept typed edit & reanalyze**. The original proposal checkboxes and section templates remain available alongside typed edits. Skill coverage may remain unchanged.
 4. Select **Download as PDF** and inspect the accepted wording. Try **Undo all accepted changes** and **Clear session**. Text download and Print remain available. Open **Graphs**, career/salary tools in **Results**, or job imports in **Analyze** as needed.
@@ -119,7 +119,7 @@ Before timing or recording this segment, finish [Gemma setup](#add-local-gemma) 
 
     .\.venv\Scripts\python.exe scripts/docker_smoke.py --with-ai
 
-Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, select **Request detailed AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
+Use the virtual environment from [local setup](#run-locally) for this check. In **Results**, open **Résumé feedback** and select **Request detailed AI review**. The Analyze-screen Gemma opt-in is removed, and analysis does not start a model review automatically. Baseline results appear first and the separate review continues while the Resume tab and exports remain usable. All reviewer findings, contextual explanations, extracted entities and career ideas are retained. The app keeps the model loaded for five minutes after a request.
 
 The [review workspace](http://localhost:3000/review) contains additional fictional examples.
 

@@ -2,15 +2,15 @@
 import editDemo from '../data/edit_demo.json'
 import { WordComparison } from './revision-comparison'
 import { ThemedSelect } from '@/components/ui/themed-select'
-import { useState } from 'react'
+import { useImperativeHandle, useState, type Ref } from 'react'
 import { usePrivateRequests, isCancelled } from '../lib/use-private-requests'
 
 export type TypedEdit = { line: number; original: string; proposed: string }
 type Verdict = { status: string; can_apply: boolean; reason: string; alternative: string; limit: string;
   changes: { kind: string; before: string[]; after: string[] }[] }
 
-export default function ClaimEditor({ guided, resume, job, headers, onAccept, disabled, onDraftChange }: {
-  guided?: boolean; resume: string; job: string; headers: () => Record<string, string>; onAccept: (edit: TypedEdit) => void; disabled: boolean; onDraftChange: (pending: boolean) => void
+export default function ClaimEditor({ ref, guided, resume, job, headers, onAccept, disabled, onDraftChange }: {
+  ref?: Ref<(line: number | null) => void>; guided?: boolean; resume: string; job: string; headers: () => Record<string, string>; onAccept: (edit: TypedEdit) => void; disabled: boolean; onDraftChange: (pending: boolean) => void
 }) {
   const bullets = resume.split('\n').map((original, index) => ({ line: index + 1, original }))
     .filter(item => /^\s*[-•●▪*]\s+/.test(item.original) && item.original.length <= 2000)
@@ -20,6 +20,17 @@ export default function ClaimEditor({ guided, resume, job, headers, onAccept, di
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const requests = usePrivateRequests()
   const reset = (pending = false) => { requests.cancel(); onDraftChange(pending); setVerdict(null); setBusy(false); setError('') }
+  useImperativeHandle(ref, () => target => {
+    const selected = bullets.find(item => item.line === target)
+    if (selected && selected.line !== line) {
+      reset()
+      setLine(selected.line)
+      setProposed(selected.original)
+    }
+    const field = document.getElementById(selected ? 'typed-proposal' : 'claim-source') ?? document.getElementById('claim-editor')
+    field?.focus({ preventScroll: true })
+    field?.scrollIntoView({ block: 'center' })
+  })
   const audit = async () => {
     setBusy(true); setError(''); setVerdict(null); const version = requests.version.current
     try {
@@ -31,9 +42,9 @@ export default function ClaimEditor({ guided, resume, job, headers, onAccept, di
     } catch (e) { if (!isCancelled(e)) setError(e instanceof Error ? e.message : 'Edit check failed.') }
     finally { if (version === requests.version.current) setBusy(false) }
   }
-  return <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
+  return <section id="claim-editor" tabIndex={-1} className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
     <h3 className="font-medium">Check Your Own Edit</h3><p className="text-sm text-neutral-500">Compare a typed change with an original bullet. Numbers, responsibility, skills and qualifiers are checked separately. Unfamiliar wording can need review without an established fact change.</p>
-    {bullets.length ? <><label className="theme-form-field block text-sm">Source bullet<ThemedSelect aria-label="Claim source bullet" value={line} disabled={disabled} onValueChange={value => { reset(); const index = Number(value); setLine(index); setProposed(bullets.find(b => b.line === index)?.original ?? '') }} className="theme-field w-full border border-neutral-200 rounded-md p-3 mt-2">{bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 100)}</option>)}</ThemedSelect></label>
+    {bullets.length ? <><label className="theme-form-field block text-sm">Source bullet<ThemedSelect id="claim-source" aria-label="Claim source bullet" value={line} disabled={disabled} onValueChange={value => { reset(); const index = Number(value); setLine(index); setProposed(bullets.find(b => b.line === index)?.original ?? '') }} className="theme-field w-full border border-neutral-200 rounded-md p-3 mt-2">{bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 100)}</option>)}</ThemedSelect></label>
       <blockquote className="theme-evidence p-3 bg-neutral-50 rounded-md text-sm whitespace-pre-wrap break-words">{bullets.find(b => b.line === line)?.original}</blockquote>
       <label className="block text-sm">Proposed wording<textarea id="typed-proposal" aria-label="Your proposed wording" value={proposed} maxLength={2000} disabled={disabled} onChange={e => { reset(e.target.value !== bullets.find(b => b.line === line)?.original); setProposed(e.target.value) }} className="theme-field w-full min-h-24 border border-neutral-200 rounded-md p-3 mt-2" /></label>
       {guided && bullets.find(b => b.line === line)?.original === editDemo.source && proposed === editDemo.source &&

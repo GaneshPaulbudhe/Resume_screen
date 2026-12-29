@@ -137,8 +137,9 @@ async function journey(page, guest) {
     await dialog.waitFor()
     for (const box of await dialog.getByRole('checkbox').all()) await box.check()
     await button('Continue to analysis').click()
+    await page.getByRole('heading',{name:'Results',exact:true}).waitFor()
+    if (zoom) await snap('results')
     if (!guest) {
-      await page.getByRole('heading',{name:'Experience evidence'}).waitFor()
       await tab('Resume')
     }
     await page.getByRole('textbox',{name:/proposed wording/i}).fill('- Supported SQL reporting for 4 internal teams.')

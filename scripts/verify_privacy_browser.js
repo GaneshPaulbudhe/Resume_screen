@@ -1,12 +1,12 @@
 // Pass this function a Playwright Page (or use the browser tool's filename argument).
 // Uses fictional fixtures and intercepted AI failures; live inference is checked separately.
-async page => {
+async (page, hostedUrl = 'http://localhost:3010', privateUrl = 'http://localhost:3000') => {
   const check = (condition, message) => { if (!condition) throw new Error(message) }
   const output = []
   const cases = [
-    { url: 'http://localhost:3010', width: 1440 },
-    { url: 'http://localhost:3010', width: 320 },
-    { url: 'http://localhost:3000', width: 390 },
+    { url: hostedUrl, width: 1440 },
+    { url: hostedUrl, width: 320 },
+    { url: privateUrl, width: 390 },
   ]
   for (const item of cases) {
     const tab = await page.context().newPage()
@@ -14,7 +14,7 @@ async page => {
       await tab.setViewportSize({ width: item.width, height: 850 })
       await tab.emulateMedia({ reducedMotion: 'reduce' })
       const posts = []
-      const hosted = item.url.endsWith(':3010')
+      const hosted = item.url === hostedUrl
       // Exercise the AI confirmation path even when the test stack has no model.
       await tab.route('**/health', async route => {
         const response = await route.fetch()
@@ -58,6 +58,7 @@ async page => {
         check(posts.length === 0, 'Checking declarations dispatched data')
       }
       await proceed.click()
+      await tab.getByText("Résumé feedback", {exact:true}).click()
       const review = tab.getByRole('button', { name: 'Request detailed AI review', exact: true })
       await review.waitFor({ timeout: 20000 })
       check(posts.filter(path => path === '/api/analyze').length === 1, 'Baseline not dispatched exactly once')

@@ -7,11 +7,11 @@ const dir = 'tmp/task7'
 fs.mkdirSync(dir, {recursive:true})
 
 async function journey(browser, width) {
-  const record = process.env.RECORD_SAMPLE && width === 1440
+  const record = (process.env.RECORD_SAMPLE || process.env.REHEARSE_SAMPLE) && width === 1440
   const keyboard = width === 1024
   const mobile = width < 800
   const page = await browser.newPage({viewport:{width,height:900}, hasTouch: mobile, isMobile: mobile,
-    reducedMotion:'reduce', recordVideo:record ? {dir, size:{width,height:900}} : undefined})
+    reducedMotion:'reduce', recordVideo:record && process.env.RECORD_SAMPLE ? {dir, size:{width,height:900}} : undefined})
   page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', e => errors.push(e.name))
@@ -56,9 +56,15 @@ async function journey(browser, width) {
     await page.getByRole('heading',{name:'Experience evidence'}).waitFor()
     await check('results')
     await pause()
+    if (record) {
+      await press(page.getByRole('button',{name:/Refine your SQL example/}))
+      await page.getByText('Suggested wording',{exact:true}).filter({visible:true}).waitFor()
+      await pause()
+    }
     if (!record && !keyboard) {
+      await press(page.locator('summary').filter({hasText:'Career and salary'}))
       await press('Find career matches')
-      const cards = page.locator('details').filter({has: page.getByText('Why this role appeared',{exact:true})})
+      const cards = page.locator('details details').filter({has: page.getByText('Why this role appeared',{exact:true})})
       await cards.first().waitFor()
       for (const card of (await cards.all()).slice(0,2)) {
         const summary = card.locator('summary').first()
@@ -70,6 +76,21 @@ async function journey(browser, width) {
         await press(summary)
       }
       await tab('Graphs')
+      const lists = page.locator('details').filter({has:page.locator('summary').filter({hasText:/^(Resume|JD) Nodes/})})
+      assert.equal(await lists.count(),2)
+      assert.equal(await lists.locator('li:visible').count(),0)
+      for (const list of await lists.all()) {
+        const heading = list.locator('summary')
+        await press(heading)
+        const count = Number((await heading.innerText()).match(/\d+/)[0])
+        assert(count > 0)
+        assert.equal(await list.locator('li:visible').count(),count)
+      }
+      await lists.first().locator('summary').press('Space')
+      assert(await lists.first().locator('ul').isHidden())
+      assert(await lists.last().locator('ul').isVisible())
+      await check('graphs-expanded')
+      await press(lists.last().locator('summary'))
       await check('graphs')
     }
     await tab('Resume')
@@ -91,7 +112,16 @@ async function journey(browser, width) {
     if (!keyboard) await region.scrollIntoViewIfNeeded()
     await check('reviewed')
     await pause()
-    if (record) { await button('Download as PDF').scrollIntoViewIfNeeded(); await pause() }
+    if (record) {
+      await press('Choose template')
+      for (const name of ['Classic','Modern','Professional','Compact']) {
+        assert(await page.getByRole('radio',{name:new RegExp('^'+name)}).isVisible())
+      }
+      await page.getByRole('radio',{name:/^Modern/}).check()
+      await pause()
+      await button('Download as PDF').scrollIntoViewIfNeeded()
+      await pause()
+    }
     const file = page.waitForEvent('download')
     await press('Download as PDF')
     await (await file).saveAs(dir+'/'+width+'.pdf')

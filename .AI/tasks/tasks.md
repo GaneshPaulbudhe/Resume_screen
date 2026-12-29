@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Ready to start. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Sequential queue
 
@@ -22,19 +22,19 @@ Implemented and [verified locally](../reports/2026-12-29-task8.md).
 
 ### [TASK-9 · Results experience redesign](TASK-9-plan.md)
 
-Ready to start. All items target submission.
+See [local verification](../reports/2026-12-29-task9.md) and the [pending study sheet](../reports/task9-study.md).
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| T9-01 | P0 | Overview first | Planned | Counts agree with the detail rows after edits and undo. Unavailable coverage is distinct from zero. Explain that coverage measures recognized job skills and cannot predict hiring. |
-| T9-02 | P0 | What to improve next | Planned | Strong, weak, ambiguous and no-match fixtures give consistent priorities. No filler actions or invented experience appear. |
-| T9-03 | P0 | Evidence in context | Planned | A user reaches supporting evidence within two interactions and can return to the originating control without losing their place. |
-| T9-04 | P0 | Organize secondary tools | Planned | Every existing tool remains reachable where enabled. Baseline findings remain visible without AI. Opening a section alone never sends documents to AI. |
-| T9-05 | P0 | Connect actions to editing | Planned | Start an edit within two interactions. Preserve drafts, scroll, focus and open sections on return. If the passage is ambiguous or obsolete, open the editor for manual selection without changing text. |
-| T9-06 | P0 | Loading and recovery | Planned | Empty, pending, rejected, partial, offline, stale AI, quota, reanalysis and cleared states show only relevant information. Late responses cannot restore old feedback. |
-| T9-07 | P0 | Responsive and accessible layout | Planned | Check 320, 390, 768, 1024 and 1440 px and 200% zoom. Verify touch, keyboard, screen-reader announcements, visible focus below the sticky header and status labels independent of colour. |
-| T9-08 | P0 | First-time usability study | Planned | Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending. |
-| T9-09 | P0 | Local competition rehearsal | Planned | Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, local Docker results, failures, retests and unresolved owner decisions. Track submission and publication separately. |
+| T9-01 | P0 | Overview first | Implemented | Counts agree with the detail rows after edits and undo. Unavailable coverage is distinct from zero. Explain that coverage measures recognized job skills and cannot predict hiring. |
+| T9-02 | P0 | What to improve next | Implemented | Strong, weak, ambiguous and no-match fixtures give consistent priorities. No filler actions or invented experience appear. |
+| T9-03 | P0 | Evidence in context | Implemented | A user reaches supporting evidence within two interactions and can return to the originating control without losing their place. |
+| T9-04 | P0 | Organize secondary tools | Implemented | Every existing tool remains reachable where enabled. Baseline findings remain visible without AI. Opening a section alone never sends documents to AI. |
+| T9-05 | P0 | Connect actions to editing | Implemented | Start an edit within two interactions. Preserve drafts, scroll, focus and open sections on return. If the passage is ambiguous or obsolete, open the editor for manual selection without changing text. |
+| T9-06 | P0 | Loading and recovery | Implemented | Empty, pending, rejected, partial, offline, stale AI, quota, reanalysis and cleared states show only relevant information. Late responses cannot restore old feedback. |
+| T9-07 | P0 | Responsive and accessible layout | Implemented | [Panel and node list checks](../reports/2026-12-29-task9.md#final-ui-checks). Check 320, 390, 768, 1024 and 1440 px and 200% zoom. Verify touch, keyboard, screen-reader announcements, visible focus below the sticky header and status labels independent of colour. |
+| T9-08 | P0 | First-time usability study | Planned | [Test sheet](../reports/task9-study.md) ready. Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending. |
+| T9-09 | P0 | Local competition rehearsal | Implemented | Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, local Docker results, failures, retests and unresolved owner decisions. Track submission and publication separately. |
 
 ### [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md)
 

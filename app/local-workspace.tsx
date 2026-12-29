@@ -4,7 +4,9 @@ import { RevisionComparison, WordComparison } from './revision-comparison'
 import { ThemedSelect } from '@/components/ui/themed-select'
 import { pdfProblem } from '../lib/request-errors'
 import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
-import { MatchSummaries, type SummaryData } from '@/components/match-summaries'
+import { type SummaryData } from '@/components/match-summaries'
+import { ResultsOverview } from '@/components/results-overview'
+import { sourceBullet } from '@/lib/results'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { RequestProgress } from '@/components/request-progress'
@@ -263,6 +265,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [analysis, setAnalysis] = useState<Analysis>(null)
   const [optimizedResume, setOptimizedResume] = useState('')
   const [transfer, setTransfer] = useState('')
+  const [optionalError, setOptionalError] = useState('')
   const [optionalBusy, setOptionalBusy] = useState(false)
   const optionalRequests = usePrivateRequests()
   const [loading, setLoading] = useState(false)
@@ -273,6 +276,9 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [activeTab, setActiveTab] = useState<'input' | 'results' | 'graphs' | 'optimize'>('input')
   const [visited, setVisited] = useState(new Set(['input']))
   const [navigationRevision, setNavigationRevision] = useState(0)
+  const editor = useRef<(line: number | null) => void>(null)
+  const destination = useRef<{line: number | null} | null>(null)
+  const resultsOrigin = useRef<HTMLElement | null>(null)
   const positions = useRef<Record<string, number>>({})
   const nextPosition = useRef<number | null>(null)
   const navigate = (tab: typeof activeTab, fresh = false) => {
@@ -285,7 +291,13 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (nextPosition.current === null) return
     window.scrollTo({ top: nextPosition.current, behavior: 'instant' })
     nextPosition.current = null
-    document.getElementById('workspace-main')?.focus({ preventScroll: true })
+    if (activeTab === 'optimize' && destination.current) {
+      editor.current?.(destination.current.line)
+      destination.current = null
+    } else if (activeTab === 'results' && resultsOrigin.current?.isConnected) {
+      resultsOrigin.current.focus({ preventScroll: true })
+      resultsOrigin.current = null
+    } else document.getElementById('workspace-main')?.focus({ preventScroll: true })
   }, [activeTab, navigationRevision])
   const [selectedSample, setSelectedSample] = useState('')
   const [guideDismissed, setGuideDismissed] = useState(false)
@@ -364,6 +376,14 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setEditLoading(false)
   }
   const [draftPending, setDraftPending] = useState(false)
+  const openEditor = (quotes: string[]) => {
+    resultsOrigin.current = document.activeElement as HTMLElement
+    const line = sourceBullet(optimization?.sourceResume ?? '', quotes)
+    destination.current = { line: draftPending ? null : line }
+    setNotice(draftPending ? 'Your draft is preserved. Check it before selecting another passage.' :
+      !line && quotes.length ? 'No unique source bullet matched. Select the passage to review.' : '')
+    navigate('optimize')
+  }
   const invalidateFeedback = (pending: boolean) => {
     setDraftPending(pending)
     stopAI()
@@ -371,6 +391,9 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   }
   const clearResults = () => {
     baselineOnly.current = false
+    resultsOrigin.current = null
+    destination.current = null
+    setOptionalError('')
     setDraftPending(false); setSessionKey(key => key + 1)
     cancelPending(); setLoading(false); setError(''); setWarnings([]); setAnalysis(null); setOptimizedResume('')
     setDetailedResults(null); setGraphData(null); setOptimization(null); setReviewedRevision(null)
@@ -454,7 +477,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   }
   const runOptional = async (source: string, target: string) => {
     if (!Object.values(options).some(Boolean)) return
-    optionalRequests.cancel(); setOptionalBusy(true)
+    setOptionalError(''); optionalRequests.cancel(); setOptionalBusy(true)
     const version = optionalRequests.version.current
     try {
       const { response, data } = await optionalRequests.json<AnalysisResponse>('/api/analyze', {
@@ -463,7 +486,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       if (!response.ok) throw new Error('Optional checks failed. Baseline results remain available.')
       setDetailedResults(current => current ? { ...current, evidence_matching: data.detailed_results?.evidence_matching,
         jd_experiment: data.detailed_results?.jd_experiment, semantic_matching: data.detailed_results?.semantic_matching } : current)
-    } catch (e) { if (!isCancelled(e)) setNotice(e instanceof Error ? e.message : 'Optional checks unavailable. Baseline results remain available.') }
+    } catch (e) { if (!isCancelled(e)) setOptionalError(e instanceof Error ? e.message : 'Optional checks unavailable. Baseline results remain available.') }
     finally { if (version === optionalRequests.version.current) setOptionalBusy(false) }
   }
   const runAnalysis = async () => {
@@ -589,7 +612,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         {(aiLoading || proposalLoading) && <RequestProgress skeleton={false}
           label={aiLoading ? 'Reviewing your resume. You can continue editing or export.' : 'Checking rewrite suggestions. You can continue editing or export.'}
           onCancel={() => { stopAI(); setNotice('Stopped waiting for AI. Server processing may still finish. Request it again to retry.') }} />}
-        {optionalBusy && <RequestProgress skeleton={false} label="Baseline ready. Running selected optional analysis…" onCancel={() => { optionalRequests.cancel(); setOptionalBusy(false) }} />}
         {editLoading && <RequestProgress skeleton={false} label={'Applying changes and checking the new revision…'} />}
         {notice && <p role="status" className="mb-4 text-sm text-neutral-600">{notice}</p>}
         {error && <div id="workspace-error" tabIndex={-1} role="alert" className="theme-panel mb-6 p-4 text-sm text-slate-800"><span className="font-semibold">Unable to complete this request. </span>{error}</div>}
@@ -711,7 +733,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
 
         {visited.has('results') && <div hidden={activeTab !== 'results'}>
           <div className="theme-workspace-content space-y-6">
-            {warnings.map((warning, i) => <p key={i} className="mb-3 p-3 rounded-md bg-neutral-50 text-neutral-900 text-sm"><span className="font-medium">Note: </span>{warning}</p>)}
+            {warnings.filter(w => !/^This (?:is|measures) recognized-skill coverage/.test(w)).map((warning, i) => <p key={i} className="mb-3 p-3 rounded-md bg-neutral-50 text-neutral-900 text-sm"><span className="font-medium">Note: </span>{warning}</p>)}
             {!loading && inputReview && (
               <section className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 p-5">
                 <h2 className="font-semibold">Check the resume before scoring</h2>
@@ -726,26 +748,16 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
             )}
             {!loading && !analysis && !inputReview && (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><BarChart3 className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No results yet</p><p className="text-neutral-500 text-sm">Run an analysis from the Analyze tab</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>)}
             {!loading && !inputReview && analysis && (<>
-              {guided && <SampleGuide step="results" dismiss={() => setGuideDismissed(true)} />}
-              <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-8 flex flex-col md:flex-row items-center gap-8">
-                <div className="relative w-40 h-40 shrink-0">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="42" stroke="#f5f5f5" strokeWidth="8" fill="none" />
-                    <circle cx="50" cy="50" r="42" stroke="#171717" strokeWidth="8" fill="none" strokeLinecap="round" strokeDasharray={`${((analysis.atsScore ?? 0)/100)*263.9} 263.9`} />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-4xl font-black text-neutral-900">{analysis.atsScore ?? 'N/A'}</span><span className="text-neutral-500 text-xs font-medium">/100</span></div>
-                </div>
-                <div className="flex-1 space-y-4">
-                  <div><h2 className="text-2xl font-bold text-neutral-900">Recognized Skill Coverage</h2><p className="text-neutral-500 text-sm mt-1">{reviewMethod === 'Local_Ollama' ? 'Rule-based coverage with AI reviewer perspectives' : 'Coverage is based on recognized skills and supporting evidence.'}</p></div>
-                  {detailedResults?.matching && (<div className="grid grid-cols-3 gap-3">{[{ label: 'Skill-set Similarity', value: `${(detailedResults.matching.graph_similarity*100).toFixed(0)}%` }, { label: 'Skill Matches', value: detailedResults.matching.skill_overlap?.length??0 }, { label: 'Skill Gaps', value: detailedResults.matching.missing_skills?.length??0 }].map(({ label, value }, i) => (<div key={i} className="bg-neutral-50 border border-neutral-100 rounded-md p-4 text-center"><div className="text-2xl font-bold text-neutral-900">{value}</div><div className="text-neutral-500 text-xs mt-1">{label}</div></div>))}</div>)}
-                </div>
-              </div>
-
-              {detailedResults?.evidence_summary && detailedResults.qualification_summary ? (
-                <MatchSummaries data={detailedResults}>
-                  <button onClick={() => navigate('optimize')} className="metallic-button px-5 py-3 text-sm">Review edits and export</button>
-                </MatchSummaries>
-              ) : detailedResults?.requirements && (
+              <ResultsOverview key={sessionKey} data={detailedResults ?? {}} score={analysis.atsScore}
+                job={analyzedJob} reviewed={optimizedResume} proposals={optimization?.proposals ?? []}
+                onEdit={openEditor}
+                guide={guided && <SampleGuide step="results" dismiss={() => setGuideDismissed(true)} />}
+                progress={<>
+                  {aiReviewStale && <p role="status" className="mb-3 text-sm">The earlier review used a different revision. Request a new review in Résumé feedback.</p>}
+                </>}
+                skills={<>
+                  <button className="theme-secondary justify-self-start px-4 py-2 text-sm" onClick={() => navigate('graphs')}>Inspect graphs</button>
+                  {(!detailedResults?.evidence_summary || !detailedResults.qualification_summary) && detailedResults?.requirements && (
                 <section className="theme-panel space-y-4 rounded-lg border border-neutral-200 p-5">
                   <h3 className="font-medium">Qualification Evidence</h3>
                   <p className="text-sm text-neutral-500">Open a requirement to see the job wording and resume excerpts. The headline score counts recognized skills individually.</p>
@@ -760,24 +772,40 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                   {!detailedResults.requirements.items.length && <p className="text-sm text-neutral-600">No qualifications recognized by the current rules.</p>}
                   <button onClick={() => navigate('optimize')} className="metallic-button rounded-md bg-neutral-900 px-5 py-3 text-sm font-medium text-white">Review edits and export</button>
                 </section>
-              )}
-              {aiReviewStale && <p role="status" className="rounded-md bg-neutral-100 p-4 text-sm">The earlier AI review used the original wording. These results use the current resume and baseline checks.</p>}
-              <div className="grid md:grid-cols-3 gap-4">{[{ title: 'ATS & Structure', content: analysis.atsFeedback, icon: <Network className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Technical Evidence', content: analysis.techFeedback, icon: <Brain className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Recruiter Review', content: analysis.hrFeedback, icon: <TrendingUp className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }].map(({ title, content, icon, c, bg, b }, i) => (<div key={i} className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className={`flex items-center gap-2 text-sm font-semibold ${c}`}><div className={`w-7 h-7 rounded-lg ${bg} border ${b} flex items-center justify-center`}>{icon}</div>{title}</div><p className="text-neutral-500 text-sm leading-relaxed">{content}</p></div>))}</div>
+                  )}
               {(analysis.skillGaps?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><AlertCircle className="w-4 h-4" />Skill Gaps ({analysis.skillGaps.length})</div><div className="flex flex-wrap gap-2">{analysis.skillGaps.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1.5 rounded-md font-medium">{s}</span>)}</div></div>)}
-              {(analysis.recommendations?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><CheckCircle className="w-4 h-4" />Recommendations</div><div className="space-y-2">{analysis.recommendations.map((r,i)=>(<div key={i} className="flex items-start gap-3 text-sm text-neutral-600"><div className="w-5 h-5 rounded-full bg-neutral-50 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold text-neutral-900">{i+1}</div>{r}</div>))}</div></div>)}
-              {detailedResults?.bias_detection && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-semibold text-neutral-900">Job Wording Review</h3><p className="text-sm text-neutral-500">{detailedResults.bias_detection.note}</p>{detailedResults.bias_detection.flags.length ? detailedResults.bias_detection.flags.map((flag, i) => <p key={i} className="text-sm text-neutral-900">“{flag.phrase}” — {flag.type}</p>) : <p className="text-sm text-neutral-600">No phrases from the screening list were found.</p>}</div>)}
-              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Send the current résumé and job description to CareerLens’s AI service for ATS, technical and recruiter feedback. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || proposalLoading || editLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'AI review running…' : 'Request detailed AI review'}</button>{aiLoading && <p role="status" className="text-sm">AI review is in progress. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">AI review is unavailable on this deployment.</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>}
               {detailedResults?.matching?.skill_overlap.length ? <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Resume Evidence for Matched Skills</h3>{detailedResults.matching.skill_overlap.map(skill => <details key={skill} className="py-2 border-b border-neutral-100"><DisclosureSummary className="cursor-pointer text-sm font-medium">{skill}</DisclosureSummary>{detailedResults.skill_evidence?.[skill]?.map((line, i) => <p key={i} className="mt-2 pl-3 border-l-2 text-sm text-neutral-600">{line}</p>)}</details>)}</div> : null}
-
+              {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
+                </>}
+                feedback={<>
+              <div className="grid md:grid-cols-3 gap-4">{[{ title: 'ATS & Structure', content: analysis.atsFeedback, icon: <Network className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Technical Evidence', content: analysis.techFeedback, icon: <Brain className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }, { title: 'Recruiter Review', content: analysis.hrFeedback, icon: <TrendingUp className="w-4 h-4" />, c: 'text-neutral-900', bg: 'bg-neutral-50', b: 'border-neutral-200' }].map(({ title, content, icon, c, bg, b }, i) => (<div key={i} className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className={`flex items-center gap-2 text-sm font-semibold ${c}`}><div className={`w-7 h-7 rounded-lg ${bg} border ${b} flex items-center justify-center`}>{icon}</div>{title}</div><p className="text-neutral-500 text-sm leading-relaxed">{content}</p></div>))}</div>
+              {(analysis.recommendations?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><CheckCircle className="w-4 h-4" />Recommendations</div><div className="space-y-2">{analysis.recommendations.map((r,i)=>(<div key={i} className="flex items-start gap-3 text-sm text-neutral-600"><div className="w-5 h-5 rounded-full bg-neutral-50 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold text-neutral-900">{i+1}</div>{r}</div>))}</div></div>)}
+              {(!publicDeployment || systemStatus?.local_ai?.available) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">Detailed AI Review</h3><p className="text-sm text-neutral-500">Send the current résumé and job description to CareerLens’s AI service for ATS, technical and recruiter feedback. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p><button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={aiLoading || proposalLoading || editLoading || !optimizedResume || !systemStatus?.local_ai?.available} onClick={() => requestLocalReview()}>{aiLoading ? 'AI review running…' : 'Request detailed AI review'}</button>{aiLoading && <p role="status" className="text-sm">AI review is in progress. You can open Resume and export now.</p>}{!systemStatus?.local_ai?.available && <p className="text-xs text-neutral-500">AI review is unavailable on this deployment.</p>}{aiError && <p role="alert" className="text-sm">{aiError} You can retry.</p>}</section>}
               {detailedResults?.reviewers?.map((reviewer, i) => <section key={i} className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">{reviewer.persona}</h3><p className="text-xs text-neutral-500">{reviewer.method} · {reviewer.rubric}</p>{[...reviewer.strengths, ...reviewer.concerns].map((finding, j) => <div key={j}><p className="text-sm">{finding.statement}</p>{finding.evidence.map((quote, k) => <blockquote key={k} className="theme-evidence mt-2 pl-3 border-l-2 text-sm text-neutral-500">{quote}</blockquote>)}</div>)}{reviewer.recommendations.map((rec, j) => <p key={j} className="text-sm text-neutral-600">{rec}</p>)}</section>)}
-              {detailedResults?.evidence_matching && <EvidenceMatching report={detailedResults.evidence_matching}/>}
+              {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
+                </>}
+                wording={<>
+              {detailedResults?.bias_detection && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-semibold text-neutral-900">Job Wording Review</h3><p className="text-sm text-neutral-500">{detailedResults.bias_detection.note}</p>{detailedResults.bias_detection.flags.length ? detailedResults.bias_detection.flags.map((flag, i) => <p key={i} className="text-sm text-neutral-900">“{flag.phrase}” — {flag.type}</p>) : <p className="text-sm text-neutral-600">No phrases from the screening list were found.</p>}</div>)}
               {detailedResults?.jd_experiment && <ResearchInsights report={detailedResults.jd_experiment} />}
-              {detailedResults?.semantic_matching && <SemanticInsights report={detailedResults.semantic_matching} />}
+                </>}
+                career={<>
               <MarketTools key={`market-${sessionKey}`} resume={optimization?.sourceResume || sourceDraft} jobDescription={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} />
               {!publicDeployment && <CareerExplorer key={`career-${sessionKey}`} headers={authHeaders} />}
-              {detailedResults?.local_review && <LocalInsights report={detailedResults.local_review} />}
-              {optimization?.sourceResume && <details className="theme-panel border border-neutral-200 rounded-lg p-5"><DisclosureSummary className="font-medium cursor-pointer">Review or Correct Extracted Resume Text</DisclosureSummary><p className="mt-3 text-sm text-neutral-500">Check reading order and OCR before using these results. Corrections start a fresh analysis and discard old proposals.</p><textarea aria-label="Extracted resume text" maxLength={50000} value={sourceDraft} onChange={e => { cancelPending(); setSourceDraft(e.target.value) }} className="theme-field w-full h-64 mt-3 border border-neutral-200 p-3 rounded-md text-sm" /><button onClick={() => reanalyzeSource()} disabled={loading || !sourceDraft.trim()} className="metallic-button mt-3 bg-black text-white rounded-md px-4 py-2 disabled:opacity-40">Analyze corrected text</button></details>}
-
+                </>}
+                advancedStatus={<>
+                  {optionalBusy && <RequestProgress skeleton={false} label="Baseline ready. Running selected optional analysis…" onCancel={() => { optionalRequests.cancel(); setOptionalBusy(false) }} />}
+                  {optionalError && <div role="alert" className="mb-4 text-sm">{optionalError}
+                    <button className="theme-secondary ml-2 px-3 py-2" onClick={() => runOptional(optimizedResume, analyzedJob)}>Retry optional analysis</button>
+                  </div>}
+                </>}
+                advanced={<>
+                  {!detailedResults?.evidence_matching && !detailedResults?.semantic_matching && !detailedResults?.jd_experiment &&
+                    <p className="text-sm text-neutral-600">{optionalBusy ? 'Running selected checks…' : 'No optional results for this revision. Available checks can be selected in Analyze.'}</p>}
+                  <button className="theme-secondary justify-self-start px-4 py-2 text-sm" onClick={() => navigate('input')}>Open Analyze</button>
+              {detailedResults?.evidence_matching && <EvidenceMatching report={detailedResults.evidence_matching}/>}
+              {detailedResults?.semantic_matching && <SemanticInsights report={detailedResults.semantic_matching} />}
+                </>}
+              />
             </>)}
           </div>
         </div>}
@@ -798,7 +826,39 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                   <GraphViz nodes={graphData.jd_graph?.nodes??[]} edges={graphData.jd_graph?.edges??[]} color="#171717" />
                 </div>
               </div>
-              <div className="grid lg:grid-cols-2 gap-6">{[{ title: 'Resume Nodes', nodes: graphData.resume_graph?.nodes??[], accent: 'text-neutral-900' }, { title: 'JD Nodes', nodes: graphData.jd_graph?.nodes??[], accent: 'text-neutral-900' }].map(({ title, nodes, accent }, gi) => (<div key={gi} className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm text-neutral-900 mb-3">{title}</h3><div className="space-y-1">{nodes.map((n,i)=>(<div key={i} className="flex items-center justify-between py-2 border-b border-neutral-50 last:border-0"><div className="flex items-center gap-2.5"><div className="w-6 h-6 rounded-lg bg-neutral-100 flex items-center justify-center">{n.type==='skill'?<Code className="w-3 h-3 text-neutral-500" />:n.type==='role'?<Briefcase className="w-3 h-3 text-neutral-500" />:<Globe className="w-3 h-3 text-neutral-500" />}</div><div><p className="text-sm font-medium text-neutral-800">{n.id}</p><p className="text-xs text-neutral-500 capitalize">{n.type}</p></div></div><span className={`text-sm font-bold ${accent}`}>Detected</span></div>))}</div></div>))}</div>
+              <div key={sessionKey} className="grid items-start gap-6 lg:grid-cols-2">
+                {[
+                  { title: 'Resume Nodes', nodes: graphData.resume_graph?.nodes ?? [] },
+                  { title: 'JD Nodes', nodes: graphData.jd_graph?.nodes ?? [] },
+                ].map(({ title, nodes }) => (
+                  <details key={title} className="theme-panel min-w-0 rounded-lg border border-neutral-200 bg-white">
+                    <DisclosureSummary className="p-5">
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold text-neutral-900">{title}</span>
+                        <span className="theme-chip rounded-md px-2 py-1 text-xs">{nodes.length}</span>
+                      </span>
+                    </DisclosureSummary>
+                    <ul className="mx-5 divide-y divide-neutral-100 border-t border-neutral-100 pb-3">
+                      {nodes.map((node, index) => {
+                        const Icon = node.type === 'skill' ? Code : node.type === 'role' ? Briefcase : Globe
+                        return (
+                          <li key={index} className="flex items-center gap-2.5 py-3">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-neutral-100">
+                              <Icon className="size-3 text-neutral-500" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                              <p className="text-sm font-medium text-neutral-800">{node.id}</p>
+                              <p className="text-xs capitalize text-neutral-500">{node.type}</p>
+                            </div>
+                            <span className="text-sm font-bold text-neutral-900">Detected</span>
+                          </li>
+                        )
+                      })}
+                      {!nodes.length && <li className="py-3 text-sm text-neutral-500">No nodes detected.</li>}
+                    </ul>
+                  </details>
+                ))}
+              </div>
               {detailedResults?.matching && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm text-neutral-900 mb-4">Skill Overlap Analysis</h3><div className="grid md:grid-cols-2 gap-5"><div className="space-y-2"><p className="text-xs text-neutral-500 uppercase tracking-wider font-semibold">Matching Skills</p><div className="flex flex-wrap gap-2">{detailedResults.matching.skill_overlap?.length?detailedResults.matching.skill_overlap.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1 rounded-md">{s}</span>):<span className="text-neutral-500 text-sm">None found</span>}</div></div><div className="space-y-2"><p className="text-xs text-neutral-500 uppercase tracking-wider font-semibold">Missing Skills</p><div className="flex flex-wrap gap-2">{detailedResults.matching.missing_skills?.length?detailedResults.matching.missing_skills.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1 rounded-md">{s}</span>):<span className="text-neutral-500 text-sm">None detected</span>}</div></div></div></div>)}
             </>)}
           </div>
@@ -809,7 +869,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
             {loading ? null : !optimizedResume ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Sparkles className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No clean resume yet</p><p className="text-neutral-500 text-sm">Run an analysis to prepare a clean copy of your resume</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
               <h2 className="theme-section-title text-xl font-medium text-neutral-900">Clean Resume</h2>
               {guided && <SampleGuide step={customEdits.length ? 'export' : 'edit'} dismiss={() => setGuideDismissed(true)} />}
-              {optimization?.sourceResume && <ClaimEditor guided={guided && !customEdits.length} key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
+              {optimization?.sourceResume && <ClaimEditor ref={editor} guided={guided && !customEdits.length} key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
               {reviewedRevision && <RevisionComparison source={reviewedRevision.resume} reviewed={optimizedResume}
                 edits={optimization?.applied_edits ?? []} disabled={editLoading || loading}
                 order={reviewedRevision.template === 'original' ? 'Original section order' : optimization?.templates?.find(item => item.id === reviewedRevision.template)?.label ?? reviewedRevision.template}

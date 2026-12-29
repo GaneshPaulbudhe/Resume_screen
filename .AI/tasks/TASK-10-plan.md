@@ -166,6 +166,8 @@ Record local device and simulated runs separately. Supply the repeatable matrix 
 
 ## Timed rehearsal
 
+[Task 9 local rehearsal](../reports/2026-12-29-task9.md) ran in 29 seconds with scripted pauses. Rehearse again on the final protected build with a presenter. The five-client local run hit HTTP 429 during warmup. Repeat the capacity and visitor isolation checks before opening access.
+
 | Seconds | Action |
 | --- | --- |
 | 0–10 | Load SQL reporting and safe edits. |

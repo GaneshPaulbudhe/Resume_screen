@@ -5,7 +5,9 @@ import { RequestProgress } from '@/components/request-progress'
 import { DocumentPrivacyNotice, usePrivacyConfirmation } from '@/components/privacy-confirmation'
 import { RevisionComparison, WordComparison } from './revision-comparison'
 import { ThemedSelect } from '@/components/ui/themed-select'
-import { MatchSummaries, type SummaryData } from '@/components/match-summaries'
+import { type SummaryData } from '@/components/match-summaries'
+import { ResultsOverview } from '@/components/results-overview'
+import { sourceBullet } from '@/lib/results'
 import { DisclosureSummary } from '@/components/ui/disclosure-summary'
 import { pdfProblem, requestError } from '../lib/request-errors'
 import { useEffect, useRef, useState } from 'react'
@@ -28,6 +30,7 @@ const surface = 'theme-panel rounded-xl border border-neutral-200 bg-white p-5 s
 
 export default function CareerLens({ publicDeployment = false }: { publicDeployment?: boolean }) {
   const [resume, setResume] = useState(''), [job, setJob] = useState(''), [password, setPassword] = useState('')
+  const [revisionId, setRevisionId] = useState(0)
   const [reviewed, setReviewed] = useState<{ result: Result; revision: Revision } | null>(null)
   const result = reviewed?.result
   const edits = reviewed?.revision.edits ?? [], template = reviewed?.revision.template ?? 'original'
@@ -106,6 +109,21 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       if (current === documents.version.current) setBusy('')
     }
   }
+  const openEditor = (quotes: string[]) => {
+    if (!result) return
+    const target = sourceBullet(result.sourceResume, quotes)
+    const draft = proposed !== result.bullets.find(b => b.line === line)?.original &&
+      proposed !== result.proposals.find(p => p.line === line)?.proposed
+    const bullet = result.bullets.find(b => b.line === target)
+    if (template === 'original' && bullet && !draft && line !== target) {
+      changeDraft()
+      setLine(bullet.line)
+      setProposed(edits.find(edit => edit.line === target)?.proposed ?? bullet.original)
+    }
+    const field = document.getElementById(bullet && !draft ? 'guest-proposed-wording' : 'guest-source') ?? document.getElementById('guest-editor')
+    field?.focus({ preventScroll: true })
+    field?.scrollIntoView({ block: 'center' })
+  }
   const selectBullet = (bullet: { line: number; original: string }, data = result) => {
     setLine(bullet.line); setProposed(data?.proposals.find(p => p.line === bullet.line)?.proposed ?? bullet.original); setVerdict(null)
   }
@@ -123,13 +141,14 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         throw new Error('The analysis was incomplete. Please retry.')
       }
       resetFeedback(); setVerdict(null); setInputWarning('')
+      setRevisionId(id => id + 1)
       setReviewed({ result: data, revision: { ...revision, resume: data.sourceResume } })
       setResume(data.sourceResume)
       if (data.bullets.length) selectBullet(data.bullets[0], data)
       else { setLine(0); setProposed('') }
       setNotice(nextEdits.length ? 'Accepted changes applied and reanalyzed. Coverage may stay the same.' : 'Evidence is ready. Select a bullet and try an edit.')
       requestAnimationFrame(() => {
-        if (documents.version.current === current) output.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (documents.version.current === current) output.current?.scrollIntoView({ block: 'start' })
       })
     })
   }
@@ -217,13 +236,15 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         {inputWarning && <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm"><p>{inputWarning}</p><label className="mt-3 flex gap-2"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed this text and want to analyze it as a résumé.</label></div>}
         <button className={`${primary} mt-5`} disabled={!!busy || !resume.trim() || !job.trim()} onClick={() => analyze()}>Analyze and review evidence<ArrowRight className="h-4 w-4" /></button>
       </section>
-      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}{busy ? <RequestProgress label={busy} onCancel={stopDocument} skeleton={false} /> : <p role="status" aria-live="polite" className="text-sm text-neutral-600">{notice}</p>}
+      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}{busy ? <RequestProgress label={busy} onCancel={stopDocument} skeleton={!result && busy === 'Checking evidence'} /> : <p role="status" aria-live="polite" className="text-sm text-neutral-600">{notice}</p>}
       {result && <div ref={output} className="scroll-mt-5 space-y-6">
-        {result.evidence_summary && result.qualification_summary ? <MatchSummaries data={result} /> : (
+        {result.warnings.filter(w => !/^This (?:is|measures) recognized-skill coverage/.test(w)).map((warning, i) => <p key={i} className="text-xs text-neutral-500">{warning}</p>)}
+        {result.evidence_summary && result.qualification_summary ? <ResultsOverview key={revisionId} data={result} guest
+          score={result.coverage} job={job} reviewed={result.resume} proposals={result.proposals} onEdit={openEditor} /> : (
           <section className={surface}><h2 className="text-xl font-semibold">What does the source support?</h2><p className="mt-2 text-sm text-neutral-500">Open a requirement to compare the job wording with the exact résumé evidence.</p><div className="mt-5 divide-y divide-neutral-200">{result.requirements.items.map((item, i) => <details key={i} className="py-4"><DisclosureSummary className="cursor-pointer text-sm font-medium">{item.requirement}<span className="ml-3 inline-block rounded bg-neutral-100 px-2 py-1 text-xs font-normal">{item.status.replaceAll('_', ' ')}</span></DisclosureSummary><p className="mt-3 text-sm text-neutral-600">Job: {item.job_quote}</p>{item.evidence.length ? item.evidence.map((quote, q) => <blockquote key={q} className="theme-evidence mt-3 border-l-2 border-neutral-400 pl-4 text-sm">{quote}</blockquote>) : <p className="mt-3 text-sm">No supporting passage found by the current rules.</p>}<p className="mt-3 text-xs text-neutral-500">{item.note}</p></details>)}</div></section>
         )}
-        <section className={surface}><h2 className="text-xl font-semibold">Try an edit. Check what changed.</h2><p className="mt-2 text-sm text-neutral-500">Try changing the number or the responsibility. Supported transformations preserve the remaining source text exactly.</p>
-          {result.bullets.length > 0 && template === 'original' ? <div className="mt-5 space-y-4"><label className="theme-form-field block text-sm font-medium">Source bullet<ThemedSelect aria-label="Source bullet" className={`${field} mt-2`} value={line} disabled={!!busy} onValueChange={value => { const b = result.bullets.find(b => b.line === Number(value)); if (b) { selectBullet(b) } }}>{result.bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 90)}</option>)}</ThemedSelect></label><blockquote className="theme-evidence whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-4 text-sm">{result.bullets.find(b => b.line === line)?.original}</blockquote><label className="block text-sm font-medium">Proposed wording<textarea id="guest-proposed-wording" className={`${field} mt-2 min-h-24`} maxLength={2000} value={proposed} onChange={e => { changeDraft(); setProposed(e.target.value) }} /></label><button className={primary} disabled={!!busy || !proposed.trim()} onClick={audit}>Check this edit</button>
+        <section id="guest-editor" tabIndex={-1} className={surface}><h2 className="text-xl font-semibold">Try an edit. Check what changed.</h2><p className="mt-2 text-sm text-neutral-500">Try changing the number or the responsibility. Supported transformations preserve the remaining source text exactly.</p>
+          {result.bullets.length > 0 && template === 'original' ? <div className="mt-5 space-y-4"><label className="theme-form-field block text-sm font-medium">Source bullet<ThemedSelect id="guest-source" aria-label="Source bullet" className={`${field} mt-2`} value={line} disabled={!!busy} onValueChange={value => { const b = result.bullets.find(b => b.line === Number(value)); if (b) { selectBullet(b) } }}>{result.bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 90)}</option>)}</ThemedSelect></label><blockquote className="theme-evidence whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-4 text-sm">{result.bullets.find(b => b.line === line)?.original}</blockquote><label className="block text-sm font-medium">Proposed wording<textarea id="guest-proposed-wording" className={`${field} mt-2 min-h-24`} maxLength={2000} value={proposed} onChange={e => { changeDraft(); setProposed(e.target.value) }} /></label><button className={primary} disabled={!!busy || !proposed.trim()} onClick={audit}>Check this edit</button>
             {verdict && <div className={`space-y-3 rounded-lg border p-4 ${verdict.status === 'approved' ? 'border-green-300 bg-green-50' : verdict.status === 'blocked' ? 'border-red-200 bg-red-50' : 'border-amber-300 bg-amber-50'}`} role="status"><h3 className="font-semibold">{verdict.status === 'approved' ? 'Supported wording' : verdict.status === 'blocked' ? 'Source facts changed' : 'Needs review'}</h3><WordComparison original={result.bullets.find(b => b.line === line)?.original ?? ''} proposed={proposed} /><p className="text-sm">{verdict.reason}</p>{verdict.changes.map(c => <p key={c.kind} className="text-sm"><strong className="capitalize">{c.kind}</strong>: {c.before.join(', ') || 'absent'} → {c.after.join(', ') || 'absent'}</p>)}<p className="text-xs text-neutral-600">{verdict.limit}</p>{verdict.can_apply ? <button className={primary} disabled={!!busy} onClick={accept}>Accept edit and reanalyze</button> : <button className={secondary} onClick={() => { setProposed(verdict.alternative); setVerdict(null) }}>Use source-preserving alternative</button>} <button className={secondary} disabled={!!busy} onClick={() => { changeDraft(); setProposed(result.bullets.find(b => b.line === line)?.original ?? '') }}>Reject edit</button></div>}
           </div> : <p className="mt-4 text-sm">{template !== 'original' ? 'Return to the original section order to edit individual bullets.' : 'No bullet lines found. Use an existing bullet beginning with a dash to review its wording.'}</p>}
           {edits.length > 0 && <button onClick={() => analyze([], 'original')} disabled={!!busy} className={`${secondary} mt-5`}>Undo all accepted edits</button>}
@@ -251,7 +272,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
           </div>}{aiBusy && <RequestProgress skeleton={false} label="Optional feedback is running. Editing and export remain available." onCancel={() => {
             feedback.cancel(); setAiBusy(false); setAiError('Stopped waiting. Server processing may still finish.')
           }} />}{aiError && <p role="alert" className="mt-3 text-sm">{aiError} You can retry.</p>}{tip && <p className="mt-4 whitespace-pre-wrap text-sm">{tip}</p>}{review?.reviewers?.map((r, i) => <div key={i} className="mt-4 text-sm"><h3 className="font-medium">{r.persona}</h3>{r.recommendations.map((text, j) => <p className="mt-2" key={j}>{text}</p>)}</div>)}</div></section>
-        {result.warnings.map((warning, i) => <p key={i} className="text-xs text-neutral-500">{warning}</p>)}
       </div>}
     {caps?.ai_demo && <p><a href="/ai-demo" target="_blank" rel="noopener noreferrer" className="underline">Try AI with a fictional sample</a></p>}
     </main><footer className="border-t border-neutral-200 px-5 py-6 text-center text-xs text-neutral-500">CareerLens · Evidence rules support every core step. Optional AI feedback is advisory.{caps && !caps.public && <a className="ml-3 underline" href="/local">Open research tools</a>}</footer>

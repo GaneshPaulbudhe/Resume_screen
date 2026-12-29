@@ -1,6 +1,6 @@
 # Context index
 
-**Current active task · [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md)** · Ready to start. Tasks 1–8 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
 
 ## Planned queue
 

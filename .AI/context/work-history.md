@@ -1,5 +1,9 @@
 # Work history
 
+### 29 December 2026 · Task 9 Results
+
+Both workspaces now link three summaries to evidence and prioritized edits. Desktop pairs actions with evidence. Mobile expands each action in place. Results uses shared gradient panels. Graphs now shows independent, initially collapsed node lists with counts. [Local tests](../reports/2026-12-29-task9.md) include the Docker rehearsal and capacity limit. The [first-time study](../reports/task9-study.md) remains pending.
+
 ### 29 December 2026 · Task 8 completed locally
 
 Editable Word export now accompanies PDF in both workspaces. The rebuilt Docker stack passed all 16 template downloads. Both reviewed workspaces now offer Classic by default plus Professional, Modern and Compact, session appearance settings and an exact PDF preview. A tips-only capability check avoids unnecessary inference probes during edits. [Verification](../reports/2026-12-29-task8.md) covers both local production configurations. Task 9 is active. Task 10 retains the live HTTPS check.

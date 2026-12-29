@@ -1,38 +1,40 @@
 # TASK-9 · Results experience redesign
 
-**Current active task · Ready to start** · Follows [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
+**Current active task · Implemented locally, study pending** · Follows [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
 
 Help a first-time user answer three questions in order. How well does my résumé match? What needs attention first? Where can I check or improve it? This task takes over T7-01 and the final study and rehearsal from T7-10 and T7-12.
 
 **Main components** · Results in the main workspace, guest analysis summary, shared evidence disclosures, Resume editor, career and salary tools. Follow the [theme guide](../context/reference/theme_Career_lense.md).
 
+[Local results and limitations](../reports/2026-12-29-task9.md) · [First-time study sheet](../reports/task9-study.md)
+
 ## Work and acceptance checks
 
-- [ ] **T9-01 · Overview first (P0)** · Show one Results heading and three linked summaries for skill coverage, experience evidence and qualifications. Reuse [Task 5](../reports/2026-12-28-matching.md) counts and reasons. Give each a plain-language label, denominator and link to its evidence.
+- [x] **T9-01 · Overview first (P0)** · Show one Results heading and three linked summaries for skill coverage, experience evidence and qualifications. Reuse [Task 5](../reports/2026-12-28-matching.md) counts and reasons. Give each a plain-language label, denominator and link to its evidence.
   - **Verify** · Counts agree with the detail rows after edits and undo. Unavailable coverage is distinct from zero. Explain that coverage measures recognized job skills and cannot predict hiring.
 
-- [ ] **T9-02 · What to improve next (P0)** · Show up to three distinct actions using the priority rules below. Each names the issue, why it matters and the next action. Put the highest priority first and let users see all remaining findings.
+- [x] **T9-02 · What to improve next (P0)** · Show up to three distinct actions using the priority rules below. Each names the issue, why it matters and the next action. Put the highest priority first and let users see all remaining findings.
   - **Verify** · Strong, weak, ambiguous and no-match fixtures give consistent priorities. No filler actions or invented experience appear.
 
-- [ ] **T9-03 · Evidence in context (P0)** · Open the relevant row from a summary or action. Keep the exact job wording, résumé excerpt when available and reason together. Allow comparisons with multiple rows open. Explicitly label missing evidence and uncertainty.
+- [x] **T9-03 · Evidence in context (P0)** · Open the relevant row from a summary or action. Keep the exact job wording, résumé excerpt when available and reason together. Allow comparisons with multiple rows open. Explicitly label missing evidence and uncertainty.
   - **Verify** · A user reaches supporting evidence within two interactions and can return to the originating control without losing their place.
 
-- [ ] **T9-04 · Organize secondary tools (P0)** · Use the grouped layout below. Inventory existing features and their visibility rules in both workspaces before moving them. Keep the guest flow compact and preserve deployment-specific permissions.
+- [x] **T9-04 · Organize secondary tools (P0)** · Use the grouped layout below. Inventory existing features and their visibility rules in both workspaces before moving them. Keep the guest flow compact and preserve deployment-specific permissions.
   - **Verify** · Every existing tool remains reachable where enabled. Baseline findings remain visible without AI. Opening a section alone never sends documents to AI.
 
-- [ ] **T9-05 · Connect actions to editing (P0)** · Open the relevant editable passage in Resume or the guest editor, using current revision and source references. Provide paths to review qualifications, correct extracted text, inspect graphs and explore roles.
+- [x] **T9-05 · Connect actions to editing (P0)** · Open the relevant editable passage in Resume or the guest editor, using current revision and source references. Provide paths to review qualifications, correct extracted text, inspect graphs and explore roles.
   - **Verify** · Start an edit within two interactions. Preserve drafts, scroll, focus and open sections on return. If the passage is ambiguous or obsolete, open the editor for manual selection without changing text.
 
-- [ ] **T9-06 · Loading and recovery (P0)** · Reserve space for the overview skeleton. Show baseline results as soon as available. Keep optional progress, stop, errors and retries near the affected tool. Keep input warnings and correction steps visible before scoring.
+- [x] **T9-06 · Loading and recovery (P0)** · Reserve space for the overview skeleton. Show baseline results as soon as available. Keep optional progress, stop, errors and retries near the affected tool. Keep input warnings and correction steps visible before scoring.
   - **Verify** · Empty, pending, rejected, partial, offline, stale AI, quota, reanalysis and cleared states show only relevant information. Late responses cannot restore old feedback.
 
-- [ ] **T9-07 · Responsive and accessible layout (P0)** · Use three columns on wide screens and compact stacked rows on phones. Retain the floating navigation, right chevrons, metallic primary action and hero-only aurora. Respect reduced motion.
+- [x] **T9-07 · Responsive and accessible layout (P0)** · Use three columns on wide screens and compact stacked rows on phones. Retain the floating navigation, right chevrons, metallic primary action and hero-only aurora. Respect reduced motion.
   - **Verify** · Check 320, 390, 768, 1024 and 1440 px and 200% zoom. Verify touch, keyboard, screen-reader announcements, visible focus below the sticky header and status labels independent of colour.
 
 - [ ] **T9-08 · First-time usability study (P0)** · Give 5–10 first-time users a fictional résumé and a job. Ask them to explain the result, find the most important gap, inspect the supporting text, make a supported edit and export a chosen design without coaching.
   - **Verify** · Target 80% unaided completion, understanding within 10 seconds and identifying a priority within 20 seconds. Report observed times, counts, help, device, drop-off and PDF correctness. Record untested outcomes as pending.
 
-- [ ] **T9-09 · Local competition rehearsal (P0)** · Run the [Task 7 walkthrough](TASK-10-plan.md#timed-rehearsal) with the final screens and all four designs available. Refresh submission materials. Repeat the local Task 6 and Task 3 checks on the release revision. Hand external verification to [TASK-10](TASK-10-plan.md).
+- [x] **T9-09 · Local competition rehearsal (P0)** · Run the [Task 7 walkthrough](TASK-10-plan.md#timed-rehearsal) with the final screens and all four designs available. Refresh submission materials. Repeat the local Task 6 and Task 3 checks on the release revision. Hand external verification to [TASK-10](TASK-10-plan.md).
   - **Verify** · Complete the no-key walkthrough within 90 seconds. Record the SHA, release artifacts, local Docker results, failures, retests and unresolved owner decisions. Track submission and publication separately.
 
 ## Reading order and interactions

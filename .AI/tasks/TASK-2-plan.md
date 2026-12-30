@@ -6,7 +6,7 @@
 
 Use fictional fixtures and a protected URL. Record the commit, image identifiers, enabled services, host, regions and date. Verify the target matches the approved configuration before sending even test documents. Keep access restricted while any required check fails or lacks evidence.
 
-- [ ] **2.1 · Host and access boundaries (P0)** · Compare running services, regions, subprocessors, support access, secrets and network settings with the Task 3 inventory. Check deployed HTTPS, redirects, policy pages, operator contact, public route allowlist and private API and model boundaries.
+- [ ] **2.1 · Host and access boundaries (P0)** · Compare running services, regions, subprocessors, support access, secrets and network settings with the approved [Task 1 inventory and deployment receipt](../reports/task-1-readiness.md). Check deployed HTTPS, redirects, policy pages, operator contact, public route allowlist and private API and model boundaries.
   - **Verify** · Confirm the intended build from a second network, valid TLS, restricted staging access, correct public routes and denial of private routes.
 
 - [ ] **2.2 · Consent and AI routing (P0)** · Check cancel, missing permission, expiry, renewal, withdrawal, the AI confirmation covering review and rewriting and stale permissions after restart. Inspect actual recipients for uploads, search, review and rewriting. Test baseline without a key. Keep unapproved providers disabled.
@@ -34,6 +34,20 @@ Use fictional fixtures and a protected URL. Record the commit, image identifiers
   - **Verify** · Record before and after image IDs, recovery times, smoke results and restored release SHA. Recheck affected controls after any fix.
 
 - [ ] Recheck [Results editing and Resume](../reports/2026-12-30-results-resume.md) on the host. Include delayed AI, the spacing around progress, empty suggestions, drafts, undo, appearance settings, native print and all export formats. Confirm that edits never route to the fictional Gemini service.
+
+### Oracle recovery drill
+
+Part of 2.9. Use the [Task 1 recovery instructions](TASK-1-plan.md#oracle-recovery-at-zero-cost) on approved restricted staging with fictional data and the laptop off. Agree a maintenance window and recovery target first. Never terminate the working VM to simulate reclamation. Do not release scarce capacity just to test whether it can be reacquired.
+
+- [ ] **Detect.** Simulate a brief service outage and verify external failure and recovery notifications reach the operator. Confirm the monitor exposes no documents, credentials or internal diagnostics.
+- [ ] **Restart.** Reboot during the approved window. Verify Docker starts automatically, required containers become healthy, model and catalogue mounts survive and intentionally stopped services stay off. Walk through the stopped-VM branch separately. Record whether an actual stop/start was safe and tested.
+- [ ] **Restore.** Verify the backup date and integrity. Restore a disposable copy within free quotas. Test both a restored system and a fresh scripted rebuild without the original VM's files. Run the script twice and check for duplicate resources or lost settings. If spare capacity is unavailable, rehearse locally and leave the hosted check pending.
+- [ ] **Reconnect.** Use a protected test hostname under the same DNS arrangement to rehearse an address change, HTTPS validation and rollback. Confirm the original entry URL remains usable, the old address cannot receive user data and no private service is exposed.
+- [ ] **Verify function.** After each recovery check the release and model hashes, unauthorized denial, fresh consent, session isolation, fictional analysis, OCR, AI routing and fallback, editing, PDF and Word download and clear. Verify no previous session or document was restored.
+- [ ] **Exercise the no-capacity branch.** Simulate allocation denial. Verify the operator receives the alert, preserves backups, removes unsafe DNS mappings, follows the retry schedule and avoids paid resources. Verify any maintenance page accepts no data. Keep outage time open until the application works again.
+- [ ] **Close the drill.** Record outage start, detection, alert receipt, operator response, capacity wait, service readiness and successful external export. Report total downtime and hands-on time separately against the agreed target. Restore the intended release and remove only identified drill resources. Recheck quotas, retained backups and actual billing after usage posts. Require ₹0 without credits.
+
+**Pass when** the tested paths restore the approved service within the agreed target and the billing and privacy checks pass. Report simulations and untested paths separately. Free capacity is outside operator control, so measured recovery times cannot guarantee future uptime.
 
 ## Measurement and acceptance
 

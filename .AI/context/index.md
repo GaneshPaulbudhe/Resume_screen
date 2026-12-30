@@ -1,6 +1,6 @@
 # Context index
 
-**Active · [Task 1 · Before deployment](../tasks/TASK-1-plan.md)** · Partial. Development closed. Local checks only.
+**Active · [Task 1 · Before deployment](../tasks/TASK-1-plan.md)** · Partial. Development closed. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
 
 Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) and [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) are planned.
 

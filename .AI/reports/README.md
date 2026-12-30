@@ -1,5 +1,7 @@
 # Evidence index
 
+[Task 1 readiness record](task-1-readiness.md) tracks current decisions, evidence gaps and the restricted deployment receipt.
+
 | Evidence | What it supports |
 | --- | --- |
 | [Results and Resume](2026-12-30-results-resume.md) | Desktop and mobile editing, PDF print preparation and exports |

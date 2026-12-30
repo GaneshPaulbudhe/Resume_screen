@@ -2,8 +2,16 @@
 
 ## Deployment phase
 
+### 30 December 2026 · Oracle recovery planning
+
+Added [free recovery preparation](../tasks/TASK-1-plan.md#oracle-recovery-at-zero-cost) and a [timed hosted drill](../tasks/TASK-2-plan.md#oracle-recovery-drill). Separate reboot, server loss and unavailable capacity. No infrastructure changed or recovery test ran.
+
 Closed the development queue and moved all open release work into [three sequential tasks](../tasks/tasks.md). Task 1 is active. Older task IDs below refer to development history at c67b583.
 
+
+### 30 December 2026 · Task 1 deployment checklist
+
+Expanded [Task 1](../tasks/TASK-1-plan.md) into nine steps with owners, acceptance checks, recovery instructions and a [readiness record](../reports/task-1-readiness.md). Aligned Task 2 with the approved inventory. Checked documentation links and script references. No new runtime test, provider approval or deployment.
 
 ### 30 December 2026 · Task 10 preflight
 

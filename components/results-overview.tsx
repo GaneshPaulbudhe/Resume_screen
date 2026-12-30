@@ -22,6 +22,11 @@ type Props = {
   advanced?: ReactNode
   guide?: ReactNode
   progress?: ReactNode
+  edits?: ReactNode
+  editing?: boolean
+  showEdits?: () => void
+  showFindings?: () => void
+  preview: () => void
   guest?: boolean
 }
 
@@ -39,12 +44,12 @@ function Evidence({ action, edit }: { action: Action; edit: Props['onEdit'] }) {
         <><p>{highlight(action.related, /\b(helped|supported|assisted)\b/i)}</p><small>Related passage only. No direct evidence found.</small></> : 'No matching evidence found.'}</blockquote>
     <p>{action.why}</p>
     {action.suggestion && <p><strong>Suggested wording</strong> · {action.suggestion}</p>}
-    <button className="metallic-button inline-flex items-center gap-2 px-5 py-3" onClick={() => edit(action.related ? [action.related] : action.quotes)}>Open in Resume <ArrowUpRight size={16}/></button>
+    <button className="metallic-button inline-flex items-center gap-2 px-5 py-3" onClick={() => edit(action.related ? [action.related] : action.quotes)}>Edit this point <ArrowUpRight size={16}/></button>
   </div>
 }
 
 export function ResultsOverview({ data, score, job, reviewed, proposals, onEdit, skills, feedback,
-  wording, career, advanced, advancedStatus, guide, progress, guest }: Props) {
+  wording, career, advanced, advancedStatus, guide, progress, edits, editing, showEdits, showFindings, preview }: Props) {
   const [chosen, setChosen] = useState<string>()
   const details = useRef<HTMLDetailsElement>(null)
   const origin = useRef<HTMLElement | null>(null)
@@ -97,7 +102,7 @@ export function ResultsOverview({ data, score, job, reviewed, proposals, onEdit,
   return <div className={css.root}>
     <div className={css.line}>
       <div className={css.title}><h2 id="results-title" tabIndex={-1}>Results</h2>{role && <span>{role}</span>}</div>
-      <button className={css.back} onClick={() => onEdit([])}>{guest ? 'Go to editor' : 'Review edits and export'} <ArrowUpRight size={15} /></button>
+      <button className="metallic-button inline-flex items-center gap-2 px-5 py-3 text-sm" onClick={preview}>Preview résumé <ArrowUpRight size={15} /></button>
     </div>
     <p role="status" className="sr-only">Results ready. {score == null ? 'Skill coverage unavailable.' : score + '% skill coverage.'} {actions[0]?.title}</p>
     <div className={`theme-panel ${css.metrics}`}>
@@ -119,7 +124,12 @@ export function ResultsOverview({ data, score, job, reviewed, proposals, onEdit,
     </div>
     <p className={css.note}>Coverage counts recognized job skills, including mentions. It cannot predict hiring.</p>
     {progress}
-    {active ? <div className={css.split}>
+    {edits && <div className="mb-4 flex gap-5 scroll-mt-28" id="edit-switch">
+      <button className="py-2 aria-pressed:border-b-2 aria-pressed:border-black aria-pressed:font-semibold" aria-pressed={!editing} onClick={showFindings}>Findings</button>
+      <button className="py-2 aria-pressed:border-b-2 aria-pressed:border-black aria-pressed:font-semibold" aria-pressed={!!editing} onClick={showEdits}>Edits</button>
+    </div>}
+    {edits}
+    <div hidden={editing}>{active ? <div className={css.split}>
       <section className={`theme-panel ${css.list}`}>
         <h3>What to improve next</h3>
         {actions.slice(0,3).map((a,i) => <div key={a.id} className={css.row}>
@@ -139,7 +149,7 @@ export function ResultsOverview({ data, score, job, reviewed, proposals, onEdit,
     </div> : <div className={`theme-panel ${css.empty}`}><h3>{total || qualifications?.items.length ? 'Ready for your review' : 'Check the job description'}</h3>
       <p>{total || qualifications?.items.length ? 'No further priorities surfaced. Check the evidence before exporting.' : 'No requirements recognized. Review both documents manually.'}</p>
       <button className="metallic-button inline-flex items-center gap-2 px-5 py-3" onClick={() => onEdit([])}>Review résumé <ArrowUpRight size={16}/></button>
-    </div>}
+    </div>}</div>
     {guide}
     <div className={css.groups}>
       {groups.map(({name,icon: Icon,content,status},i) => content && <Fragment key={name}>{status}<details className="theme-panel" ref={i === 0 ? details : undefined}>

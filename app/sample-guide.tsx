@@ -2,9 +2,9 @@ import { X } from 'lucide-react'
 
 const steps = {
   input: ['1', 'Meet Maya, a fictional analyst', 'Maya helped four teams with SQL reporting. Choose Analyze Resume below to see how that compares with a role that asks for leadership.'],
-  results: ['2', 'Does helping mean leading?', 'Compare the leadership requirement with Maya’s experience. Open Resume to test what happens when a rewrite changes the facts.'],
+  results: ['2', 'Does helping mean leading?', 'Compare the leadership requirement with Maya’s experience. Choose Edits, then Edit manually to test what happens when a rewrite changes the facts.'],
   edit: ['3', 'Put the wording to the test', 'Choose Try an exaggerated claim, then Check this edit. Compare the two changes, use the source-preserving alternative, check it again and accept it.'],
-  export: ['4', 'Check the final copy', 'Compare the accepted edit with the original. Check the responsibility and team count, then choose Download as PDF. Clear session when finished.'],
+  export: ['4', 'Check the final copy', 'Compare the accepted edit with the original. Check the responsibility and team count, then open Resume and choose Download as PDF. Clear session when finished.'],
 }
 
 export default function SampleGuide({ step, dismiss }: { step: keyof typeof steps; dismiss: () => void }) {

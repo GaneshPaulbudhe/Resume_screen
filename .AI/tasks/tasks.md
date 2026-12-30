@@ -57,6 +57,7 @@ Active for [local preflight](../reports/2026-12-30-task10.md). T9-08 is carried 
 | T10-08 | P0 | Monitoring and incident rehearsal | Planned | Confirm alert delivery, escalation, containment and shutdown steps without recording private content or sending real incident notifications. |
 | T10-09 | P0 | Recovery and rollback | Planned | Record before and after image IDs, recovery times, smoke results and restored release SHA. Recheck affected controls after any fix. |
 | T10-10 | P0 | External competition walkthrough | Planned | Record elapsed time, successful PDF download, session reset, remaining blockers and operator decision. Require T10-00B clearance and separate approval before opening access. |
+| T10C | P0 | Results editing and final résumé | Implemented locally | [Task 10C](../reports/2026-12-30-results-resume.md) · Repeat on host before walkthrough. |
 | T10-10A | P0 | Animated product walkthrough | Planned | After feature and layout freeze, verify every available feature, click sequence, captions and playback against the final candidate. |
 | T10-10B | P0 | Competition README | Planned | After the video is final, verify the linked thumbnail, sample path, screenshots, claims and setup in rendered Markdown before release. |
 | T10-11 | P0 | Public smoke and observation | Planned | Recheck the published video, README and app links signed out before distribution. Track field p75 metrics separately when sufficient approved observations exist. Leave missing field data pending. |

@@ -77,7 +77,7 @@ async function check(page, guest, width) {
     await page.getByText('SQL, Excel',{exact:true}).filter({visible:true}).first().waitFor()
     await click(button(/Check the leadership requirement/))
   }
-  const open = button('Open in Resume').filter({visible:true}).first()
+  const open = button('Edit this point').filter({visible:true}).first()
   await click(open)
   const draft = page.locator(guest?'#guest-proposed-wording':'#typed-proposal')
   await draft.waitFor()
@@ -85,13 +85,13 @@ async function check(page, guest, width) {
   assert.match(await draft.inputValue(),/SQL reporting/)
   await draft.fill('- Unsubmitted example')
   if (!guest) {
-    if (await button('Open navigation').isVisible()) await click(button('Open navigation'))
-    await click(page.getByRole('navigation').getByRole('button',{name:'Results'}))
-    assert(await open.evaluate(el=>el===document.activeElement),'lost return focus')
+    await click(button(mobile?'← Back to Results':'← Findings'))
+    await page.waitForFunction(el=>el===document.activeElement,await open.elementHandle())
     assert.equal(await rows.locator('blockquote:visible').count(),2)
   }
   await click(open)
   assert.equal(await draft.inputValue(),'- Unsubmitted example')
+  if (!guest && mobile) await click(button('← Back to Results'))
   if (await button('Open navigation').isVisible()) await click(button('Open navigation'))
   await click(button('Clear session'))
   await heading.waitFor({state:'hidden'})

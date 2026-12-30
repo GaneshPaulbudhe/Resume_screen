@@ -34,7 +34,7 @@ function FindingRow({ title, label, item, quotes, onEdit }: { onEdit: (quotes: s
       {!quotes.length && <p className="mt-2">No matching résumé evidence found.</p>}
       {quotes.map((quote, index) => <blockquote key={index} className="theme-evidence mt-2 border-l-2 pl-3">{quote}</blockquote>)}
       <p className="mt-2 text-neutral-600">{item.note}</p>
-      <button className="theme-secondary mt-3 px-3 py-2" onClick={() => onEdit(quotes)}>Open in Resume</button>
+      <button className="theme-secondary mt-3 px-3 py-2" onClick={() => onEdit(quotes)}>Edit this point</button>
     </details>
   )
 }

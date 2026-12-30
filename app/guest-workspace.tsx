@@ -31,6 +31,11 @@ const surface = 'theme-panel rounded-xl border border-neutral-200 bg-white p-5 s
 
 export default function CareerLens({ publicDeployment = false }: { publicDeployment?: boolean }) {
   const [resume, setResume] = useState(''), [job, setJob] = useState(''), [password, setPassword] = useState('')
+  const [finalView, setFinalView] = useState(false)
+  const previewResume = () => {
+    setFinalView(true)
+    requestAnimationFrame(() => document.getElementById('guest-final')?.scrollIntoView())
+  }
   const [revisionId, setRevisionId] = useState(0)
   const [reviewed, setReviewed] = useState<{ result: Result; revision: Revision } | null>(null)
   const result = reviewed?.result
@@ -61,6 +66,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     setAiBusy(false); setAiSuggestions([]); setAiAdvisory([]); setReview(null); setTip(''); setAiError('')
   }
   const clearResults = () => {
+    setFinalView(false)
     sampleLoaded.current = false
     privacy.cancel()
     documents.cancel()
@@ -146,6 +152,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         throw new Error('The analysis was incomplete. Please retry.')
       }
       resetFeedback(); setVerdict(null); setInputWarning('')
+      if (explicit) setFinalView(false)
       setRevisionId(id => id + 1)
       setReviewed({ result: data, revision: { ...revision, resume: data.sourceResume } })
       setResume(data.sourceResume)
@@ -237,9 +244,10 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       </section>
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}{busy ? <RequestProgress label={busy} onCancel={stopDocument} skeleton={!result && busy === 'Checking evidence'} /> : <p role="status" aria-live="polite" className="text-sm text-neutral-600">{notice}</p>}
       {result && <div ref={output} className="scroll-mt-5 space-y-6">
+        <div hidden={finalView} className="space-y-6">
         {automatic.progress}
         {result.warnings.filter(w => !/^This (?:is|measures) recognized-skill coverage/.test(w)).map((warning, i) => <p key={i} className="text-xs text-neutral-500">{warning}</p>)}
-        {result.evidence_summary && result.qualification_summary ? <ResultsOverview key={revisionId} data={result} guest
+        {result.evidence_summary && result.qualification_summary ? <ResultsOverview key={revisionId} data={result} guest preview={previewResume}
           score={result.coverage} job={job} reviewed={result.resume} proposals={result.proposals} onEdit={openEditor} /> : (
           <section className={surface}><h2 className="text-xl font-semibold">What does the source support?</h2><p className="mt-2 text-sm text-neutral-500">Open a requirement to compare the job wording with the exact résumé evidence.</p><div className="mt-5 divide-y divide-neutral-200">{result.requirements.items.map((item, i) => <details key={i} className="py-4"><DisclosureSummary className="cursor-pointer text-sm font-medium">{item.requirement}<span className="ml-3 inline-block rounded bg-neutral-100 px-2 py-1 text-xs font-normal">{item.status.replaceAll('_', ' ')}</span></DisclosureSummary><p className="mt-3 text-sm text-neutral-600">Job: {item.job_quote}</p>{item.evidence.length ? item.evidence.map((quote, q) => <blockquote key={q} className="theme-evidence mt-3 border-l-2 border-neutral-400 pl-4 text-sm">{quote}</blockquote>) : <p className="mt-3 text-sm">No supporting passage found by the current rules.</p>}<p className="mt-3 text-xs text-neutral-500">{item.note}</p></details>)}</div></section>
         )}
@@ -260,16 +268,18 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         <RevisionComparison source={result.sourceResume} reviewed={result.resume} edits={edits} disabled={!!busy}
           order={template === 'original' ? 'Original section order' : result.templates.find(item => item.id === template)?.label ?? template}
           onUndo={edit => analyze(edits.filter(item => item.line !== edit.line))} />
-        <section className={surface}><h2 className="text-xl font-semibold mb-4">Your reviewed résumé</h2>
-          {reviewed && <PdfStudio revision={reviewed.revision} endpoint="/api/workspace/export" headers={privacy.headers}
-            disabled={!!busy} appearance={appearance} onChange={setAppearance} downloadLabel="Download validated PDF"
-            pending={template === 'original' && !!line && proposed !== result.bullets.find(b => b.line === line)?.original
-              && !edits.some(edit => edit.line === line && edit.proposed === proposed)} editId="guest-proposed-wording" />}
-          <label className="theme-form-field mt-5 block max-w-sm text-sm">Section order<ThemedSelect aria-label="Section template" value={template} disabled={!!busy} onValueChange={value => analyze(edits, value)} className={`${field} mt-2`}>{result.templates.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</ThemedSelect></label><pre className="theme-inset mt-5 whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-4 text-sm leading-relaxed">{result.resume}</pre><p className="mt-4 text-xs text-neutral-500">Export rechecks selected edits against the original source on the server. It cannot establish that the original claims happened.</p></section>
         <section className="grid gap-5 md:grid-cols-2"><div className={surface}><h2 className="font-semibold">Recognized skill coverage</h2><p className="my-3 text-3xl font-semibold">{result.coverage === null ? '—' : `${result.coverage}%`}</p><p className="text-sm text-neutral-500">Share of recognized job skills found in the résumé. A clearer sentence may leave coverage unchanged. This is not a hiring probability.</p></div><div className={surface}><h2 className="font-semibold">Optional writing guidance</h2><p className="mt-2 text-sm text-neutral-500">Gemini receives a fixed general topic only. Your documents and edits are excluded. Tips cannot approve edits or change coverage.</p><ThemedSelect aria-label="Writing topic" className={`${field} my-3`} value={topic} disabled={aiBusy} onValueChange={value => { setTip(''); setTopic(value) }}><option value="evidence">Describe demonstrated skills</option><option value="supporting-role">Describe a supporting role</option><option value="metrics">Keep metrics accurate</option></ThemedSelect><button className={secondary} onClick={() => getAI()} disabled={!caps?.tips || aiBusy}>Get general AI tips</button>{!caps?.tips && <p className="mt-2 text-xs text-neutral-500">AI tips are disabled on this installation. Evidence checks and export remain available.</p>}
           {aiBusy && <RequestProgress skeleton={false} label="Optional feedback is running. Editing and export remain available." onCancel={() => {
             feedback.cancel(); setAiBusy(false); setAiError('Stopped waiting. Server processing may still finish.')
           }} />}{aiError && <p role="alert" className="mt-3 text-sm">{aiError} You can retry.</p>}{tip && <p className="mt-4 whitespace-pre-wrap text-sm">{tip}</p>}{review?.reviewers?.map((r, i) => <div key={i} className="mt-4 text-sm"><h3 className="font-medium">{r.persona}</h3>{r.recommendations.map((text, j) => <p className="mt-2" key={j}>{text}</p>)}</div>)}</div></section>
+        <button className="metallic-button px-5 py-3" onClick={previewResume}>Preview and export</button>
+        </div>
+        <section id="guest-final" hidden={!finalView} className={surface}><button className="block mb-4" onClick={() => { setFinalView(false); requestAnimationFrame(() => output.current?.scrollIntoView()) }}>← Back to Results</button><h2 className="text-xl font-semibold mb-4">Your reviewed résumé</h2>
+          {reviewed && <PdfStudio revision={reviewed.revision} endpoint="/api/workspace/export" headers={privacy.headers}
+            disabled={!!busy} appearance={appearance} onChange={setAppearance} downloadLabel="Download validated PDF"
+            pending={template === 'original' && !!line && proposed !== result.bullets.find(b => b.line === line)?.original
+              && !edits.some(edit => edit.line === line && edit.proposed === proposed)} active={finalView} text={result.resume} onEdit={() => { setFinalView(false); requestAnimationFrame(() => openEditor([])) }} order={<label className="theme-form-field mt-5 block max-w-sm text-sm">Section order<ThemedSelect aria-label="Section template" value={template} disabled={!!busy} onValueChange={value => analyze(edits, value)} className={`${field} mt-2`}>{result.templates.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</ThemedSelect></label>} />}
+        </section>
       </div>}
     {caps?.ai_demo && <p><a href="/ai-demo" target="_blank" rel="noopener noreferrer" className="underline">Try AI with a fictional sample</a></p>}
     </main><footer className="border-t border-neutral-200 px-5 py-6 text-center text-xs text-neutral-500">CareerLens · Evidence rules support every core step. Optional AI feedback is advisory.{caps && !caps.public && <a className="ml-3 underline" href="/local">Open research tools</a>}</footer>

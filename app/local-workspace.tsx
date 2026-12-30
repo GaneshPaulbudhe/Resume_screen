@@ -278,6 +278,11 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [visited, setVisited] = useState(new Set(['input']))
   const [navigationRevision, setNavigationRevision] = useState(0)
   const editor = useRef<(line: number | null) => void>(null)
+  const [sessionKey, setSessionKey] = useState(0)
+  const [editing, setEditing] = useState(false)
+  const [choice, setChoice] = useState('manual')
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const editPanel = useRef<HTMLDialogElement>(null)
   const destination = useRef<{line: number | null} | null>(null)
   const resultsOrigin = useRef<HTMLElement | null>(null)
   const positions = useRef<Record<string, number>>({})
@@ -292,14 +297,27 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (nextPosition.current === null) return
     window.scrollTo({ top: nextPosition.current, behavior: 'instant' })
     nextPosition.current = null
-    if (activeTab === 'optimize' && destination.current) {
-      editor.current?.(destination.current.line)
-      destination.current = null
-    } else if (activeTab === 'results' && resultsOrigin.current?.isConnected) {
-      resultsOrigin.current.focus({ preventScroll: true })
-      resultsOrigin.current = null
-    } else document.getElementById('workspace-main')?.focus({ preventScroll: true })
+    document.getElementById('workspace-main')?.focus({preventScroll:true})
   }, [activeTab, navigationRevision])
+  useLayoutEffect(() => {
+    const panel = editPanel.current
+    if (!panel || !editing || activeTab !== 'results') return
+    const mobile = matchMedia('(max-width: 899px)')
+    const show = () => {
+      panel.close()
+      if (mobile.matches) panel.showModal()
+      else panel.show()
+      panel.scrollTop = 0
+      if (destination.current) {
+        editor.current?.(destination.current.line)
+        destination.current = null
+      } else if (!mobile.matches) document.getElementById('edit-switch')?.scrollIntoView({block:'start'})
+    }
+    show()
+    mobile.addEventListener('change', show)
+    return () => { mobile.removeEventListener('change', show); panel.close() }
+  }, [editing, activeTab, navigationRevision, sessionKey])
+
   const [selectedSample, setSelectedSample] = useState('')
   const [guideDismissed, setGuideDismissed] = useState(false)
   const guided = !guideDismissed && selectedSample === 'editDemo' && uploadMode === 'text' &&
@@ -330,7 +348,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const [aiReviewStale, setAiReviewStale] = useState(false)
   const [customEdits, setCustomEdits] = useState<TypedEdit[]>([])
   const [reviewedRevision, setReviewedRevision] = useState<ReviewedRevision | null>(null)
-  const [sessionKey, setSessionKey] = useState(0)
+
   const baselineOnly = useRef(false)
   const [notice, setNotice] = useState('')
   const requests = usePrivateRequests()
@@ -375,13 +393,29 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     requests.cancel(); optionalRequests.cancel(); setOptionalBusy(false); setEditLoading(false)
   }
   const [draftPending, setDraftPending] = useState(false)
+  const closeEditor = () => {
+    setEditing(false)
+    requestAnimationFrame(() => {
+      const origin = resultsOrigin.current
+      const target = origin?.isConnected ? origin : document.querySelector<HTMLButtonElement>('#edit-switch button')
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'center'})
+      resultsOrigin.current = null
+    })
+  }
+  const showEdits = (id: string) => {
+    if (!editing) resultsOrigin.current = document.activeElement as HTMLElement
+    setChoice(id)
+    setEditing(true)
+    if (activeTab !== 'results') navigate('results')
+    else setNavigationRevision(old => old + 1)
+  }
   const openEditor = (quotes: string[]) => {
-    resultsOrigin.current = document.activeElement as HTMLElement
     const line = sourceBullet(optimization?.sourceResume ?? '', quotes)
     destination.current = { line: draftPending ? null : line }
     setNotice(draftPending ? 'Your draft is preserved. Check it before selecting another passage.' :
       !line && quotes.length ? 'No unique source bullet matched. Select the passage to review.' : '')
-    navigate('optimize')
+    showEdits('manual')
   }
   const invalidateFeedback = (pending: boolean) => {
     setDraftPending(pending)
@@ -391,6 +425,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
     if (detailedResults?.local_review) setAiReviewStale(true)
   }
   const clearResults = () => {
+    setEditing(false); setDismissed([]); setChoice("manual")
     baselineOnly.current = false
     resultsOrigin.current = null
     destination.current = null
@@ -559,6 +594,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
             comparison.scrollIntoView({ block: 'start' })
           }
         })
+        if (activeTab === 'results') setChoice('history')
         setDraftPending(false); setSessionKey(key => key + 1); setCustomEdits(typed); setAcceptedEdits(selected); setTemplate(order); setAiReviewStale(wasAI); setNotice('Selected changes applied and reanalyzed. The preview and exports use this reviewed revision.'); void runOptional(data.reviewedRevision!.resume, analyzedJob) }
     } catch (e) { showError(e, 'Edit preview failed') } finally { if (version === requests.version.current) setEditLoading(false) }
   }
@@ -599,6 +635,107 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       }
     } catch (e) { showError(e, 'Corrected text analysis failed') } finally { if (version === requests.version.current) setLoading(false) }
   }
+  const suggestions = [...(optimization?.proposals ?? []), ...advisoryEdits]
+  const firstEdit = suggestions.find(item => !dismissed.includes(item.id) && !acceptedEdits.includes(item.id))?.id ?? 'manual'
+  const selectedEdit = suggestions.find(item => item.id === choice)
+  const advisory = advisoryEdits.some(item => item.id === choice)
+  const applied = reviewedRevision?.acceptedEdits.includes(choice)
+  const editWorkspace = <dialog ref={editPanel} aria-label="Résumé edits" className="edit-workspace" onCancel={event => { event.preventDefault(); closeEditor() }}>
+    <div className="edit-mobile-back">
+      <button onClick={closeEditor}>← Back to Results</button>
+      <button className="theme-secondary" onClick={() => { setEditing(false); navigate('optimize', true) }}>Preview résumé</button>
+    </div>
+    <div className="edit-layout">
+      <div className="theme-panel space-y-3 p-5">
+        <button className="text-sm text-neutral-600" onClick={closeEditor}>← Findings</button>
+        <h3 className="font-semibold">Suggested edits</h3>
+        {suggestions.filter(item => !dismissed.includes(item.id)).map(item =>
+          <button key={item.id} className="edit-option" aria-pressed={choice === item.id} onClick={() => showEdits(item.id)}>
+            <span className="line-clamp-2">{item.proposed}</span>
+            <small>Line {item.line}{acceptedEdits.includes(item.id) ? ' · Applied' : ''}</small>
+          </button>)}
+        {!suggestions.length && <p className="text-sm">{automatic.busy ? 'Checking wording…' : 'No suggestions available. You can edit a bullet below.'}</p>}
+        {!!dismissed.length && <button className="text-sm underline" onClick={() => setDismissed([])}>Restore dismissed ({dismissed.length})</button>}
+        <button className="edit-option" aria-pressed={choice === 'manual'} onClick={() => showEdits('manual')}>Edit manually{draftPending && ' · Draft'}</button>
+        <button className="edit-option" aria-pressed={choice === 'history'} onClick={() => showEdits('history')}>Applied changes ({optimization?.applied_edits?.length ?? 0})</button>
+        {(optimization?.proposals?.length ?? 0) > 1 && <button className="edit-option" aria-pressed={choice === 'batch'} onClick={() => showEdits('batch')}>Select multiple edits</button>}
+        <button className="edit-option" aria-pressed={choice === 'tips'} onClick={() => showEdits('tips')}>Writing tips and checks</button>
+      </div>
+      <div className="min-w-0 space-y-4">
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {guided && (choice === 'manual' || choice === 'history') && <SampleGuide step={customEdits.length ? 'export' : 'edit'} dismiss={() => setGuideDismissed(true)} />}
+        {selectedEdit && <section className="theme-panel p-5 space-y-5">
+          <h3 className="text-xl font-medium">Review wording · Line {selectedEdit.line}</h3>
+          <WordComparison original={selectedEdit.original} proposed={selectedEdit.proposed} />
+          <p className="text-sm">{selectedEdit.reason}</p>
+          <p className="text-sm text-neutral-600">{advisory ? 'Needs human review. Check the wording manually before applying.' : selectedEdit.validation?.scope}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            {!applied && <button className="theme-secondary" onClick={() => { setDismissed(old => [...old, choice]); setChoice(suggestions.find(item => item.id !== choice && !dismissed.includes(item.id))?.id ?? 'manual') }}>Dismiss</button>}
+            <button className="theme-secondary" onClick={() => openEditor([selectedEdit.original])}>Edit manually</button>
+            {!advisory && <button className="metallic-button px-5 py-3 text-sm disabled:opacity-40" disabled={draftPending || loading || editLoading || customEdits.some(item => item.line === selectedEdit.line)}
+              onClick={() => { const others = acceptedEdits.filter(id => optimization?.proposals?.find(item => item.id === id)?.line !== selectedEdit.line)
+                void previewEdits(customEdits, applied ? others : [...others, choice]) }}>{applied ? 'Undo edit' : 'Apply edit'}</button>}
+          </div>
+        </section>}
+        {draftPending && choice !== 'manual' && <p className="text-sm">Finish your draft in Edit manually before applying another change.</p>}
+        {choice === 'batch' && <>
+              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
+                <h3 id="review-proposals" className="font-medium scroll-mt-28">Review Proposed Changes</h3>
+                {automatic.busy && <p role="status" className="text-sm text-neutral-600">AI is still checking your résumé. New suggestions will appear here.</p>}
+                {!!optimization?.proposals?.length && <p className="text-sm text-neutral-600">Select the changes you want, then apply them to update your résumé. Unchecked lines stay as written.</p>}
+                {optimization?.proposals?.length ? optimization.proposals.map(edit => {
+                  const hasTyped = customEdits.some(item => item.line === edit.line)
+                  const selected = acceptedEdits.includes(edit.id)
+                  return <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-3">
+                    <label className="flex items-start gap-3 text-sm">
+                      <input type="checkbox" disabled={draftPending || editLoading || loading || hasTyped} checked={selected}
+                        onChange={e => {
+                          const otherLines = acceptedEdits.filter(id => optimization.proposals?.find(item => item.id === id)?.line !== edit.line)
+                          setAcceptedEdits(e.target.checked ? [...otherLines, edit.id] : otherLines)
+                        }} />
+                      <span>{edit.reason} · line {edit.line}</span>
+                    </label>
+                    <WordComparison original={edit.original} proposed={edit.proposed} />
+                    {hasTyped ? <p className="text-sm">Undo the typed edit on this line before selecting a suggestion.</p>
+                      : edit.validation?.scope && <p className="text-xs text-neutral-600">{edit.validation.scope}</p>}
+                  </div>
+                }) : <p className="text-sm text-neutral-600">{automatic.busy ? 'No suggestions ready yet.' : advisoryEdits.length ? 'The suggestions below need your review before use.' : 'No wording changes passed the checks. You can still write your own edit below.'}</p>}
+                <button disabled={draftPending || editLoading || loading} onClick={() => previewEdits()} className="metallic-button bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button>
+              </section>
+        </>}
+        <div hidden={!!selectedEdit || ['history','tips','batch'].includes(choice)}>
+              {optimization?.sourceResume && <ClaimEditor ref={editor} guided={guided && !customEdits.length} key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
+        </div>
+        <div hidden={choice !== 'history'} className="space-y-4">
+              {reviewedRevision && <RevisionComparison source={reviewedRevision.resume} reviewed={optimizedResume}
+                edits={optimization?.applied_edits ?? []} disabled={draftPending || editLoading || loading}
+                order={reviewedRevision.template === 'original' ? 'Original section order' : optimization?.templates?.find(item => item.id === reviewedRevision.template)?.label ?? reviewedRevision.template}
+                onUndo={edit => previewEdits(customEdits.filter(item => item.line !== edit.line),
+                  reviewedRevision.acceptedEdits.filter(id => id !== edit.id), reviewedRevision.template, reviewedRevision.proposalToken)} />}
+              {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={draftPending || editLoading || loading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
+              <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Applied Formatting Changes</h3>{optimization?.changes.length ? optimization.changes.map((change, i) => <p key={i} className="text-sm text-neutral-600">{change}</p>) : <p className="text-sm text-neutral-500">Your input already uses clean spacing and bullet markers.</p>}</div>
+        </div>
+        <div hidden={choice !== 'tips'} className="space-y-4">
+              {(proposalNote || advisoryEdits.length > 0 || (!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment)) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">AI Rewrite Suggestions</h3><p className="text-sm text-neutral-500">Review both versions before accepting an edit. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p>
+                <div className="theme-form-row">
+                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => { stopAI(); setRewriteEngine(value) }} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">{systemStatus.local_ai?.model || 'Configured AI model'}</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + AI validation</option>}</ThemedSelect></label>}
+                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <button onClick={generateLocalEdits} disabled={automatic.busy || proposalLoading || editLoading || loading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Regenerate with selected model'}</button>}
+                </div>
+                {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}{advisoryEdits.map(edit => <div key={edit.id} className="theme-evidence p-3 text-sm space-y-1"><p className="font-medium">Needs human review</p><WordComparison original={edit.original} proposed={edit.proposed} label="Suggestion" /></div>)}</section>}
+              {optimization?.rejectedEdit && (
+                <section className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-5">
+                  <h3 className="font-medium">Rejected example edit</h3>
+                  <WordComparison original={optimization.rejectedEdit.original} proposed={optimization.rejectedEdit.proposed} label="Rejected wording" />
+                  <p className="text-sm">{optimization.rejectedEdit.reason} This wording is excluded from downloads.</p>
+                </section>
+              )}
+              {aiReviewStale && <p role="status" className="text-sm text-neutral-600">The earlier AI review used the original wording. Reanalysis uses baseline checks.</p>}
+              <WritingTips key={`tips-${sessionKey}`} headers={authHeaders} />
+              {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
+        </div>
+      </div>
+    </div>
+  </dialog>
   const pendingRevision = reviewedRevision && (
     template !== reviewedRevision.template ||
     acceptedEdits.length !== reviewedRevision.acceptedEdits.length ||
@@ -621,11 +758,6 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       <WorkspaceHeader items={tabs} activeSection={activeTab} onNavigate={navigate} onClear={clearSession} />
       <main id="workspace-main" tabIndex={-1} className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
         {loading && <RequestProgress label={transfer || 'Analyzing résumé…'} onCancel={() => { cancelPending(); discardFile(); setLoading(false); setNotice('Stopped waiting. Your inputs are available in Analyze. Server processing may still finish.') }} />}
-        {(automatic.progress || (activeTab === 'results' && !!(optimization?.proposals?.length || advisoryEdits.length))) && <div className="mb-6 space-y-3">
-          {automatic.progress}
-          {activeTab === 'results' && !!(optimization?.proposals?.length || advisoryEdits.length) &&
-            <button type="button" className="theme-secondary text-sm" onClick={() => navigate('optimize', true)}>Review suggested edits</button>}
-        </div>}
         {proposalLoading && <RequestProgress skeleton={false}
           label={'Checking rewrite suggestions. You can continue editing or export.'}
           onCancel={() => { stopAI(); setNotice('Stopped waiting for AI. Server processing may still finish. Request it again to retry.') }} />}
@@ -767,7 +899,12 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
             {!loading && !inputReview && analysis && (<>
               <ResultsOverview key={sessionKey} data={detailedResults ?? {}} score={analysis.atsScore}
                 job={analyzedJob} reviewed={optimizedResume} proposals={optimization?.proposals ?? []}
-                onEdit={openEditor}
+                onEdit={openEditor} preview={() => navigate('optimize', true)}
+                editing={editing} showFindings={closeEditor} showEdits={() => showEdits(draftPending ? 'manual' : firstEdit)}
+                edits={<>
+                  {automatic.progress && <div className="mb-4">{automatic.progress}</div>}
+                  {editWorkspace}
+                </>}
                 guide={guided && <SampleGuide step="results" dismiss={() => setGuideDismissed(true)} />}
                 progress={<>
                   {aiReviewStale && <p role="status" className="mb-3 text-sm">The earlier review used a different revision. Analyze again for fresh feedback.</p>}
@@ -787,7 +924,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
                     </details>
                   ))}
                   {!detailedResults.requirements.items.length && <p className="text-sm text-neutral-600">No qualifications recognized by the current rules.</p>}
-                  <button onClick={() => navigate('optimize')} className="metallic-button rounded-md bg-neutral-900 px-5 py-3 text-sm font-medium text-white">Review edits and export</button>
+                  <button onClick={() => navigate('optimize')} className="metallic-button rounded-md bg-neutral-900 px-5 py-3 text-sm font-medium text-white">Preview résumé</button>
                 </section>
                   )}
               {(analysis.skillGaps?.length??0)>0 && (<div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5 space-y-3"><div className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><AlertCircle className="w-4 h-4" />Skill Gaps ({analysis.skillGaps.length})</div><div className="flex flex-wrap gap-2">{analysis.skillGaps.map((s,i)=><span key={i} className="theme-chip bg-neutral-50 border border-neutral-200 text-neutral-900 text-xs px-3 py-1.5 rounded-md font-medium">{s}</span>)}</div></div>)}
@@ -883,77 +1020,22 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
         {visited.has('optimize') && <div hidden={activeTab !== 'optimize'}>
           <div className="theme-workspace-content space-y-6">
             {loading ? null : !optimizedResume ? (<div className="flex flex-col items-center justify-center py-32 gap-4 text-center"><div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center"><Sparkles className="w-9 h-9 text-neutral-300" /></div><p className="font-semibold text-neutral-500 text-lg">No clean resume yet</p><p className="text-neutral-500 text-sm">Run an analysis to prepare a clean copy of your resume</p><button onClick={() => navigate('input')} className="metallic-button mt-2 px-6 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-700 transition-colors">Go to Analyze</button></div>) : (<>
-              <h2 className="theme-section-title text-xl font-medium text-neutral-900">Clean Resume</h2>
-              {guided && <SampleGuide step={customEdits.length ? 'export' : 'edit'} dismiss={() => setGuideDismissed(true)} />}
-              {reviewedRevision && <RevisionComparison source={reviewedRevision.resume} reviewed={optimizedResume}
-                edits={optimization?.applied_edits ?? []} disabled={editLoading || loading}
-                order={reviewedRevision.template === 'original' ? 'Original section order' : optimization?.templates?.find(item => item.id === reviewedRevision.template)?.label ?? reviewedRevision.template}
-                onUndo={edit => previewEdits(customEdits.filter(item => item.line !== edit.line),
-                  reviewedRevision.acceptedEdits.filter(id => id !== edit.id), reviewedRevision.template, reviewedRevision.proposalToken)} />}
-              {(customEdits.length > 0 || (reviewedRevision?.acceptedEdits.length ?? 0) > 0 || reviewedRevision?.template !== 'original') && <button className="theme-secondary border border-neutral-200 rounded-md px-4 py-2 text-sm disabled:opacity-40" disabled={editLoading || loading} onClick={() => previewEdits([], [], 'original')}>Undo all accepted changes</button>}
-
-              <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
-                <h3 id="review-proposals" className="font-medium scroll-mt-28">Review Proposed Changes</h3>
-                {automatic.busy && <p role="status" className="text-sm text-neutral-600">AI is still checking your résumé. New suggestions will appear here.</p>}
-                {!!optimization?.proposals?.length && <p className="text-sm text-neutral-600">Select the changes you want, then apply them to update your résumé. Unchecked lines stay as written.</p>}
-                <label className="theme-form-field text-sm flex flex-wrap items-center gap-3">Section order
-                  <ThemedSelect aria-label="Section order" disabled={editLoading || loading} value={template}
-                    onValueChange={value => { setTemplate(value) }} className="theme-field border border-neutral-200 p-2 rounded-md">
-                    {optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-                  </ThemedSelect>
-                </label>
-                {optimization?.proposals?.length ? optimization.proposals.map(edit => {
-                  const hasTyped = customEdits.some(item => item.line === edit.line)
-                  const selected = acceptedEdits.includes(edit.id)
-                  return <div key={edit.id} className="border-t border-neutral-100 pt-4 space-y-3">
-                    <label className="flex items-start gap-3 text-sm">
-                      <input type="checkbox" disabled={editLoading || loading || hasTyped} checked={selected}
-                        onChange={e => {
-                          const otherLines = acceptedEdits.filter(id => optimization.proposals?.find(item => item.id === id)?.line !== edit.line)
-                          setAcceptedEdits(e.target.checked ? [...otherLines, edit.id] : otherLines)
-                        }} />
-                      <span>{edit.reason} · line {edit.line}</span>
-                    </label>
-                    <WordComparison original={edit.original} proposed={edit.proposed} />
-                    {hasTyped ? <p className="text-sm">Undo the typed edit on this line before selecting a suggestion.</p>
-                      : edit.validation?.scope && <p className="text-xs text-neutral-600">{edit.validation.scope}</p>}
-                  </div>
-                }) : <p className="text-sm text-neutral-600">{automatic.busy ? 'No suggestions ready yet.' : advisoryEdits.length ? 'The suggestions below need your review before use.' : 'No wording changes passed the checks. You can still write your own edit below.'}</p>}
-                <button disabled={editLoading || loading} onClick={() => previewEdits()} className="metallic-button bg-black text-white text-sm px-5 py-3 rounded-md disabled:opacity-40">{editLoading ? 'Applying...' : 'Apply selected changes & reanalyze'}</button>
-              </section>
-
-              {(proposalNote || advisoryEdits.length > 0 || (!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment)) && <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-3"><h3 className="font-medium">AI Rewrite Suggestions</h3><p className="text-sm text-neutral-500">Review both versions before accepting an edit. <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy and AI</Link></p>
-                <div className="theme-form-row">
-                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <label className="theme-form-field text-xs text-neutral-600">Proposal model<ThemedSelect aria-label="Proposal model" value={systemStatus?.capabilities?.t5_rewrite_experiment ? rewriteEngine : 'gemma'} onValueChange={value => { stopAI(); setRewriteEngine(value) }} className="theme-field block border border-neutral-200 p-2 rounded mt-1"><option value="gemma">{systemStatus.local_ai?.model || 'Configured AI model'}</option>{systemStatus?.capabilities?.t5_rewrite_experiment && <option value="t5">Experimental T5 + AI validation</option>}</ThemedSelect></label>}
-                  {!publicDeployment && systemStatus?.capabilities?.t5_rewrite_experiment && <button onClick={generateLocalEdits} disabled={automatic.busy || proposalLoading || editLoading || loading || !systemStatus?.local_ai?.available} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{proposalLoading ? 'Generating and checking facts…' : 'Regenerate with selected model'}</button>}
-                </div>
-                {proposalNote && <p role="status" className="text-sm text-neutral-600">{proposalNote}</p>}{advisoryEdits.map(edit => <div key={edit.id} className="theme-evidence p-3 text-sm space-y-1"><p className="font-medium">Needs human review</p><WordComparison original={edit.original} proposed={edit.proposed} label="Suggestion" /></div>)}</section>}
-              {optimization?.sourceResume && <ClaimEditor ref={editor} guided={guided && !customEdits.length} key={`claim-${sessionKey}`} resume={optimization.sourceResume} job={analyzedJob} headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading} onDraftChange={invalidateFeedback} onAccept={acceptTypedEdit} />}
-              {optimization?.rejectedEdit && (
-                <section className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-5">
-                  <h3 className="font-medium">Rejected example edit</h3>
-                  <WordComparison original={optimization.rejectedEdit.original} proposed={optimization.rejectedEdit.proposed} label="Rejected wording" />
-                  <p className="text-sm">{optimization.rejectedEdit.reason} This wording is excluded from downloads.</p>
-                </section>
-              )}
-              {aiReviewStale && <p role="status" className="text-sm text-neutral-600">The earlier AI review used the original wording. Reanalysis uses baseline checks.</p>}
-              <WritingTips key={`tips-${sessionKey}`} headers={authHeaders} />
-              {comparison && <p role="status" className="text-sm text-neutral-600">Measured skill coverage: {comparison.before ?? 'N/A'} → {comparison.after ?? 'N/A'}; change: {comparison.delta ?? 'N/A'} points. Wording improvements can have zero score change.</p>}
+              <button className="text-sm" onClick={() => navigate('results')}>← Back to Results</button>
+              <h2 className="theme-section-title text-3xl font-semibold">Your résumé</h2>
               {reviewedRevision && <PdfStudio revision={reviewedRevision} endpoint="/api/export-reviewed"
                 headers={() => ({ ...authHeaders, ...privacy.headers() })} disabled={editLoading || loading}
                 appearance={appearance} onChange={setAppearance} pending={!!pendingRevision || draftPending}
-                editId={draftPending ? 'typed-proposal' : 'review-proposals'}>
-                <button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button><button onClick={() => window.print()} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Print</button>
+                active={activeTab === 'optimize'} text={optimizedResume}
+                onEdit={() => showEdits(draftPending ? 'manual' : 'batch')}
+                order={<>                <label className="theme-form-field text-sm flex flex-wrap items-center gap-3">Section order
+                  <ThemedSelect aria-label="Section order" disabled={editLoading || loading || draftPending || !!pendingRevision} value={template}
+                    onValueChange={value => { void previewEdits(customEdits, acceptedEdits, value) }} className="theme-field border border-neutral-200 p-2 rounded-md">
+                    {optimization?.templates?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  </ThemedSelect>
+                </label>
+</>}>
+                <button onClick={() => downloadBlob(new Blob([optimizedResume], { type: 'text/plain;charset=utf-8' }), 'careerlens-resume.txt')} className="theme-secondary border border-neutral-200 text-sm px-4 py-3 rounded-md">Download text</button>
               </PdfStudio>}
-              <p className="text-sm text-neutral-500">{optimization?.note}</p>
-              <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 font-mono"><div className="w-2 h-2 rounded-full bg-neutral-900" />Reviewed résumé</div>
-                  <span className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">Text</span>
-                </div>
-                <pre className="theme-inset whitespace-pre-wrap break-words text-sm text-neutral-700 font-mono leading-relaxed bg-neutral-50 rounded-md p-5 border border-neutral-100">{optimizedResume}</pre>
-              </div>
-              <div className="theme-panel bg-white border border-neutral-200 rounded-lg p-5"><h3 className="font-semibold text-sm mb-3">Applied Formatting Changes</h3>{optimization?.changes.length ? optimization.changes.map((change, i) => <p key={i} className="text-sm text-neutral-600">{change}</p>) : <p className="text-sm text-neutral-500">Your input already uses clean spacing and bullet markers.</p>}</div>
             </>)}
           </div>
         </div>}

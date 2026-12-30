@@ -187,3 +187,5 @@ Record optional live AI separately. Keep the timed workflow usable with no API k
 Use a dated [report](../reports/README.md) with one result per check, environment, revision, expected and observed outcomes, failures, owner and retest. Record disabled optional features with their reason. Keep credentials, user documents, raw logs and restricted URLs out of Git. Update the [register](tasks.md) and [handoff](active/TASK.md). Track protected deployment, public availability and competition submission separately.
 
 Edit visibility verified locally. Include the suggested edits shortcut, draft preservation and empty suggestions state in the hosted walkthrough.
+
+[Task 10C](../reports/2026-12-30-results-resume.md) · Implemented and verified locally. Recheck Results editing, customization, print and exports on the host before recording the walkthrough.

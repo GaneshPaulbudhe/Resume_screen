@@ -2,6 +2,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Results and Resume](2026-12-30-results-resume.md) | Desktop and mobile editing, PDF print preparation and exports |
 | [Automatic AI](2026-12-30-automatic-ai.md) | Docker, provider routing, fallback, exports and [privacy experiment](2026-12-30-privacy-experiment.md) |
 | [Task 10](2026-12-30-task10.md) | Local restricted HTTPS, CPU inference, privacy, capacity and remaining launch gates |
 | [Task 9](2026-12-29-task9.md) | Responsive Results, local rehearsal and [pending usability study](task9-study.md) |

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
-import { ArrowLeft, Download, LayoutTemplate, RotateCcw } from 'lucide-react'
+import { Printer, ChevronDown, Download, LayoutTemplate, RotateCcw } from 'lucide-react'
 import { usePrivateRequests, isCancelled } from '@/lib/use-private-requests'
 import { ThemedSelect } from './ui/themed-select'
 import { PdfPreview } from './pdf-preview'
@@ -32,7 +32,10 @@ type Props = {
   headers: () => Record<string, string>
   disabled: boolean
   pending: boolean
-  editId: string
+  active?: boolean
+  onEdit: () => void
+  order: ReactNode
+  text: string
   appearance: Appearance
   onChange: (next: Appearance) => void
   children?: ReactNode
@@ -84,10 +87,12 @@ function WordDownload({ revision, appearance, endpoint, headers, disabled }: Pic
   </>
 }
 
-export function PdfStudio({ revision, endpoint, headers, disabled, pending, editId, appearance, onChange, children, downloadLabel = 'Download as PDF' }: Props) {
+export function PdfStudio({ revision, endpoint, headers, disabled, pending, active = true, onEdit, order, text, appearance, onChange, children, downloadLabel = 'Download as PDF' }: Props) {
   const [open, setOpen] = useState(false)
   const [desktop, setDesktop] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
+  const printPdf = useRef<() => Promise<void>>(null)
+  const [printing, setPrinting] = useState(false)
+  const [printError, setPrintError] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const [output, setOutput] = useState<{revision: object; appearance: Appearance; file?: Blob; error?: string; busy?: boolean}>()
   const { blob, cancel, version } = usePrivateRequests()
@@ -98,13 +103,7 @@ export function PdfStudio({ revision, endpoint, headers, disabled, pending, edit
   useLayoutEffect(() => { getHeaders.current = headers })
   useEffect(() => {
     const query = matchMedia('(min-width: 800px)')
-    const update = () => {
-      setDesktop(query.matches)
-      if (query.matches) {
-        dialog.current?.close()
-        setFullscreen(false)
-      }
-    }
+    const update = () => setDesktop(query.matches)
     update()
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
@@ -113,6 +112,10 @@ export function PdfStudio({ revision, endpoint, headers, disabled, pending, edit
   useLayoutEffect(() => {
     if (output && (!current || (disabled && output.busy))) setOutput(undefined)
   }, [output, current, disabled])
+  useLayoutEffect(() => {
+    if (!desktop && open && active) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [desktop, open, active])
   useLayoutEffect(() => cancel, [revision, appearance, disabled, cancel])
 
   const prepare = useCallback(async (download: boolean) => {
@@ -134,11 +137,19 @@ export function PdfStudio({ revision, endpoint, headers, disabled, pending, edit
   }, [appearance, revision, blob, endpoint, version])
 
   useEffect(() => {
-    if (!open || (!desktop && !fullscreen) || current || disabled) return
+    if (!active || current || disabled) return
     const timer = setTimeout(() => void prepare(false), 250)
     return () => clearTimeout(timer)
-  }, [open, desktop, fullscreen, current, disabled, prepare])
+  }, [active, current, disabled, prepare])
 
+  const pdf = current?.file
+  const print = async () => {
+    setPrinting(true)
+    setPrintError(false)
+    try { await printPdf.current?.() }
+    catch { setPrintError(true) }
+    finally { setPrinting(false) }
+  }
   const download = <button className="metallic-button inline-flex items-center gap-2 px-5 py-3 text-sm disabled:opacity-50"
     disabled={disabled || current?.busy} onClick={() => current?.file ? save(current.file) : void prepare(true)}>
     <Download size={16} />{downloadLabel}
@@ -146,20 +157,12 @@ export function PdfStudio({ revision, endpoint, headers, disabled, pending, edit
   const status = current?.error ? <div role="alert" className="p-4 space-y-3">
     <p>{selection.name} PDF unavailable. {current.error}</p>
     <button className="theme-secondary px-4 py-2" disabled={disabled} onClick={() => void prepare(false)}>Retry preview</button>
-  </div> : <p role="status" className="p-4">{disabled ? 'Waiting for the reviewed revision…' : 'Preparing reviewed PDF…'}</p>
-  const preview = <div className={styles.preview}>{current?.file ? <PdfPreview file={current.file} /> : status}</div>
-  return <section aria-label="Résumé appearance" className={styles.studio}>
-    {pending && <p role="status" className="mb-3">Preview and downloads use the last reviewed version. <a className="underline" href={'#' + editId}>Review and apply pending changes</a> to include them.</p>}
-    <div className="flex flex-wrap items-center gap-3">
-      <button className="theme-secondary inline-flex items-center gap-2 px-4 py-3" aria-expanded={open}
-        onClick={() => setOpen(!open)}><LayoutTemplate size={16} />Choose template</button>
-      <span className="mr-auto">{selection.name}</span>
-      {children}
-      <WordDownload {...{ revision, appearance, endpoint, headers, disabled }} />
-      {download}
-    </div>
-    {open && <div className={styles.layout}>
-      <div className={styles.controls}>
+  </div> : <p role="status" className="p-4 min-h-80 motion-safe:animate-pulse">{disabled ? 'Waiting for the reviewed revision…' : 'Preparing reviewed PDF…'}</p>
+  const preview = <div className={styles.preview}>{current?.file ? <PdfPreview ref={printPdf} file={current.file} /> : status}</div>
+  const controls = <div className={styles.controls}>
+        <div className="flex items-center justify-between"><h3 className="text-xl font-medium">Customize</h3>
+          <button className="theme-secondary" onClick={() => { setOpen(false); dialog.current?.close() }}>Done</button>
+        </div>
         <fieldset>
           <legend className="font-semibold mb-3">Résumé template</legend>
           <div className={styles.grid}>
@@ -180,14 +183,35 @@ export function PdfStudio({ revision, endpoint, headers, disabled, pending, edit
           </ThemedSelect>
         </div>)}
         <button className="flex items-center gap-2 underline underline-offset-4 py-2" onClick={() => onChange(defaults(pdfStyle))}><RotateCcw size={14} />Reset appearance</button>
-        {!desktop && <button className="theme-secondary py-3" onClick={() => { dialog.current?.showModal(); setFullscreen(true) }}>Open preview</button>}
+        {order}
       </div>
-      {desktop ? preview : <dialog className={styles.dialog} aria-label="PDF preview" ref={dialog} onClose={() => setFullscreen(false)}>
-        <button className="flex items-center gap-2 p-3" onClick={() => dialog.current?.close()}><ArrowLeft size={16} />Back to templates</button>
-        {fullscreen && preview}
-        <div className="p-3 text-center">{download}</div>
-      </dialog>}
-    </div>}
-    {(!open || (!desktop && !fullscreen)) && (current?.busy || current?.error) && status}
+  return <section aria-label="Résumé appearance" className={styles.studio}>
+    {pending && <p role="status" className="mb-3">Only applied changes appear here. <button className="underline" onClick={onEdit}>Review pending edits</button></p>}
+    <div className={styles.actions}>
+      <button className="theme-secondary" aria-expanded={open}
+        onClick={() => setOpen(!open)}><LayoutTemplate size={16} />Customize</button>
+      <button className="theme-secondary" disabled={disabled || !pdf || printing} onClick={print}><Printer size={16}/>{printing ? 'Preparing…' : 'Print'}</button>
+      <details className={styles.formats} onKeyDown={e => {
+        if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus() }
+      }} onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
+        <summary className="theme-secondary cursor-pointer">More formats <ChevronDown size={15}/></summary>
+        <div className="theme-panel grid gap-3 p-3">
+          <WordDownload {...{ revision, appearance, endpoint, headers, disabled }} />
+          {children ?? <button className="theme-secondary" disabled={disabled} onClick={() => save(new Blob([text], {type:'text/plain;charset=utf-8'}),'txt')}>Download text</button>}
+        </div>
+      </details>
+      {download}
+    </div>
+    <div className={open && desktop ? styles.layout : 'mt-5'}>
+      {desktop && open && controls}
+      {preview}
+    </div>
+    {!desktop && <dialog className={styles.dialog} aria-label="Customize résumé" ref={dialog} onClose={() => setOpen(false)}>
+      {open && controls}
+    </dialog>}
+    <details className="mt-5"><summary className="cursor-pointer py-3">View plain text</summary>
+      <pre className="theme-inset whitespace-pre-wrap break-words p-4">{text}</pre>
+    </details>
+    {printError && <p role="alert">Could not print the preview. Download the PDF and print it from your PDF viewer.</p>}
   </section>
 }

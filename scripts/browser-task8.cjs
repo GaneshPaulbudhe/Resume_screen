@@ -49,9 +49,12 @@ async function journey(page, guest) {
     await page.getByRole('navigation').getByRole('button',{name,exact:true}).click()
   }
   async function save(name, label = downloadName) {
+    const menu = page.locator('details').filter({has:page.locator('summary').filter({hasText:'More formats'})}).last()
+    if (label !== downloadName && !await button(label).isVisible()) await menu.locator('summary').first().click()
     const [file] = await Promise.all([page.waitForEvent('download'), button(label).click()])
     const dest = prefix + name
     await file.saveAs(dest)
+    if (await menu.evaluate(e=>e.open)) await menu.locator('summary').first().click()
     const bytes = fs.readFileSync(dest)
     if (name.endsWith('.pdf')) {
       const {getDocument} = await import('pdfjs-dist/legacy/build/pdf.mjs')
@@ -70,7 +73,7 @@ async function journey(page, guest) {
           assert(text.trim(),'blank PDF page')
           content.push(text)
         }
-        const reviewed = await compare.locator('details strong').last().evaluate(e => e.nextSibling.textContent)
+        const reviewed = await page.locator('section[aria-label="Résumé appearance"] pre').textContent()
         const normalize = text => text.replace(/\s/g,'')
         assert.equal(normalize(content.join('')),normalize(reviewed))
       } finally { await task.destroy() }
@@ -104,21 +107,27 @@ async function journey(page, guest) {
   async function responsive(width) {
     if (!zoom) await page.setViewportSize({width,height:900})
     const mobile = zoom || width < 800
-    await button('Open preview').waitFor({state:mobile ? 'visible' : 'hidden'})
+    if (!await radio('Classic').isVisible()) await button('Customize').click()
     await radio('Classic').scrollIntoViewIfNeeded()
     await snap(width+'-gallery')
-    if (mobile) await button('Open preview').click()
+    if (mobile) await button('Done').click()
     await rendered()
     await canvas.scrollIntoViewIfNeeded()
     await snap(width+'-preview')
     if (mobile) {
       await button('Zoom in').click()
       await snap(width+'-enlarged')
-      await button('Back to templates').click()
-      await page.waitForFunction(() => document.activeElement?.textContent.includes('Open preview'))
+      await button('Zoom out').click()
     }
   }
   try {
+    if (process.argv.includes('--fallback')) await page.route('**/pdf.worker*.mjs', route => route.abort())
+    await page.addInitScript(() => {
+      window.print = () => {
+        const sheets = [...document.querySelectorAll('canvas')]
+        window.top.printedPages = sheets.filter(c => c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v<200)).length
+      }
+    })
     await page.goto(new URL(guest ? '/guest' : '/',url).href)
     if (zoom) {
       const ctx = page.context()
@@ -145,24 +154,34 @@ async function journey(page, guest) {
     await acceptBaseline()
     if (zoom) await snap('results')
     if (!guest) {
-      await tab('Resume')
+      await button('Edits').click()
+      await page.locator('.edit-option').filter({hasText:'Edit manually'}).click()
     }
     await page.getByRole('textbox',{name:/proposed wording/i}).fill('- Supported SQL reporting for 4 internal teams.')
     await button('Check this edit').click()
     await button(guest ? 'Accept edit and reanalyze' : 'Accept typed edit & reanalyze').click()
     await compare.locator('ins').first().waitFor()
-    assert.equal(exports.length,0)
+    if (!guest) {
+      if (await button('← Back to Results').isVisible()) await button('← Back to Results').click()
+      await tab('Resume')
+    }
+    if (guest) await button('Preview résumé').click()
+    if (!process.argv.includes('--fallback')) await rendered()
     const direct = await save('classic.pdf')
     assert.equal(direct.subarray(0,5).toString(),'%PDF-')
     assert.equal(exports.at(-1).pdfStyle || 'classic','classic')
+    if (!process.argv.includes('--fallback')) {
+      await button('Print').click()
+      await page.waitForFunction(() => window.printedPages > 0)
+      assert(await page.evaluate(() => window.printedPages === Number(document.querySelector('canvas[aria-label^="Page "]').ariaLabel.split(' ').pop())))
+    }
     const word = await save('classic.docx', 'Download Word (.docx)')
     assert.equal(word.subarray(0,4).toString(),'PK\x03\x04')
     assert.equal(exports.at(-1).exportFormat,'docx')
     const text = !guest && await save('before.txt','Download text')
     const before = posts.length
     if (process.argv.includes('--fallback')) {
-      await page.route('**/pdf.worker*.mjs', route => route.abort())
-      await button('Choose template').click()
+      await button('Customize').click()
       await page.getByText(/couldn’t display the preview/).waitFor()
       assert(direct.equals(await save('fallback.pdf')))
       assert.equal(exports.length,2)
@@ -179,12 +198,13 @@ async function journey(page, guest) {
         await page.getByRole('heading',{name:'Experience evidence'}).waitFor()
         await tab('Resume')
       }
-      await button('Choose template').click()
+      if (guest) await button('Preview résumé').click()
+      await button('Customize').click()
       assert(await radio('Classic').isChecked())
       console.log(prefix,'viewer failure, direct download and reset passed')
       return
     }
-    await button('Choose template').click()
+    await button('Customize').click()
     await radio('Classic').waitFor()
     assert(await radio('Classic').isChecked())
     if (zoom) {
@@ -196,6 +216,7 @@ async function journey(page, guest) {
     for (const width of [1440,1024,768,390,320]) await responsive(width)
     await page.setViewportSize({width:1440,height:900})
     await rendered()
+    if (!await radio('Classic').isVisible()) await button('Customize').click()
     if (guest) {
       await button('Next page').click()
       await page.locator('canvas[aria-label^="Page 2 of "]').waitFor()
@@ -268,28 +289,27 @@ async function journey(page, guest) {
       await generated(() => choose('Accent colour','Ink'),'professional')
       await tab('Results')
       await tab('Resume')
-      if (!await radio('Professional').isVisible()) await button('Choose template').click()
+      if (!await radio('Professional').isVisible()) await button('Customize').click()
       assert(await radio('Professional').isChecked())
       assert.equal(await combo('Accent colour').innerText(),'Ink')
       assert(text.equals(await save('after.txt','Download text')))
     }
     assert.deepEqual(posts.slice(before),[],'appearance changes triggered unrelated requests')
-    assert((await compare.innerText()).includes('1 accepted edit'))
-    await choose(guest ? 'Section template' : 'Section order','Engineering')
-    if (!guest) {
-      await page.getByRole('link',{name:'Review and apply pending changes'}).waitFor()
-      assert(text.equals(await save('pending.txt','Download text')))
-      await button('Apply selected changes & reanalyze').click()
-    }
-    await compare.getByText(/1 accepted edit · Engineering/).waitFor()
+    await generated(() => choose(guest ? 'Section template' : 'Section order','Engineering'), guest ? 'compact' : 'professional')
+    await rendered()
     await save('reordered.pdf')
     assert.equal(exports.at(-1).template,'engineering')
+    await button('← Back to Results').click()
+    await compare.getByText(/1 accepted edit · Engineering/).waitFor()
     await button(guest ? 'Undo all accepted edits' : 'Undo all accepted changes').click()
     await compare.getByText(/0 accepted edits/).waitFor()
+    if (guest) await button('Preview résumé').click()
+    else await tab('Resume')
+    await rendered()
     await save('undone.pdf')
     assert.equal(exports.at(-1).template,'original')
     await button('Clear session').click()
-    await button('Choose template').waitFor({state:'hidden'})
+    await button('Customize').waitFor({state:'hidden'})
     assert.equal(await page.locator('canvas').count(),0)
     assert.deepEqual(errors,[])
     console.log(prefix, 'passed', exports.length, 'export attempts')

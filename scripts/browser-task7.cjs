@@ -53,6 +53,7 @@ async function journey(browser, width) {
     await dialog.waitFor()
     for (const box of await dialog.getByRole('checkbox').all()) await press(box)
     await press('Continue to analysis')
+    await press('Use evidence only')
     await page.getByRole('heading',{name:'Experience evidence'}).waitFor()
     await check('results')
     await pause()
@@ -93,7 +94,9 @@ async function journey(browser, width) {
       await press(lists.last().locator('summary'))
       await check('graphs')
     }
-    await tab('Resume')
+    await tab('Results')
+    await press('Edits')
+    await press(page.locator('.edit-option').filter({hasText:'Edit manually'}))
     await pause()
     await press('Try an exaggerated claim')
     await press('Check this edit')
@@ -112,8 +115,10 @@ async function journey(browser, width) {
     if (!keyboard) await region.scrollIntoViewIfNeeded()
     await check('reviewed')
     await pause()
+    if (width < 900) await press('← Back to Results')
+    await tab('Resume')
     if (record) {
-      await press('Choose template')
+      await press('Customize')
       for (const name of ['Classic','Modern','Professional','Compact']) {
         assert(await page.getByRole('radio',{name:new RegExp('^'+name)}).isVisible())
       }
@@ -131,9 +136,16 @@ async function journey(browser, width) {
       await pause()
       return
     }
+    await tab('Results')
+    if (width < 900) {
+      await press('Edits')
+      await press(page.locator('.edit-option').filter({hasText:'Applied changes'}))
+    }
     await press('Undo this typed edit')
+    await press(page.locator('.edit-option').filter({hasText:'Edit manually'}))
     await button('Try an exaggerated claim').waitFor()
-    await press('Dismiss walkthrough')
+    await press(page.locator('.edit-workspace').getByRole('button',{name:'Dismiss walkthrough'}))
+    if (width < 900) await press('← Back to Results')
     await tab('Analyze')
     assert(!await page.getByRole('complementary',{name:'Sample walkthrough'}).isVisible())
     assert.deepEqual(errors,[])

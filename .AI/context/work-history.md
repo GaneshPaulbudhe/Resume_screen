@@ -294,3 +294,5 @@ Implemented evidence-first review and rewriting with confirmation, sample-only G
 Task 10 follow-up. Moved suggestions ahead of manual editing and kept automatic suggestions running during draft changes. Added desktop and mobile checks in scripts/browser-edit-visibility.cjs.
 
 Task 10 follow-up. Both career role searches now use an explicit grid gap. Verified the rebuilt frontend on desktop and mobile. See the [local report](../reports/2026-12-30-automatic-ai.md).
+
+[Task 10C](../reports/2026-12-30-results-resume.md) · Moved content editing to Results and made Resume preview-first. Added print and navigation regression checks.

@@ -28,7 +28,7 @@ class Rewrite(StrictModel):
 
 
 class RewriteBatch(StrictModel):
-    edits: list[Rewrite] = Field(max_length=6)
+    edits: list[Rewrite] = Field(max_length=4)
 
 
 class Verdict(StrictModel):
@@ -38,7 +38,7 @@ class Verdict(StrictModel):
 
 
 class VerdictBatch(StrictModel):
-    verdicts: list[Verdict] = Field(max_length=6)
+    verdicts: list[Verdict] = Field(max_length=4)
 
 
 def _hash(text):

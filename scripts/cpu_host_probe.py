@@ -41,6 +41,7 @@ def run(operation, demo=False, port=3018):
                     print('reviewers', len(data['reviewers']), 'findings', findings,
                           'alignment', len(data['alignment']), flush=True)
                     assert len(data['reviewers']) == 3 and findings > 0
+                    assert len(data['alignment']) <= 4
                 else:
                     print('generated', data['generated_proposal_count'], 'constrained',
                           data['constrained_proposal_count'], 'advisory', len(data['advisory']), flush=True)

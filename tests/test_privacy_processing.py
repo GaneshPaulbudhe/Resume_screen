@@ -1,4 +1,5 @@
 """Upload cleanup and interrupted-body checks with fictional inputs only."""
+import asyncio
 import os
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi import HTTPException, UploadFile
 import main
+from integrations.consent import Receipt
 from integrations.request_guard import RequestGuard
 from ml import guest_workspace
 
@@ -14,10 +16,10 @@ class UploadPrivacyTests(unittest.IsolatedAsyncioTestCase):
     async def test_permission_checked_before_body_and_again_before_dispatch(self):
         scope = {'type': 'http', 'path': '/api/workspace/extract', 'method': 'POST',
                  'headers': [], 'client': ('127.0.0.1', 1)}
-        for checks, reads in [([False], 0), ([True, False], 1)]:
+        for checks, reads in [([None], 0), ([Receipt('test', float('inf')), None], 1)]:
             with self.subTest(checks=checks), \
                     patch.dict(os.environ, {'CAREERLENS_PUBLIC': 'true', 'API_AUTH_TOKEN': ''}), \
-                    patch('integrations.request_guard.consent.valid', side_effect=checks):
+                    patch('integrations.request_guard.consent.active_receipt', side_effect=checks):
                 app, send = AsyncMock(), AsyncMock()
                 receive = AsyncMock(return_value={'type': 'http.request', 'body': b'fictional PDF'})
                 await RequestGuard(app)(scope, receive, send)
@@ -58,14 +60,32 @@ class UploadPrivacyTests(unittest.IsolatedAsyncioTestCase):
                                         {'type': 'http.disconnect'}])
         scope = {'type': 'http', 'path': '/api/workspace/extract', 'method': 'POST', 'headers': [], 'client': ('127.0.0.1', 1)}
         with patch.dict(os.environ, {'CAREERLENS_PUBLIC': 'true', 'API_AUTH_TOKEN': ''}), \
-                patch('integrations.request_guard.consent.valid', return_value=True):
+                patch('integrations.request_guard.consent.active_receipt', return_value=Receipt('test', float('inf'))):
             await guard(scope, receive, AsyncMock())
         self.assertEqual(receive.await_count, 2)
         app.assert_not_awaited()
         # Every interrupted request released its admission slot.
         for _ in range(4):
-            self.assertTrue(guard.slots.acquire(blocking=False))
-        self.assertFalse(guard.slots.acquire(blocking=False))
+            self.assertTrue(await guard._admit(False))
+        self.assertFalse(await guard._admit(False))
+
+    async def test_burst_queue_bounded_and_cancel_safe(self):
+        guard = RequestGuard(AsyncMock())
+        for _ in range(4):
+            self.assertTrue(await guard._admit(False))
+        waiting = [asyncio.create_task(guard._admit(True)) for _ in range(4)]
+        await asyncio.sleep(0)
+        self.assertEqual(guard.waiting, 4)
+        self.assertFalse(await guard._admit(True))
+        self.assertFalse(await guard._admit(False))
+        waiting[0].cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await waiting[0]
+        guard.slots.release()
+        self.assertTrue(await waiting[1])
+        self.assertEqual(await asyncio.gather(*waiting[2:]), [False, False])
+        self.assertEqual(guard.waiting, 0)
+        self.assertTrue(guard.slots.locked())
 
 
 if __name__ == '__main__':

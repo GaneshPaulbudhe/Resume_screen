@@ -1,6 +1,6 @@
 # CareerLens task register
 
-**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md)** · Partial. Local preflight only. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
 
 ## Sequential queue
 
@@ -38,17 +38,17 @@ See [local verification](../reports/2026-12-29-task9.md) and the [pending study 
 
 ### [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md)
 
-Review [outstanding work from Tasks 1–7](TASK-10-plan.md#outstanding-work-from-tasks-17) and check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decision) first. Run T10-01 through T10-10 on protected staging, then complete the [final video and README](TASK-10-plan.md#final-video-and-readme-before-release) before release. Run T10-11 only after separate authorization and publication.
+Active for [local preflight](../reports/2026-12-30-task10.md). T9-08 is carried into T10-00A. Review [outstanding work from Tasks 1–7](TASK-10-plan.md#outstanding-work-from-tasks-17) and check [zero-cost hosting prerequisites](TASK-10-plan.md#zero-cost-hosting-decision) first. Run T10-01 through T10-10 on protected staging, then complete the [final video and README](TASK-10-plan.md#final-video-and-readme-before-release) before release. Run T10-11 only after separate authorization and publication.
 
 | ID | Priority | Work | Status | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | T10-00 | P0 | Zero-cost hosting preflight | Partial | [Local experiments](../reports/2026-12-28-cloud-feasibility.md) only. Verify native Arm timing, full public parity, isolation, uptime and actual zero cost on approved staging. |
 | T10-00A | P0 | Entry and validation | Partial | Confirm eligibility and demo evidence. Independent validation remains blocked for general accuracy claims. |
 | T10-00B | P0 | Legal and operator readiness | Blocked | Resolve contact, naming, permissions, policies, licences and provider review before public access. |
-| T10-00C | P0 | Regression and host suitability | Partial | Complete T4-10 on the pinned build and confirm T6-08 within ₹0. |
+| T10-00C | P0 | Regression and host suitability | Partial | [Local suite and UI follow-ups](../reports/2026-12-30-automatic-ai.md) passed. Repeat T4-10 on the pinned host build and confirm T6-08 within ₹0. |
 | T10-00D | P0 | Devices and accessibility | Partial | Complete T7-06 and T7-07 with physical touch and screen-reader evidence. |
 | T10-01 | P0 | Host and access boundaries | Planned | Confirm the intended build from a second network, valid TLS, restricted staging access, correct public routes and denial of private routes. |
-| T10-02 | P0 | Consent and AI routing | Planned | Confirm no premature transmission, body-only searches, no real document route to Gemini, correct denial and recovery, and working consent withdrawal. |
+| T10-02 | P0 | Consent and AI routing | Partial | [Automatic review and fallback verified locally](../reports/2026-12-30-automatic-ai.md). Repeat on protected host and check processor eligibility and retention. |
 | T10-03 | P0 | Data handling on the host | Planned | Document evidence at every layer. Flag inaccessible layers as unverified. Confirm no sensitive payloads or credentials in logs or shared caches and cleanup within the agreed limits. |
 | T10-04 | P0 | End-to-end regression | Planned | No cross-session results, resurrected data or lost reviewed revisions. Confirm OCR, rejection of hosted PDF passwords and recovery from upload or AI failure. |
 | T10-05 | P0 | Feature and export parity | Planned | Compare counts, quotes and actions with the pinned fixtures. Confirm graph notes only accompany results and all four downloaded PDFs match their previews and approved text. |

@@ -1,0 +1,1098 @@
+{
+  "version": 1,
+  "origin": "Gemini 3.5 Flash-Lite fictional task phrases, curated transformation pairs",
+  "patterns": [
+    {
+      "id": "software-01",
+      "domain": "software",
+      "source": "Provided support for code review implementation",
+      "target": "Supported code review implementation",
+      "approved": true
+    },
+    {
+      "id": "software-02",
+      "domain": "software",
+      "source": "Provided assistance with bug tracking resolution",
+      "target": "Assisted with bug tracking resolution",
+      "approved": true
+    },
+    {
+      "id": "software-03",
+      "domain": "software",
+      "source": "Was involved in feature branch creation",
+      "target": "Participated in feature branch creation",
+      "approved": false
+    },
+    {
+      "id": "software-04",
+      "domain": "software",
+      "source": "Contributed to the preparation of test coverage expansion",
+      "target": "Helped prepare test coverage expansion",
+      "approved": false
+    },
+    {
+      "id": "software-05",
+      "domain": "software",
+      "source": "Was a contributor to system architecture design",
+      "target": "Contributed to system architecture design",
+      "approved": true
+    },
+    {
+      "id": "software-06",
+      "domain": "software",
+      "source": "Was part of the team working on database schema migration",
+      "target": "Worked with the team on database schema migration",
+      "approved": false
+    },
+    {
+      "id": "software-07",
+      "domain": "software",
+      "source": "Provided support for api endpoint creation",
+      "target": "Supported api endpoint creation",
+      "approved": true
+    },
+    {
+      "id": "software-08",
+      "domain": "software",
+      "source": "Provided assistance with version control management",
+      "target": "Assisted with version control management",
+      "approved": true
+    },
+    {
+      "id": "software-09",
+      "domain": "software",
+      "source": "Was involved in software release deployment",
+      "target": "Participated in software release deployment",
+      "approved": false
+    },
+    {
+      "id": "software-10",
+      "domain": "software",
+      "source": "Contributed to the preparation of technical documentation writing",
+      "target": "Helped prepare technical documentation writing",
+      "approved": false
+    },
+    {
+      "id": "software-11",
+      "domain": "software",
+      "source": "Was a contributor to unit test creation",
+      "target": "Contributed to unit test creation",
+      "approved": true
+    },
+    {
+      "id": "software-12",
+      "domain": "software",
+      "source": "Was part of the team working on build pipeline configuration",
+      "target": "Worked with the team on build pipeline configuration",
+      "approved": false
+    },
+    {
+      "id": "software-13",
+      "domain": "software",
+      "source": "Provided support for legacy system refactoring",
+      "target": "Supported legacy system refactoring",
+      "approved": true
+    },
+    {
+      "id": "data-01",
+      "domain": "data",
+      "source": "Provided support for database query optimization",
+      "target": "Supported database query optimization",
+      "approved": true
+    },
+    {
+      "id": "data-02",
+      "domain": "data",
+      "source": "Provided assistance with pipeline error logging",
+      "target": "Assisted with pipeline error logging",
+      "approved": true
+    },
+    {
+      "id": "data-03",
+      "domain": "data",
+      "source": "Was involved in data cleansing execution",
+      "target": "Participated in data cleansing execution",
+      "approved": false
+    },
+    {
+      "id": "data-04",
+      "domain": "data",
+      "source": "Contributed to the preparation of dashboard metric creation",
+      "target": "Helped prepare dashboard metric creation",
+      "approved": false
+    },
+    {
+      "id": "data-05",
+      "domain": "data",
+      "source": "Was a contributor to schema design documentation",
+      "target": "Contributed to schema design documentation",
+      "approved": true
+    },
+    {
+      "id": "data-06",
+      "domain": "data",
+      "source": "Was part of the team working on warehouse storage allocation",
+      "target": "Worked with the team on warehouse storage allocation",
+      "approved": false
+    },
+    {
+      "id": "data-07",
+      "domain": "data",
+      "source": "Provided support for etl process monitoring",
+      "target": "Supported etl process monitoring",
+      "approved": true
+    },
+    {
+      "id": "data-08",
+      "domain": "data",
+      "source": "Provided assistance with table index creation",
+      "target": "Assisted with table index creation",
+      "approved": true
+    },
+    {
+      "id": "data-09",
+      "domain": "data",
+      "source": "Was involved in query execution profiling",
+      "target": "Participated in query execution profiling",
+      "approved": false
+    },
+    {
+      "id": "data-10",
+      "domain": "data",
+      "source": "Contributed to the preparation of format conversion scripts",
+      "target": "Helped prepare format conversion scripts",
+      "approved": false
+    },
+    {
+      "id": "data-11",
+      "domain": "data",
+      "source": "Was a contributor to record backup creation",
+      "target": "Contributed to record backup creation",
+      "approved": true
+    },
+    {
+      "id": "data-12",
+      "domain": "data",
+      "source": "Was part of the team working on catalog update logging",
+      "target": "Worked with the team on catalog update logging",
+      "approved": false
+    },
+    {
+      "id": "data-13",
+      "domain": "data",
+      "source": "Provided support for source ingestion mapping",
+      "target": "Supported source ingestion mapping",
+      "approved": true
+    },
+    {
+      "id": "AI-01",
+      "domain": "AI",
+      "source": "Provided support for model training execution",
+      "target": "Supported model training execution",
+      "approved": true
+    },
+    {
+      "id": "AI-02",
+      "domain": "AI",
+      "source": "Provided assistance with dataset annotation labeling",
+      "target": "Assisted with dataset annotation labeling",
+      "approved": true
+    },
+    {
+      "id": "AI-03",
+      "domain": "AI",
+      "source": "Was involved in weight parameter adjustment",
+      "target": "Participated in weight parameter adjustment",
+      "approved": false
+    },
+    {
+      "id": "AI-04",
+      "domain": "AI",
+      "source": "Contributed to the preparation of inference latency profiling",
+      "target": "Helped prepare inference latency profiling",
+      "approved": false
+    },
+    {
+      "id": "AI-05",
+      "domain": "AI",
+      "source": "Was a contributor to prompt template design",
+      "target": "Contributed to prompt template design",
+      "approved": true
+    },
+    {
+      "id": "AI-06",
+      "domain": "AI",
+      "source": "Was part of the team working on tensor shape verification",
+      "target": "Worked with the team on tensor shape verification",
+      "approved": false
+    },
+    {
+      "id": "AI-07",
+      "domain": "AI",
+      "source": "Provided support for embedding vector generation",
+      "target": "Supported embedding vector generation",
+      "approved": true
+    },
+    {
+      "id": "AI-08",
+      "domain": "AI",
+      "source": "Provided assistance with hyperparameter tuning runs",
+      "target": "Assisted with hyperparameter tuning runs",
+      "approved": true
+    },
+    {
+      "id": "AI-09",
+      "domain": "AI",
+      "source": "Was involved in dataset split creation",
+      "target": "Participated in dataset split creation",
+      "approved": false
+    },
+    {
+      "id": "AI-10",
+      "domain": "AI",
+      "source": "Contributed to the preparation of loss function monitoring",
+      "target": "Helped prepare loss function monitoring",
+      "approved": false
+    },
+    {
+      "id": "AI-11",
+      "domain": "AI",
+      "source": "Was a contributor to tokenization script execution",
+      "target": "Contributed to tokenization script execution",
+      "approved": true
+    },
+    {
+      "id": "AI-12",
+      "domain": "AI",
+      "source": "Was part of the team working on checkpoint state saving",
+      "target": "Worked with the team on checkpoint state saving",
+      "approved": false
+    },
+    {
+      "id": "AI-13",
+      "domain": "AI",
+      "source": "Provided support for corpus cleaning scripts",
+      "target": "Supported corpus cleaning scripts",
+      "approved": true
+    },
+    {
+      "id": "cloud-01",
+      "domain": "cloud",
+      "source": "Provided support for server instance provisioning",
+      "target": "Supported server instance provisioning",
+      "approved": true
+    },
+    {
+      "id": "cloud-02",
+      "domain": "cloud",
+      "source": "Provided assistance with network route configuration",
+      "target": "Assisted with network route configuration",
+      "approved": true
+    },
+    {
+      "id": "cloud-03",
+      "domain": "cloud",
+      "source": "Was involved in storage bucket creation",
+      "target": "Participated in storage bucket creation",
+      "approved": false
+    },
+    {
+      "id": "cloud-04",
+      "domain": "cloud",
+      "source": "Contributed to the preparation of container image deployment",
+      "target": "Helped prepare container image deployment",
+      "approved": false
+    },
+    {
+      "id": "cloud-05",
+      "domain": "cloud",
+      "source": "Was a contributor to cluster node scaling",
+      "target": "Contributed to cluster node scaling",
+      "approved": true
+    },
+    {
+      "id": "cloud-06",
+      "domain": "cloud",
+      "source": "Was part of the team working on load balancer setup",
+      "target": "Worked with the team on load balancer setup",
+      "approved": false
+    },
+    {
+      "id": "cloud-07",
+      "domain": "cloud",
+      "source": "Provided support for firewall rule application",
+      "target": "Supported firewall rule application",
+      "approved": true
+    },
+    {
+      "id": "cloud-08",
+      "domain": "cloud",
+      "source": "Provided assistance with dns record mapping",
+      "target": "Assisted with dns record mapping",
+      "approved": true
+    },
+    {
+      "id": "cloud-09",
+      "domain": "cloud",
+      "source": "Was involved in resource tag allocation",
+      "target": "Participated in resource tag allocation",
+      "approved": false
+    },
+    {
+      "id": "cloud-10",
+      "domain": "cloud",
+      "source": "Contributed to the preparation of access policy definition",
+      "target": "Helped prepare access policy definition",
+      "approved": false
+    },
+    {
+      "id": "cloud-11",
+      "domain": "cloud",
+      "source": "Was a contributor to virtual machine creation",
+      "target": "Contributed to virtual machine creation",
+      "approved": true
+    },
+    {
+      "id": "cloud-12",
+      "domain": "cloud",
+      "source": "Was part of the team working on backup schedule setup",
+      "target": "Worked with the team on backup schedule setup",
+      "approved": false
+    },
+    {
+      "id": "cloud-13",
+      "domain": "cloud",
+      "source": "Provided support for service mesh routing",
+      "target": "Supported service mesh routing",
+      "approved": true
+    },
+    {
+      "id": "security-01",
+      "domain": "security",
+      "source": "Provided support for vulnerability scan execution",
+      "target": "Supported vulnerability scan execution",
+      "approved": true
+    },
+    {
+      "id": "security-02",
+      "domain": "security",
+      "source": "Provided assistance with access control audit",
+      "target": "Assisted with access control audit",
+      "approved": true
+    },
+    {
+      "id": "security-03",
+      "domain": "security",
+      "source": "Was involved in incident response logging",
+      "target": "Participated in incident response logging",
+      "approved": false
+    },
+    {
+      "id": "security-04",
+      "domain": "security",
+      "source": "Contributed to the preparation of firewall log review",
+      "target": "Helped prepare firewall log review",
+      "approved": false
+    },
+    {
+      "id": "security-05",
+      "domain": "security",
+      "source": "Was a contributor to credential rotation scheduling",
+      "target": "Contributed to credential rotation scheduling",
+      "approved": true
+    },
+    {
+      "id": "security-06",
+      "domain": "security",
+      "source": "Was part of the team working on certificate renewal tracking",
+      "target": "Worked with the team on certificate renewal tracking",
+      "approved": false
+    },
+    {
+      "id": "security-07",
+      "domain": "security",
+      "source": "Provided support for threat intelligence gathering",
+      "target": "Supported threat intelligence gathering",
+      "approved": true
+    },
+    {
+      "id": "security-08",
+      "domain": "security",
+      "source": "Provided assistance with patch management verification",
+      "target": "Assisted with patch management verification",
+      "approved": true
+    },
+    {
+      "id": "security-09",
+      "domain": "security",
+      "source": "Was involved in security policy drafting",
+      "target": "Participated in security policy drafting",
+      "approved": false
+    },
+    {
+      "id": "security-10",
+      "domain": "security",
+      "source": "Contributed to the preparation of log retention monitoring",
+      "target": "Helped prepare log retention monitoring",
+      "approved": false
+    },
+    {
+      "id": "security-11",
+      "domain": "security",
+      "source": "Was a contributor to permission review process",
+      "target": "Contributed to permission review process",
+      "approved": true
+    },
+    {
+      "id": "security-12",
+      "domain": "security",
+      "source": "Was part of the team working on endpoint agent deployment",
+      "target": "Worked with the team on endpoint agent deployment",
+      "approved": false
+    },
+    {
+      "id": "security-13",
+      "domain": "security",
+      "source": "Provided support for compliance checklist review",
+      "target": "Supported compliance checklist review",
+      "approved": true
+    },
+    {
+      "id": "finance-01",
+      "domain": "finance",
+      "source": "Provided support for ledger entry reconciliation",
+      "target": "Supported ledger entry reconciliation",
+      "approved": true
+    },
+    {
+      "id": "finance-02",
+      "domain": "finance",
+      "source": "Provided assistance with expense report verification",
+      "target": "Assisted with expense report verification",
+      "approved": true
+    },
+    {
+      "id": "finance-03",
+      "domain": "finance",
+      "source": "Was involved in invoice processing workflow",
+      "target": "Participated in invoice processing workflow",
+      "approved": false
+    },
+    {
+      "id": "finance-04",
+      "domain": "finance",
+      "source": "Contributed to the preparation of budget variance tracking",
+      "target": "Helped prepare budget variance tracking",
+      "approved": false
+    },
+    {
+      "id": "finance-05",
+      "domain": "finance",
+      "source": "Was a contributor to payroll record review",
+      "target": "Contributed to payroll record review",
+      "approved": true
+    },
+    {
+      "id": "finance-06",
+      "domain": "finance",
+      "source": "Was part of the team working on tax document preparation",
+      "target": "Worked with the team on tax document preparation",
+      "approved": false
+    },
+    {
+      "id": "finance-07",
+      "domain": "finance",
+      "source": "Provided support for asset depreciation logging",
+      "target": "Supported asset depreciation logging",
+      "approved": true
+    },
+    {
+      "id": "finance-08",
+      "domain": "finance",
+      "source": "Provided assistance with audit trail creation",
+      "target": "Assisted with audit trail creation",
+      "approved": true
+    },
+    {
+      "id": "finance-09",
+      "domain": "finance",
+      "source": "Was involved in cash flow tracking",
+      "target": "Participated in cash flow tracking",
+      "approved": false
+    },
+    {
+      "id": "finance-10",
+      "domain": "finance",
+      "source": "Contributed to the preparation of financial model updates",
+      "target": "Helped prepare financial model updates",
+      "approved": false
+    },
+    {
+      "id": "finance-11",
+      "domain": "finance",
+      "source": "Was a contributor to account reconciliation checks",
+      "target": "Contributed to account reconciliation checks",
+      "approved": true
+    },
+    {
+      "id": "finance-12",
+      "domain": "finance",
+      "source": "Was part of the team working on cost center allocation",
+      "target": "Worked with the team on cost center allocation",
+      "approved": false
+    },
+    {
+      "id": "finance-13",
+      "domain": "finance",
+      "source": "Provided support for revenue report compilation",
+      "target": "Supported revenue report compilation",
+      "approved": true
+    },
+    {
+      "id": "marketing-01",
+      "domain": "marketing",
+      "source": "Provided support for campaign asset creation",
+      "target": "Supported campaign asset creation",
+      "approved": true
+    },
+    {
+      "id": "marketing-02",
+      "domain": "marketing",
+      "source": "Provided assistance with audience segment definition",
+      "target": "Assisted with audience segment definition",
+      "approved": true
+    },
+    {
+      "id": "marketing-03",
+      "domain": "marketing",
+      "source": "Was involved in social media scheduling",
+      "target": "Participated in social media scheduling",
+      "approved": false
+    },
+    {
+      "id": "marketing-04",
+      "domain": "marketing",
+      "source": "Contributed to the preparation of copywriting draft revision",
+      "target": "Helped prepare copywriting draft revision",
+      "approved": false
+    },
+    {
+      "id": "marketing-05",
+      "domain": "marketing",
+      "source": "Was a contributor to content calendar planning",
+      "target": "Contributed to content calendar planning",
+      "approved": true
+    },
+    {
+      "id": "marketing-06",
+      "domain": "marketing",
+      "source": "Was part of the team working on email blast setup",
+      "target": "Worked with the team on email blast setup",
+      "approved": false
+    },
+    {
+      "id": "marketing-07",
+      "domain": "marketing",
+      "source": "Provided support for keyword research compilation",
+      "target": "Supported keyword research compilation",
+      "approved": true
+    },
+    {
+      "id": "marketing-08",
+      "domain": "marketing",
+      "source": "Provided assistance with landing page layout",
+      "target": "Assisted with landing page layout",
+      "approved": true
+    },
+    {
+      "id": "marketing-09",
+      "domain": "marketing",
+      "source": "Was involved in brand guideline review",
+      "target": "Participated in brand guideline review",
+      "approved": false
+    },
+    {
+      "id": "marketing-10",
+      "domain": "marketing",
+      "source": "Contributed to the preparation of press release drafting",
+      "target": "Helped prepare press release drafting",
+      "approved": false
+    },
+    {
+      "id": "marketing-11",
+      "domain": "marketing",
+      "source": "Was a contributor to lead generation tracking",
+      "target": "Contributed to lead generation tracking",
+      "approved": true
+    },
+    {
+      "id": "marketing-12",
+      "domain": "marketing",
+      "source": "Was part of the team working on market trend research",
+      "target": "Worked with the team on market trend research",
+      "approved": false
+    },
+    {
+      "id": "marketing-13",
+      "domain": "marketing",
+      "source": "Provided support for creative brief review",
+      "target": "Supported creative brief review",
+      "approved": true
+    },
+    {
+      "id": "operations-01",
+      "domain": "operations",
+      "source": "Provided support for inventory level tracking",
+      "target": "Supported inventory level tracking",
+      "approved": true
+    },
+    {
+      "id": "operations-02",
+      "domain": "operations",
+      "source": "Provided assistance with supply chain coordination",
+      "target": "Assisted with supply chain coordination",
+      "approved": true
+    },
+    {
+      "id": "operations-03",
+      "domain": "operations",
+      "source": "Was involved in facility maintenance scheduling",
+      "target": "Participated in facility maintenance scheduling",
+      "approved": false
+    },
+    {
+      "id": "operations-04",
+      "domain": "operations",
+      "source": "Contributed to the preparation of shipping log reconciliation",
+      "target": "Helped prepare shipping log reconciliation",
+      "approved": false
+    },
+    {
+      "id": "operations-05",
+      "domain": "operations",
+      "source": "Was a contributor to vendor contract review",
+      "target": "Contributed to vendor contract review",
+      "approved": true
+    },
+    {
+      "id": "operations-06",
+      "domain": "operations",
+      "source": "Was part of the team working on equipment calibration logging",
+      "target": "Worked with the team on equipment calibration logging",
+      "approved": false
+    },
+    {
+      "id": "operations-07",
+      "domain": "operations",
+      "source": "Provided support for procurement request processing",
+      "target": "Supported procurement request processing",
+      "approved": true
+    },
+    {
+      "id": "operations-08",
+      "domain": "operations",
+      "source": "Provided assistance with warehouse space allocation",
+      "target": "Assisted with warehouse space allocation",
+      "approved": true
+    },
+    {
+      "id": "operations-09",
+      "domain": "operations",
+      "source": "Was involved in logistics route planning",
+      "target": "Participated in logistics route planning",
+      "approved": false
+    },
+    {
+      "id": "operations-10",
+      "domain": "operations",
+      "source": "Contributed to the preparation of safety protocol review",
+      "target": "Helped prepare safety protocol review",
+      "approved": false
+    },
+    {
+      "id": "operations-11",
+      "domain": "operations",
+      "source": "Was a contributor to shift schedule coordination",
+      "target": "Contributed to shift schedule coordination",
+      "approved": true
+    },
+    {
+      "id": "operations-12",
+      "domain": "operations",
+      "source": "Was part of the team working on asset tracking management",
+      "target": "Worked with the team on asset tracking management",
+      "approved": false
+    },
+    {
+      "id": "operations-13",
+      "domain": "operations",
+      "source": "Provided support for quality control check",
+      "target": "Supported quality control check",
+      "approved": true
+    },
+    {
+      "id": "product-01",
+      "domain": "product",
+      "source": "Provided support for user story creation",
+      "target": "Supported user story creation",
+      "approved": true
+    },
+    {
+      "id": "product-02",
+      "domain": "product",
+      "source": "Provided assistance with feature backlog grooming",
+      "target": "Assisted with feature backlog grooming",
+      "approved": true
+    },
+    {
+      "id": "product-03",
+      "domain": "product",
+      "source": "Was involved in wireframe design review",
+      "target": "Participated in wireframe design review",
+      "approved": false
+    },
+    {
+      "id": "product-04",
+      "domain": "product",
+      "source": "Contributed to the preparation of release note drafting",
+      "target": "Helped prepare release note drafting",
+      "approved": false
+    },
+    {
+      "id": "product-05",
+      "domain": "product",
+      "source": "Was a contributor to roadmap timeline updating",
+      "target": "Contributed to roadmap timeline updating",
+      "approved": true
+    },
+    {
+      "id": "product-06",
+      "domain": "product",
+      "source": "Was part of the team working on competitor feature analysis",
+      "target": "Worked with the team on competitor feature analysis",
+      "approved": false
+    },
+    {
+      "id": "product-07",
+      "domain": "product",
+      "source": "Provided support for user feedback compilation",
+      "target": "Supported user feedback compilation",
+      "approved": true
+    },
+    {
+      "id": "product-08",
+      "domain": "product",
+      "source": "Provided assistance with prototype testing sessions",
+      "target": "Assisted with prototype testing sessions",
+      "approved": true
+    },
+    {
+      "id": "product-09",
+      "domain": "product",
+      "source": "Was involved in requirement specification drafting",
+      "target": "Participated in requirement specification drafting",
+      "approved": false
+    },
+    {
+      "id": "product-10",
+      "domain": "product",
+      "source": "Contributed to the preparation of stakeholder interview notes",
+      "target": "Helped prepare stakeholder interview notes",
+      "approved": false
+    },
+    {
+      "id": "product-11",
+      "domain": "product",
+      "source": "Was a contributor to launch checklist review",
+      "target": "Contributed to launch checklist review",
+      "approved": true
+    },
+    {
+      "id": "product-12",
+      "domain": "product",
+      "source": "Was part of the team working on metric tracking definition",
+      "target": "Worked with the team on metric tracking definition",
+      "approved": false
+    },
+    {
+      "id": "product-13",
+      "domain": "product",
+      "source": "Provided support for use case mapping",
+      "target": "Supported use case mapping",
+      "approved": true
+    },
+    {
+      "id": "HR-01",
+      "domain": "HR",
+      "source": "Provided support for candidate resume screening",
+      "target": "Supported candidate resume screening",
+      "approved": true
+    },
+    {
+      "id": "HR-02",
+      "domain": "HR",
+      "source": "Provided assistance with onboarding checklist tracking",
+      "target": "Assisted with onboarding checklist tracking",
+      "approved": true
+    },
+    {
+      "id": "HR-03",
+      "domain": "HR",
+      "source": "Was involved in interview schedule coordination",
+      "target": "Participated in interview schedule coordination",
+      "approved": false
+    },
+    {
+      "id": "HR-04",
+      "domain": "HR",
+      "source": "Contributed to the preparation of benefits enrollment processing",
+      "target": "Helped prepare benefits enrollment processing",
+      "approved": false
+    },
+    {
+      "id": "HR-05",
+      "domain": "HR",
+      "source": "Was a contributor to training session scheduling",
+      "target": "Contributed to training session scheduling",
+      "approved": true
+    },
+    {
+      "id": "HR-06",
+      "domain": "HR",
+      "source": "Was part of the team working on policy handbook updates",
+      "target": "Worked with the team on policy handbook updates",
+      "approved": false
+    },
+    {
+      "id": "HR-07",
+      "domain": "HR",
+      "source": "Provided support for employee record updating",
+      "target": "Supported employee record updating",
+      "approved": true
+    },
+    {
+      "id": "HR-08",
+      "domain": "HR",
+      "source": "Provided assistance with performance review tracking",
+      "target": "Assisted with performance review tracking",
+      "approved": true
+    },
+    {
+      "id": "HR-09",
+      "domain": "HR",
+      "source": "Was involved in exit interview scheduling",
+      "target": "Participated in exit interview scheduling",
+      "approved": false
+    },
+    {
+      "id": "HR-10",
+      "domain": "HR",
+      "source": "Contributed to the preparation of job description drafting",
+      "target": "Helped prepare job description drafting",
+      "approved": false
+    },
+    {
+      "id": "HR-11",
+      "domain": "HR",
+      "source": "Was a contributor to timesheet approval tracking",
+      "target": "Contributed to timesheet approval tracking",
+      "approved": true
+    },
+    {
+      "id": "HR-12",
+      "domain": "HR",
+      "source": "Was part of the team working on orientation packet assembly",
+      "target": "Worked with the team on orientation packet assembly",
+      "approved": false
+    },
+    {
+      "id": "HR-13",
+      "domain": "HR",
+      "source": "Provided support for compliance document filing",
+      "target": "Supported compliance document filing",
+      "approved": true
+    },
+    {
+      "id": "graduate-01",
+      "domain": "graduate",
+      "source": "Provided support for literature review compilation",
+      "target": "Supported literature review compilation",
+      "approved": true
+    },
+    {
+      "id": "graduate-02",
+      "domain": "graduate",
+      "source": "Provided assistance with laboratory equipment setup",
+      "target": "Assisted with laboratory equipment setup",
+      "approved": true
+    },
+    {
+      "id": "graduate-03",
+      "domain": "graduate",
+      "source": "Was involved in thesis chapter drafting",
+      "target": "Participated in thesis chapter drafting",
+      "approved": false
+    },
+    {
+      "id": "graduate-04",
+      "domain": "graduate",
+      "source": "Contributed to the preparation of bibliography citation formatting",
+      "target": "Helped prepare bibliography citation formatting",
+      "approved": false
+    },
+    {
+      "id": "graduate-05",
+      "domain": "graduate",
+      "source": "Was a contributor to research note organization",
+      "target": "Contributed to research note organization",
+      "approved": true
+    },
+    {
+      "id": "graduate-06",
+      "domain": "graduate",
+      "source": "Was part of the team working on seminar presentation prep",
+      "target": "Worked with the team on seminar presentation prep",
+      "approved": false
+    },
+    {
+      "id": "graduate-07",
+      "domain": "graduate",
+      "source": "Provided support for data collection logging",
+      "target": "Supported data collection logging",
+      "approved": true
+    },
+    {
+      "id": "graduate-08",
+      "domain": "graduate",
+      "source": "Provided assistance with survey instrument design",
+      "target": "Assisted with survey instrument design",
+      "approved": true
+    },
+    {
+      "id": "graduate-09",
+      "domain": "graduate",
+      "source": "Was involved in transcript record review",
+      "target": "Participated in transcript record review",
+      "approved": false
+    },
+    {
+      "id": "graduate-10",
+      "domain": "graduate",
+      "source": "Contributed to the preparation of grant proposal drafting",
+      "target": "Helped prepare grant proposal drafting",
+      "approved": false
+    },
+    {
+      "id": "graduate-11",
+      "domain": "graduate",
+      "source": "Was a contributor to lab safety compliance",
+      "target": "Contributed to lab safety compliance",
+      "approved": true
+    },
+    {
+      "id": "graduate-12",
+      "domain": "graduate",
+      "source": "Was part of the team working on experiment log maintenance",
+      "target": "Worked with the team on experiment log maintenance",
+      "approved": false
+    },
+    {
+      "id": "graduate-13",
+      "domain": "graduate",
+      "source": "Provided support for academic paper editing",
+      "target": "Supported academic paper editing",
+      "approved": true
+    },
+    {
+      "id": "general-01",
+      "domain": "general",
+      "source": "Provided support for meeting agenda preparation",
+      "target": "Supported meeting agenda preparation",
+      "approved": true
+    },
+    {
+      "id": "general-02",
+      "domain": "general",
+      "source": "Provided assistance with document formatting revision",
+      "target": "Assisted with document formatting revision",
+      "approved": true
+    },
+    {
+      "id": "general-03",
+      "domain": "general",
+      "source": "Was involved in email correspondence sorting",
+      "target": "Participated in email correspondence sorting",
+      "approved": false
+    },
+    {
+      "id": "general-04",
+      "domain": "general",
+      "source": "Contributed to the preparation of calendar schedule coordination",
+      "target": "Helped prepare calendar schedule coordination",
+      "approved": false
+    },
+    {
+      "id": "general-05",
+      "domain": "general",
+      "source": "Was a contributor to archive file organization",
+      "target": "Contributed to archive file organization",
+      "approved": true
+    },
+    {
+      "id": "general-06",
+      "domain": "general",
+      "source": "Was part of the team working on status report compilation",
+      "target": "Worked with the team on status report compilation",
+      "approved": false
+    },
+    {
+      "id": "general-07",
+      "domain": "general",
+      "source": "Provided support for presentation slide design",
+      "target": "Supported presentation slide design",
+      "approved": true
+    },
+    {
+      "id": "general-08",
+      "domain": "general",
+      "source": "Provided assistance with travel itinerary planning",
+      "target": "Assisted with travel itinerary planning",
+      "approved": true
+    },
+    {
+      "id": "general-09",
+      "domain": "general",
+      "source": "Was involved in inventory audit checking",
+      "target": "Participated in inventory audit checking",
+      "approved": false
+    },
+    {
+      "id": "general-10",
+      "domain": "general",
+      "source": "Contributed to the preparation of phone message routing",
+      "target": "Helped prepare phone message routing",
+      "approved": false
+    },
+    {
+      "id": "general-11",
+      "domain": "general",
+      "source": "Was a contributor to office supply ordering",
+      "target": "Contributed to office supply ordering",
+      "approved": true
+    },
+    {
+      "id": "general-12",
+      "domain": "general",
+      "source": "Was part of the team working on file backup creation",
+      "target": "Worked with the team on file backup creation",
+      "approved": false
+    },
+    {
+      "id": "general-13",
+      "domain": "general",
+      "source": "Provided support for correspondence log maintenance",
+      "target": "Supported correspondence log maintenance",
+      "approved": true
+    }
+  ]
+}

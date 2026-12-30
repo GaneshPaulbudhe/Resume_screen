@@ -1,0 +1,45 @@
+# Optional offline inference for the restricted staging stack only.
+services:
+  backend:
+    environment:
+      CAREERLENS_HOSTED_AI: "true"
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${STAGING_MODEL:?Select a provisioned model explicitly}
+      OLLAMA_NUM_THREAD: "2"
+    networks: [app, inference]
+  ollama:
+    image: ollama/ollama:0.21.1@sha256:cd33c5656285ca365c9c5495fe0240a70aef642088c6427c461fd54b62f80ffb
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MODELS: /cache/models
+      HOME: /tmp
+    user: "10001:10001"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:size=128m,nosuid,nodev"]
+    networks: [inference]
+    volumes:
+      - models:/cache:ro
+    cpus: 2
+    mem_limit: 6g
+    pids_limit: 128
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+    healthcheck:
+      test: ["CMD", "ollama", "show", "${STAGING_MODEL:?Select a provisioned model explicitly}"]
+      interval: 30s
+      timeout: 8s
+      start_period: 15s
+      retries: 3
+networks:
+  inference: {internal: true}
+volumes:
+  models:
+    external: true
+    name: ${STAGING_MODEL_VOLUME:?Specify a preloaded read-only cache}

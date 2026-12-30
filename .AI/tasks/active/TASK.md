@@ -1,7 +1,9 @@
 # Active task handoff
 
-**Current active task · [TASK-9 · Results experience redesign](../TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](../TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-10 · Release readiness and deployment verification](../TASK-10-plan.md)** · Partial. Local preflight only. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
 
-Next is the [uncoached study](../../reports/task9-study.md) with 5–10 first-time users. Leave it pending until participants are available. [Local verification](../../reports/2026-12-29-task9.md) covers both Results layouts and the timed Docker rehearsal. Carry capacity, operator decisions and external checks into Task 10.
+See [evidence and limits](../../reports/2026-12-30-task10.md), [rehearsal instructions](../../../deploy/STAGING.md) and [register](../tasks.md). Keep all tests fictional and restricted. The [automatic AI rehearsal](../../reports/2026-12-30-automatic-ai.md) uses Qwen on port 3010 and permits Gemini only for the fixed fictional demo. No new processors, real documents in external tests or spending.
 
-[Task 8 verification](../../reports/2026-12-29-task8.md) covers PDF and Word downloads in both Docker workspaces. Keep the reviewed PDF separate from section order and retain Classic as the default. Task 10 owns the deployed HTTPS retest, final walkthrough and competition README.
+1. Confirm the invitation, entry dates, eligibility, proof, review window and access rules. Obtain operator contact, branding, data and licence decisions. Arrange the [pending study](../../reports/task9-study.md), physical touch and screen-reader checks.
+2. Pin a clean revision and repeat the suite. Confirm an available zero-cost India Arm allocation and obtain explicit staging approval before provisioning. Test native capacity, model quality, all guest feature differences, retention, recovery, alerts and billing with the laptop off.
+3. Complete protected T10-01 through T10-10. Freeze the walkthrough, produce the animated video and update README. Obtain separate publication and submission approval. T10-11 follows publication.

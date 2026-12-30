@@ -23,6 +23,14 @@ def run(args):
     marker = 'FICTIONAL_PRIVACY_PROBE_' + uuid.uuid4().hex
     session = requests.Session()
     session.trust_env = False
+    if args.staging:
+        from staging_smoke import ROOT, BASE
+        args.url = BASE
+        session.verify = str(ROOT / 'server/ca.crt')
+        session.cert = (str(ROOT / 'client.crt'), str(ROOT / 'client.key'))
+        args.backend, args.frontend, args.model = [
+            'careerlens-mtls10-' + service + '-1' for service in ('backend', 'frontend', 'ollama')
+        ]
     inputs = {'resume': marker + '\nExperience\n- Assisted with SQL reporting for 4 internal teams.\nSkills\nSQL',
               'jobDescription': 'Data analyst\nRequired: SQL reporting.'}
     results = {}
@@ -68,6 +76,8 @@ def run(args):
     logs = {}
     configurations = {}
     services = [args.backend, args.frontend]
+    if args.staging:
+        services.append('careerlens-mtls10-gateway-1')
     if args.ai:
         services.append(args.model)
     for name in services:
@@ -94,7 +104,7 @@ print(json.dumps({'tmp_entries':len(list(root.iterdir())),
     assert results['backend_temporary_storage']['deleted_tmp_open_descriptors'] == 0
     if args.ai:
         # Scope: model volume, GPU kernel cache and temporary files, not host backups.
-        scan = r'for cache in /root/.ollama /root/.nv /tmp; do if [ -d "$cache" ]; then find "$cache" -type f -exec grep -a -l -F "$1" {} \;; fi; done'
+        scan = r'for cache in /root/.ollama /root/.nv /cache/models /tmp; do if [ -d "$cache" ]; then find "$cache" -type f -exec grep -a -l -F "$1" {} \;; fi; done'
         matched = docker('exec', args.model, 'sh', '-c', scan, 'probe', marker)
         assert not matched.strip(), 'Fictional marker found in the AI cache volume'
         results['ai_volume_and_runtime_cache_marker_matches'] = 0
@@ -117,5 +127,6 @@ if __name__ == '__main__':
     parser.add_argument('--backend', default='careerlens-guest-backend-1')
     parser.add_argument('--frontend', default='careerlens-guest-frontend-1')
     parser.add_argument('--model', default='careerlens-testing-ollama-1')
+    parser.add_argument('--staging', action='store_true', help='Use the local mTLS rehearsal stack and check gateway logs too.')
     parser.add_argument('--ai', action='store_true', help='Also run real AI review and rewriting on the fictional marker.')
     print(json.dumps(run(parser.parse_args()), indent=2))

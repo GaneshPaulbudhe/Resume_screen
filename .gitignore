@@ -56,3 +56,9 @@ ml/models/jd_bias/*
 !ml/models/jd_bias/manifest.json
 ml/models/weak_labels/*
 !ml/models/weak_labels/manifest.json
+
+# Private keys and identity bundles
+*.key
+*.pem
+*.p12
+*.pfx

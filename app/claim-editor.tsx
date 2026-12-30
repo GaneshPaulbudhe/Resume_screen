@@ -43,16 +43,17 @@ export default function ClaimEditor({ ref, guided, resume, job, headers, onAccep
     finally { if (version === requests.version.current) setBusy(false) }
   }
   return <section id="claim-editor" tabIndex={-1} className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
-    <h3 className="font-medium">Check Your Own Edit</h3><p className="text-sm text-neutral-500">Compare a typed change with an original bullet. Numbers, responsibility, skills and qualifiers are checked separately. Unfamiliar wording can need review without an established fact change.</p>
+    <h3 className="font-medium">Check Your Own Edit</h3><p className="text-sm text-neutral-500">The draft starts with your original bullet. Edit it below to check numbers, responsibility, skills and qualifiers.</p>
     {bullets.length ? <><label className="theme-form-field block text-sm">Source bullet<ThemedSelect id="claim-source" aria-label="Claim source bullet" value={line} disabled={disabled} onValueChange={value => { reset(); const index = Number(value); setLine(index); setProposed(bullets.find(b => b.line === index)?.original ?? '') }} className="theme-field w-full border border-neutral-200 rounded-md p-3 mt-2">{bullets.map(b => <option key={b.line} value={b.line}>Line {b.line}: {b.original.slice(0, 100)}</option>)}</ThemedSelect></label>
-      <blockquote className="theme-evidence p-3 bg-neutral-50 rounded-md text-sm whitespace-pre-wrap break-words">{bullets.find(b => b.line === line)?.original}</blockquote>
-      <label className="block text-sm">Proposed wording<textarea id="typed-proposal" aria-label="Your proposed wording" value={proposed} maxLength={2000} disabled={disabled} onChange={e => { reset(e.target.value !== bullets.find(b => b.line === line)?.original); setProposed(e.target.value) }} className="theme-field w-full min-h-24 border border-neutral-200 rounded-md p-3 mt-2" /></label>
+      <label className="block text-sm">Your draft<textarea id="typed-proposal" aria-label="Your proposed wording" value={proposed} maxLength={2000} disabled={disabled} onChange={e => { reset(e.target.value !== bullets.find(b => b.line === line)?.original); setProposed(e.target.value) }} className="theme-field w-full min-h-24 border border-neutral-200 rounded-md p-3 mt-2" /></label>
+      {!verdict && proposed !== bullets.find(b => b.line === line)?.original &&
+        <WordComparison original={bullets.find(b => b.line === line)?.original ?? ''} proposed={proposed} label="Your draft" />}
       {guided && bullets.find(b => b.line === line)?.original === editDemo.source && proposed === editDemo.source &&
         <button type="button" disabled={disabled || busy} className="theme-secondary mr-3 px-4 py-3 text-sm" onClick={() => {
           reset(true); setProposed(editDemo.exaggeration)
           document.getElementById('check-edit')?.focus()
         }}>Try an exaggerated claim</button>}
-      <button id="check-edit" onClick={audit} disabled={disabled || busy || !proposed.trim()} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{busy ? 'Checking…' : 'Check this edit'}</button>
+      <button id="check-edit" onClick={audit} disabled={disabled || busy || !proposed.trim() || proposed === bullets.find(b => b.line === line)?.original} className="metallic-button bg-black text-white rounded-md px-4 py-2 text-sm disabled:opacity-40">{busy ? 'Checking…' : 'Check this edit'}</button>
       {verdict && <div role="status" className={`border rounded-md p-4 space-y-3 ${verdict.can_apply ? 'border-green-300 bg-green-50' : verdict.status === 'blocked' ? 'border-red-200 bg-red-50' : 'border-amber-300 bg-amber-50'}`}>
         <h4 className="font-medium">{verdict.can_apply ? 'Supported wording' : verdict.status === 'blocked' ? 'Source facts changed' : 'Needs review'}</h4><p className="text-sm">{verdict.reason}</p>{verdict.changes.map(c => <p key={c.kind} className="text-sm"><strong className="capitalize">{c.kind}</strong>: {c.before.join(', ') || 'absent'} → {c.after.join(', ') || 'absent'}</p>)}<p className="text-xs text-neutral-500">{verdict.limit}</p>
         <WordComparison original={bullets.find(b => b.line === line)?.original ?? ''} proposed={proposed} />

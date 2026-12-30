@@ -27,15 +27,15 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Who processes your information</h2>
-        <p>The CareerLens server runs document analysis and OCR. If available, detailed review and rewriting each ask permission to send résumé and job text to the self-hosted AI service. You can skip both, edit and export. CareerLens keeps uploads out of its model training and Google Gemini requests.</p>
-        <p>{hosted ? 'Google Gemini is disabled on this preview.' : 'When enabled, Gemini receives a fixed writing topic or a built-in fictional example.'} When job feeds are enabled, CareerLens filters listings on the server without sending your search or résumé to the boards. Following external links opens services with their own policies. <Link href="/ai-transparency">Learn how AI works</Link>.</p>
+        <p>The CareerLens server runs document analysis and OCR. One confirmation starts review and rewriting together. For your own documents the self-hosted model receives the full text. The masked preview is an estimate for inspection and can miss identifying details. You can skip both, edit and export. CareerLens keeps uploads out of its model training and Google Gemini requests.</p>
+        <p>When enabled, Gemini receives only a built-in fictional example or a fixed writing topic. Edited documents never go to Google. General writing patterns run on this server. When job feeds are enabled, CareerLens filters listings on the server without sending your search or résumé to the boards. Following external links opens services with their own policies. <Link href="/ai-transparency">Learn how AI works</Link>.</p>
         <p>Hosting and network providers may process connection details, including IP address, request path, timing and device information, and may handle request content where they terminate encrypted connections. Processing locations may include countries outside India. Hosting locations, backup practices and provider retention periods are pending confirmation for the public preview.</p>
       </section>
       <section>
         <h2>Storage and retention</h2>
         <p>Your work stays in the open tab without a saved résumé history. CareerLens keeps documents out of browser cookies and local storage. Clearing or reloading resets the workspace. You control copies you download, print or email.</p>
         <p>The server uses memory for analysis and export. Larger uploads can use temporary files that close after extraction. Server memory, browser memory and AI caches can retain content while resources are released.</p>
-        <p>Operational logs may include times, request paths, statuses, errors and processing durations. The hosted application limits requests using short-lived network counters. Avoid putting personal details in search terms. Support correspondence stays in the receiving mailbox under its own retention settings.</p>
+        <p>Operational logs may include times, request paths, statuses, errors and processing durations. The hosted application limits requests using short-lived network and permission-session counters. Avoid putting personal details in search terms. Support correspondence stays in the receiving mailbox under its own retention settings.</p>
       </section>
       <section>
         <h2>Permission and withdrawal</h2>

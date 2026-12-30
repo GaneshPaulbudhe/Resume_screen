@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ml.pdf_export import create_pdf
 
 
-def run(base):
-    session = requests.Session()
+def run(base, session=None):
+    session = session or requests.Session()
     session.trust_env = False
     start = time.perf_counter()
     source = '- Assisted with patient scheduling for 6 clinics.'

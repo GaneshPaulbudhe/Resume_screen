@@ -1,13 +1,13 @@
 # Context index
 
-**Current active task · [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md)** · Partial. Local preflight only. [Automatic AI rehearsal](../reports/2026-12-30-automatic-ai.md) completed on loopback. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
 
 ## Planned queue
 
 Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
 
-- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Active
-- [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md) · Planned after Task 9, starting with preflight
+- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Implemented locally, study pending
+- [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md) · Active, local preflight
 
 ## Context pages
 

@@ -2,18 +2,21 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 
-type Action = 'renew' | 'process' | 'extract' | 'review' | 'rewrite' | 'demo-review' | 'demo-rewrite'
+export type PrivacySummary = { counts: Record<string, number>; uncertain: boolean; resumePreview: string; jobPreview: string }
+type Action = 'automatic' | 'sample' | 'renew' | 'process' | 'extract' | 'review' | 'rewrite' | 'demo-review' | 'demo-rewrite'
 const notices: Record<Action, { title: string; text: string; label: string }> = {
+  automatic: { title: 'Review and refine your résumé?', text: 'CareerLens will send the full résumé and job description to its self-hosted AI for feedback and wording suggestions. Neither document goes to Google. Check suggestions before applying them.', label: 'Continue with AI' },
+  sample: { title: 'Review the fictional sample?', text: 'Only the built-in fictional résumé and role can go to Google Gemini. If unavailable, CareerLens uses its self-hosted model or existing evidence checks. Your documents and changes stay out of the Google request.', label: 'Continue with AI' },
   renew: { title: 'Renew permission?', text: '', label: 'Renew for 30 minutes' },
   process: { title: 'Process your documents?', text: 'Your résumé and job description will be sent to the CareerLens server to check skills and evidence. PDF uploads may be read with automatic OCR; a PDF password, if supplied, is used for extraction. This step does not send your documents to Google Gemini or request generative AI.', label: 'Continue to analysis' },
   extract: { title: 'Upload this PDF?', text: 'Your PDF and its password, if supplied, will be sent to the CareerLens server to extract text. Scanned pages use automatic OCR. Review the extracted text before analysis. This step does not send your PDF to Google Gemini.', label: 'Upload and extract' },
   review: { title: 'Send documents for AI review?', text: 'Your current résumé and the analyzed job description will be sent to CareerLens’s self-hosted AI service for structure, technical and recruiter feedback. Google Gemini will not receive these documents. AI feedback can be inaccurate; check it against your source.', label: 'Confirm AI review' },
   rewrite: { title: 'Send documents for AI rewriting?', text: 'Your source résumé and the analyzed job description will be sent to CareerLens’s self-hosted AI service for wording suggestions. Google Gemini will not receive these documents. Suggestions do not change your résumé until you review and accept them.', label: 'Confirm AI suggestions' },
-  'demo-review': { title: 'Send the fictional sample to Google?', text: 'Google Gemini will receive only the built-in fictional résumé and job description for a sample AI review. Your uploads and edits are excluded. Google processes this request under its own terms.', label: 'Confirm sample review' },
-  'demo-rewrite': { title: 'Send the fictional sample to Google?', text: 'Google Gemini will receive only the built-in fictional résumé and job description for sample rewrites. Your uploads and edits are excluded. Google processes this request under its own terms.', label: 'Confirm sample rewrites' },
+  'demo-review': { title: 'Send the fictional sample to Google?', text: 'When enabled, Google Gemini can receive only the built-in fictional résumé and job description for a sample AI review. Your uploads and edits are excluded. CareerLens may use its self-hosted model if Gemini is unavailable.', label: 'Confirm sample review' },
+  'demo-rewrite': { title: 'Send the fictional sample to Google?', text: 'When enabled, Google Gemini can receive only the built-in fictional résumé and job description for sample rewrites. Your uploads and edits are excluded. CareerLens may use its self-hosted model if Gemini is unavailable.', label: 'Confirm sample rewrites' },
 }
 
-function Confirmation({ action, decide, hosted, busy, problem }: { action: Action; hosted: boolean; busy: boolean; problem: string; decide: (accepted: boolean) => void }) {
+function Confirmation({ preview, action, decide, hosted, busy, problem }: { preview?: PrivacySummary; action: Action; hosted: boolean; busy: boolean; problem: string; decide: (accepted: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   const notice = notices[action]
@@ -33,7 +36,7 @@ function Confirmation({ action, decide, hosted, busy, problem }: { action: Actio
   return <dialog ref={ref} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
     onKeyDown={event => {
       if (event.key !== 'Tab') return
-      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], input, button:not([disabled])'))
+      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], input, summary, button:not([disabled])'))
       const first = controls[0], last = controls[controls.length - 1]
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
@@ -48,6 +51,13 @@ function Confirmation({ action, decide, hosted, busy, problem }: { action: Actio
           ? 'Upload an unlocked PDF for text extraction and automatic OCR. This permission also covers analysis, editing and export when you request them. Check the text before analysis.'
           : 'Send your résumé and job description to CareerLens for skills and evidence checks. Editing, salary and career tools and PDF export process your inputs when used.') : notice.text}</p>
         {permission && <p>Leave out sensitive details and other people’s personal data. AI review and rewriting require separate confirmation. Clear session withdraws permission for future requests. It expires after 30 minutes.</p>}
+        {preview && <details className="rounded-xl border border-slate-200 p-3">
+          <summary className="cursor-pointer">Privacy preview · {Object.values(preview.counts).reduce((sum, count) => sum + count, 0)} possible identifiers</summary>
+          <p className="my-2">{Object.entries(preview.counts).map(([name,count]) => name + ' (' + count + ')').join(', ')}</p>
+          {preview.uncertain && <p>Some details could not be classified confidently. Check both documents.</p>}
+          <p>Approximate masking for inspection only. Some details may still be visible. {action === 'sample' ? 'The demo uses the original fictional example.' : 'Self-hosted AI sees the original text.'}</p>
+          <div className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap break-words text-xs"><strong>Résumé</strong><p>{preview.resumePreview}</p><strong>Job description</strong><p>{preview.jobPreview}</p></div>
+        </details>}
         <p>CareerLens has no saved document history. Processing uses server memory and may use temporary files; browser and AI memory can persist briefly. Cancel before sending, or clear the session afterward. Clearing cannot recall a request already sent.</p>
       </div>
       <a href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-block text-sm underline">Read Privacy and AI</a>
@@ -57,7 +67,7 @@ function Confirmation({ action, decide, hosted, busy, problem }: { action: Actio
       </div>}
       {problem && <p role="alert" className="text-sm text-red-800">{problem}</p>}
       <div className="flex flex-wrap justify-end gap-3 pt-1">
-        <button type="button" className="theme-secondary px-5 py-3" onClick={() => decide(false)}>Cancel</button>
+        <button type="button" className="theme-secondary px-5 py-3" onClick={() => decide(false)}>{action === 'automatic' || action === 'sample' ? 'Use evidence only' : 'Cancel'}</button>
         <button type="button" disabled={busy || (permission && !(eligible && agreed))} className="metallic-button px-5 py-3 text-sm disabled:opacity-50" onClick={() => decide(true)}>{busy ? 'Confirming…' : notice.label}</button>
       </div>
     </div>
@@ -71,6 +81,7 @@ function revoke(token: string) {
 }
 
 export function usePrivacyConfirmation(hosted = false) {
+  const [preview, setPreview] = useState<PrivacySummary>()
   const [action, setAction] = useState<Action | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
@@ -128,15 +139,17 @@ export function usePrivacyConfirmation(hosted = false) {
     pending.current = null
     setBusy(false)
     setAction(null)
+    setPreview(undefined)
     setProblem('')
     resolve?.(accepted)
   }
   useEffect(() => () => { pending.current?.(false); pending.current = null; revoke(session.current.token) }, [])
-  const confirm = (next: Action) => new Promise<boolean>(resolve => {
+  const confirm = (next: Action, summary?: PrivacySummary) => new Promise<boolean>(resolve => {
     pending.current?.(false)
     pending.current = resolve
     setProblem('')
     setBusy(false)
+    setPreview(summary)
     setAction(next)
   })
   return {
@@ -153,7 +166,7 @@ export function usePrivacyConfirmation(hosted = false) {
       <span className="text-sm">Permission expired. Renew it, then retry your last action.</span>
       <button className="theme-secondary" onClick={() => void confirm('renew')}>Renew permission</button>
       <button className="underline" onClick={() => setExpired(false)}>Dismiss</button>
-    </aside> : action ? <Confirmation key={action} action={action} hosted={hosted} busy={busy} problem={problem} decide={decide} /> : null,
+    </aside> : action ? <Confirmation preview={preview} key={action} action={action} hosted={hosted} busy={busy} problem={problem} decide={decide} /> : null,
   }
 }
 
@@ -162,7 +175,7 @@ export function DocumentPrivacyNotice({ hosted = false }: { hosted?: boolean }) 
     <p className="font-medium text-neutral-800">Before you add your documents</p>
     <p>Analysis and PDF extraction send your documents to this server. Remove details you do not need to share, such as identity numbers, home addresses or sensitive information. Use only documents you are allowed to share.</p>
     {hosted && <p>For adults aged 18 or older. Upload unlocked PDFs only. Remove references, financial or health details and confidential employer information. Try a fictional example instead if unsure.</p>}
-    <p>No saved document history. Optional AI review and rewriting require separate confirmation. <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">How your data is handled and privacy contact</a></p>
+    <p>No saved document history. Review and rewriting start together after AI confirmation. <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">How your data is handled and privacy contact</a></p>
     <nav className="flex flex-wrap gap-x-4 gap-y-2 underline" aria-label="About this service">{[["/terms", "Terms"], ["/ai-transparency", "How AI works"], ["/credits", "Credits"]].map(([url, label]) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}</nav>
   </aside>
 }

@@ -1,5 +1,7 @@
 """Shared Gemini transport for fixed writing topics and the fictional demo."""
+from email.utils import parsedate_to_datetime
 import json
+import math
 import os
 import re
 from threading import Lock
@@ -42,11 +44,22 @@ def generate_demo_json(instruction, data, schema, max_tokens=2800):
         'contents': [{'role': 'user', 'parts': [{'text': json.dumps(data, ensure_ascii=False)}]}],
         'generationConfig': {'maxOutputTokens': max_tokens, 'temperature': 0,
                              'responseMimeType': 'application/json', 'responseJsonSchema': schema},
-    }, 55, response_limit=96_000)
+    }, 15, response_limit=96_000)
     try:
         return json.loads(text)
     except ValueError as exc:
         raise HTTPException(502, 'The AI demo returned invalid output. Please try again.') from exc
+
+
+def _retry_seconds(value):
+    if not isinstance(value, str):
+        return 0
+    if value.isascii() and value.isdecimal() and len(value) <= 9:
+        return int(value)
+    try:
+        return max(0, math.ceil(parsedate_to_datetime(value).timestamp() - time.time()))
+    except (TypeError, ValueError, OverflowError, OSError):
+        return 0
 
 
 def _request_gemini(payload, timeout, response_limit=20_000):
@@ -68,8 +81,10 @@ def _request_gemini(payload, timeout, response_limit=20_000):
                 f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
                 headers={'x-goog-api-key': os.environ['GEMINI_API_KEY'], 'Content-Type': 'application/json'},
                 json=payload, timeout=(5, timeout), allow_redirects=False)
-            if response.status_code == 429:
-                raise HTTPException(429, 'Gemini quota is unavailable. Try again later.')
+            if response.status_code in (429, 503):
+                wait = _retry_seconds(response.headers.get('Retry-After'))
+                headers = {'Retry-After': str(wait)} if wait else {}
+                raise HTTPException(response.status_code, 'Gemini is unavailable. Try again later.', headers=headers)
             if response.status_code != 200 or len(response.content) > response_limit:
                 raise ValueError('Unavailable response')
             data = response.json()

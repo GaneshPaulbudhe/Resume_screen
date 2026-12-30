@@ -10,6 +10,6 @@ export function RequestProgress({ label, onCancel, skeleton = true }: { label: s
     <p role="status" aria-live="polite">{label}</p>
     {slow && <p className="text-sm text-neutral-500">Still working. You can change tabs while this finishes. Stopping the wait may leave processing running on the server.</p>}
     {visible && skeleton && <div className="skeleton-grid" aria-hidden="true">{[0, 1, 2].map(i => <div className="skeleton-card" key={i}><div /><div /><div /></div>)}</div>}
-    {onCancel && <button className="glass-button px-4 py-2" onClick={onCancel}>Stop waiting</button>}
+    {onCancel && <button type="button" className="theme-secondary px-4 py-2 text-sm" onClick={onCancel}>Stop waiting</button>}
   </section>
 }

@@ -22,7 +22,7 @@ export default function AiTransparencyPage() {
       </section>
       <section>
         <h2>Fictional demo and writing tips</h2>
-        <p>Google Gemini is disabled by default. When enabled, the separate demo sends a built-in fictional résumé and job description. General tips use a fixed topic. User documents, edits and free-form text stay out of these requests. Google processes the fixed prompts under its <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.</p>
+        <p>Google Gemini is disabled by default. When enabled, the unchanged sample uses a fixed fictional résumé and job description after confirmation. If Gemini fails, Qwen can take over. Evidence checks and locally applied writing patterns remain available even when both models are offline. General tips use a fixed topic. User documents, edits and free-form text stay out of these requests. Google processes the fixed prompts under its <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.</p>
       </section>
       <section>
         <h2>Career, salary and experimental tools</h2>

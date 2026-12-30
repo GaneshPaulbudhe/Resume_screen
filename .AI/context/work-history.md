@@ -1,5 +1,9 @@
 # Work history
 
+### 30 December 2026 · Task 10 preflight
+
+Activated Task 10 and carried forward the pending Results study. Added a [restricted staging rehearsal](../../deploy/STAGING.md), session quotas, evidence checks and a [verification report](../reports/2026-12-30-task10.md). Mixed OCR concurrency, AI parity, operator decisions and actual hosting remain open.
+
 ### 29 December 2026 · Task 9 Results
 
 Both workspaces now link three summaries to evidence and prioritized edits. Desktop pairs actions with evidence. Mobile expands each action in place. Results uses shared gradient panels. Graphs now shows independent, initially collapsed node lists with counts. [Local tests](../reports/2026-12-29-task9.md) include the Docker rehearsal and capacity limit. The [first-time study](../reports/task9-study.md) remains pending.
@@ -283,3 +287,10 @@ Measured the local production app at `c210cb0` with fictional data and simulated
 - Consolidated all six documents from the top-level docs folder under context references and history. A follow-up check resolved 106 relative Markdown links and section anchors.
 - Recorded the Build with Codex challenge in AGENTS.md and revised the README for reviewers. Preserved API and reproducibility details in the [developer reference](reference/DEVELOPER_REFERENCE.md).
 
+## 2026-12-30 · Task 10 automatic review
+
+Implemented evidence-first review and rewriting with confirmation, sample-only Gemini, Qwen fallback, offline writing patterns and an approximate privacy preview. Updated Docker and added regression checks for fixture isolation and edited documents. [Local evidence and remaining limits](../reports/2026-12-30-automatic-ai.md).
+
+Task 10 follow-up. Moved suggestions ahead of manual editing and kept automatic suggestions running during draft changes. Added desktop and mobile checks in scripts/browser-edit-visibility.cjs.
+
+Task 10 follow-up. Both career role searches now use an explicit grid gap. Verified the rebuilt frontend on desktop and mobile. See the [local report](../reports/2026-12-30-automatic-ai.md).

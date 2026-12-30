@@ -1,6 +1,6 @@
 # TASK-9 · Results experience redesign
 
-**Current active task · Implemented locally, study pending** · Follows [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
+**Implemented locally · Study carried into T10-00A** · Follows [TASK-8](TASK-8-plan.md) · Estimated 4–5 focused development days excluding study recruitment and external acceptance.
 
 Help a first-time user answer three questions in order. How well does my résumé match? What needs attention first? Where can I check or improve it? This task takes over T7-01 and the final study and rehearsal from T7-10 and T7-12.
 
@@ -48,4 +48,4 @@ The design hypothesis is that users can compare summaries more easily on one pag
 
 ## Handoff
 
-Follow [sequential delivery](plan.md#sequential-delivery) and the [task register](tasks.md). Attach dated [evidence](../reports/README.md) for browser checks, user observations and release rehearsal. Record local readiness, the revision awaiting deployment and unresolved launch gates in the [active handoff](active/TASK.md). Activate Task 10 once the candidate is deployed to a protected host. Task 3 clearance and Task 10 staging checks remain required for public access.
+Follow [sequential delivery](plan.md#sequential-delivery) and the [task register](tasks.md). Attach dated [evidence](../reports/README.md) for browser checks, user observations and release rehearsal. Record local readiness, the revision awaiting deployment and unresolved launch gates in the [active handoff](active/TASK.md). Task 10 is active for local preflight. T9-08 remains pending by owner request. Task 3 clearance and Task 10 staging checks remain required for public access.

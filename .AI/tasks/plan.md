@@ -1,14 +1,14 @@
 # CareerLens challenge plan
 
-**Current active task · [TASK-9 · Results experience redesign](TASK-9-plan.md)** · Implemented locally. First-time study pending. Tasks 1–8 are closed for tracking. [Task 10](TASK-10-plan.md#outstanding-work-from-tasks-17) owns outstanding checks and decisions. No deployment approved.
+**Current active task · [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md)** · Partial. Local preflight only. [Automatic AI rehearsal](../reports/2026-12-30-automatic-ai.md) completed on loopback. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
 
 ## Sequential delivery
 
 Work on one numbered task at a time in order from TASK-9 through TASK-10. This order supersedes earlier suggestions to run these work packages concurrently.
 
 - [TASK-8 · Résumé template studio](../reports/2026-12-29-task8.md) · Implemented and verified locally
-- [TASK-9 · Results experience redesign](TASK-9-plan.md) · Active
-- [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md) · Planned after Task 9, starting with preflight
+- [TASK-9 · Results experience redesign](TASK-9-plan.md) · Implemented locally, study pending
+- [TASK-10 · Release readiness and deployment verification](TASK-10-plan.md) · Active, local preflight
   - After the final staging rehearsal, produce the [animated walkthrough and competition README](TASK-10-plan.md#final-video-and-readme-before-release) in that order before release.
 
 - Keep the current task active through coding, handoff, verification and retests. Partial or Blocked work stays with the current task. Record the cause and next action.

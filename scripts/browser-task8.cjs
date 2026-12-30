@@ -15,6 +15,10 @@ async function journey(page, guest) {
   const prefix = dir + (guest ? '/guest-' : '/main-')
   const endpoint = guest ? '/api/workspace/export' : '/api/export-reviewed'
   const isExport = req => new URL(req.url()).pathname === endpoint
+  const acceptBaseline = async () => {
+    const choice = page.getByRole('button',{name:'Use evidence only',exact:true})
+    if (await choice.isVisible()) await choice.click()
+  }
   const button = name => page.getByRole('button', {name, exact:true})
   const radio = name => page.getByRole('radio', {name:new RegExp('^' + name)})
   const combo = name => page.getByRole('combobox', {name, exact:true})
@@ -138,6 +142,7 @@ async function journey(page, guest) {
     for (const box of await dialog.getByRole('checkbox').all()) await box.check()
     await button('Continue to analysis').click()
     await page.getByRole('heading',{name:'Results',exact:true}).waitFor()
+    await acceptBaseline()
     if (zoom) await snap('results')
     if (!guest) {
       await tab('Resume')
@@ -168,6 +173,8 @@ async function journey(page, guest) {
       await dialog.waitFor()
       for (const box of await dialog.getByRole('checkbox').all()) await box.check()
       await button('Continue to analysis').click()
+      await page.getByRole('heading',{name:'Results',exact:true}).waitFor()
+      await acceptBaseline()
       if (!guest) {
         await page.getByRole('heading',{name:'Experience evidence'}).waitFor()
         await tab('Resume')

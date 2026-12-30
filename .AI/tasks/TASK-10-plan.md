@@ -1,6 +1,6 @@
 # TASK-10 · Release readiness and deployment verification
 
-**Planned** · Begin with the outstanding decisions and local checks before provisioning. Use restricted staging for hosted checks. Publication and submission require separate approval.
+**Active · Partial** · [30 December local checks](../reports/2026-12-30-task10.md) and [restricted staging rehearsal](../../deploy/STAGING.md). T9-08 remains pending under T10-00A. Use restricted staging for hosted checks. Publication and submission require separate approval.
 
 This checklist owns all remaining checks from Tasks 1–7, plus the deployed checks from [Task 9](TASK-9-plan.md), UX-07 and CL-15. Local Docker tests are baseline evidence only.
 
@@ -17,7 +17,7 @@ This checklist owns all remaining checks from Tasks 1–7, plus the deployed che
 3. Keep staging access restricted. Where no domain is available, verify a stable free IP and automated [Let's Encrypt IP certificates](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability/). They expire in 160 hours. Rehearse renewal, proxy reload, outage alerts and rollback before relying on them. If the IP changes or renewal fails, suspend sharing until verified again.
 4. Execute T10-01 through T10-10 with the laptop off. Record zero spend independently of trial credits. Require an owner decision if any model change, hosting limit or privacy rule leaves a feature unavailable. Preserve the original deployment profiles.
 
-**Gemini boundary** · [Gemini integration](../../integrations/writing_tips.py) supports fixed tips and [fictional review and rewriting](../../ml/guest_workspace.py) in eligible private configurations. Public mode disables both even with a key. [Google’s terms](https://aistudio.google.com/docs/terms) prohibit personal, sensitive or confidential input on unpaid services and restrict use cases. Preserve this guard. To provide equivalent public actions, evaluate the same fixed topics and fixture through the approved private cloud model with regression tests. Do not enable paid billing, silently switch providers, or send real documents to free Gemini.
+**Automatic AI · Implemented locally.** See [routing, safeguards and verification](../reports/2026-12-30-automatic-ai.md). Original SQL fixture only for Gemini after confirmation, Qwen for other inputs and fallback. Never send uploaded, edited or masked personal documents to free Gemini. Public launch still needs provider eligibility, capacity and consent checks.
 
 **Contingencies if CPU inference fails.** First seek an authorized donated GPU host for the same stack if exact model behavior is required. Only consider a new external processor after operator approval, updated consent, privacy and region review, and a separate test with fictional content.
 
@@ -30,7 +30,9 @@ This checklist owns all remaining checks from Tasks 1–7, plus the deployed che
 
 - [x] Build production Arm64 frontend, OCR backend and optional ML image. Check guest analysis, editing and PDF export on emulated Arm. Check optional libraries import offline.
 - [x] Exercise CPU-only inference through the guest proxy with fictional documents. Gemma 4 E4B timed out on both operations. Qwen3 1.7B with two explicit threads completed the short review and rewrite in 88.51 s and 14.96 s. After an interrupted run, the bundled example took 145.37 s and 16.04 s. Keep the default unchanged.
-- [ ] Resolve the discrepancy between the four requested qualification comparisons and the six returned. Test output bounds, unsupported claims and longer examples. Keep baseline analysis, edits and export usable throughout a slow review. Verify that a failed or interrupted model request can be retried without losing work.
+- [x] Enforce the four-comparison limit in code, validate source quotes, filter contradictory findings and exercise a longer example. No minimum number of supported findings is guaranteed.
+- [x] Rehearse client-certificate access, session quotas, private container networks, log-marker checks and backend rollback locally.
+- [ ] Establish acceptable qualification coverage and quality on the approved model. Test output bounds, unsupported claims and longer examples. Keep baseline analysis, edits and export usable throughout a slow review. Verify that a failed or interrupted model request can be retried without losing work.
 - [ ] Confirm native Arm PDF worker timings. The emulated scanned-page request exceeded 45 seconds. Keep the safety deadline until measured on native hardware. Confirm OCR, all model checkpoints, actual memory under simultaneous load, recovery, retention and output quality.
 - [ ] Obtain owner approval before changing model or provider. Verify the same review personas, supported evidence, factual preservation, career suggestions, undo and reviewed exports. Preserve the existing model configuration separately. Disable public access if parity fails.
 - [ ] Verify the full flow from outside the cloud network with the laptop off and all costs at zero. Keep a separate stage for any Amplify split. It must repeat upload, same-origin consent, model timeout, routing and billing checks.
@@ -183,3 +185,5 @@ Record optional live AI separately. Keep the timed workflow usable with no API k
 ## Handoff
 
 Use a dated [report](../reports/README.md) with one result per check, environment, revision, expected and observed outcomes, failures, owner and retest. Record disabled optional features with their reason. Keep credentials, user documents, raw logs and restricted URLs out of Git. Update the [register](tasks.md) and [handoff](active/TASK.md). Track protected deployment, public availability and competition submission separately.
+
+Edit visibility verified locally. Include the suggested edits shortcut, draft preservation and empty suggestions state in the hosted walkthrough.

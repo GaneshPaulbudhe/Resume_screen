@@ -32,9 +32,9 @@ Start the full guest application in private local staging:
 docker compose -p careerlens-guest -f compose.guest.yml up -d --build --wait
 ```
 
-Open [CareerLens](http://localhost:3010). This uses the same familiar tabbed interface. Its public-mode API allows the retained analysis, graph results, jobs, career and salary workflows and validated exports; local inference is available on the private stack when installed. No account or saved history is created. Inputs travel to the processing server and remain in browser memory while the tab is active; clear or reload starts fresh. The [guest runbook](deploy/GUEST-APP.md) explains controls and deployment limits. Public HTTPS hosting is pending. The earlier simplified layout remains available separately at `/guest`; `/local` is an alias for the full interface and `/review` retains the training-example workspace.
+Open [CareerLens](http://localhost:3010). This uses the same familiar tabbed interface. Its public-mode API allows the retained analysis, graph results, jobs, career and salary workflows and validated exports; local inference is available on the private stack when installed. No account or saved history is created. Inputs travel to the processing server and remain in browser memory while the tab is active; clear or reload starts fresh. The [guest runbook](deploy/GUEST-APP.md) explains controls and deployment limits. The [restricted HTTPS rehearsal](deploy/STAGING.md) runs locally using disposable client certificates. Public HTTPS hosting is pending. The earlier simplified layout remains available separately at `/guest`; `/local` is an alias for the full interface and `/review` retains the training-example workspace.
 
-The guest build disables Gemini and holds external listing imports pending source approval. The [static fallback](deploy/PUBLIC-DEMO.md) remains available separately.
+The default guest build keeps Gemini off and external listing imports paused. In the [judge configuration](deploy/GUEST-APP.md#automatic-review-on-loopback), Analyze shows evidence first. After one AI confirmation it runs review and rewriting in the background. Only the unchanged SQL example can use Gemini. Qwen covers fallback and private documents. Edits always need your approval. The [static fallback](deploy/PUBLIC-DEMO.md) is separate.
 
 ## Run with Docker
 

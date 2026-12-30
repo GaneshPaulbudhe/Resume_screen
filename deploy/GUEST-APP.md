@@ -6,7 +6,7 @@ Set `PRIVACY_CONTACT_NAME` and `PRIVACY_CONTACT_EMAIL` to an approved, monitored
 
 Hosted users must confirm age 18+, permission to share and acceptance of the current notice and terms. The API requires a random 30-minute receipt for document, salary and personalized career operations. The tab and one API process hold this in memory. Clear session requests withdrawal. A restart invalidates all receipts. Review and rewriting have separate dialogs and action headers. These are self-declarations, not identity checks or durable proof of consent. Never log bodies, filenames, query strings or permission and authorization headers.
 
-Keep one API process until the receipt store and quotas are shared across workers. Uvicorn ignores forwarded addresses. The 30/minute socket-peer limit is shared by everyone behind one proxy, with a 120/minute worker ceiling. Apply per-client limits at the trusted ingress and test with multiple clients before publication. The private API must have no other route from the internet. See the [operator runbook](INCIDENT-RESPONSE.md) and [launch review](../.AI/reports/2026-12-27-launch-review.md).
+Keep one API process until the receipt store and quotas are shared across workers. Uvicorn ignores forwarded addresses. The worker allows 120 calls per minute. Each verified permission session gets up to 30 per minute within that ceiling. Anonymous and grant traffic have separate 30/minute socket-peer buckets. See the [restricted HTTPS rehearsal](STAGING.md). Apply per-client limits at the trusted ingress and test with multiple clients before publication. The private API must have no other route from the internet. See the [operator runbook](INCIDENT-RESPONSE.md) and [launch review](../.AI/reports/2026-12-27-launch-review.md).
 
 Hosted PDF uploads require an unlocked copy. Text entry, fictional examples and OCR are available. Job and occupation searches use POST bodies. Hosted external listing imports default off until both feeds are cleared for reuse, display, caching and downstream processing. Only then set `CAREERLENS_JOB_FEEDS_APPROVED=true` on the API and recreate the guest stack. Manual entry stays available.
 
@@ -47,11 +47,11 @@ docker compose -p careerlens-guest -f compose.guest.yml -f compose.hosted-ai.yml
 ```
 
 If the Ollama container is replaced, attach its replacement to the internal network. Use `-f compose.career.yml` when the verified ESCO profile files are provisioned to enable career recommendations in the hosted CPU build. The optional MiniLM, BERT/Snorkel, GAT and GraphSAGE research paths are exercised separately in the private model stack.
-- Per-process bounds are 4 concurrent requests, 6 MB request bodies, a 120-second upload timeout, 120 requests/minute globally and 30 requests/minute per socket peer. The proxy's socket peer is shared by visitors; these are shared abuse bounds, not authenticated identities. Never trust arbitrary `X-Forwarded-For`. Check a trusted ingress limit and document any capacity adjustments before adding replicas.
+- Per-process bounds are 4 concurrent requests, 6 MB request bodies, a 120-second upload timeout, 120 requests/minute globally and 30/minute per valid receipt or shared anonymous or grant bucket. Withdrawal bypasses these quotas and processing slots. Up to four additional authorized analysis, audit or export calls can wait 500 ms before receiving a busy response. Uploads and inference do not enter this queue. Session limits do not establish identity. Never trust arbitrary `X-Forwarded-For`. Check a trusted ingress limit and document any capacity adjustments before adding replicas.
 
 ## Optional AI
 
-The core and self-hosted paths work without a Gemini key. Hosted mode disables Gemini even if private provider variables exist. The guest Compose file omits those variables and the hosted demo points to fictional examples.
+Core checks and self-hosted inference need no Gemini key. The base guest configuration omits external AI credentials. Only the explicit fictional demo overlay below enables a separate Gemini service.
 
 Review [provider terms](https://ai.google.dev/gemini-api/terms), distribution, age, geography and costs before considering any change. The private implementation permits only fixed tips and server-owned fictional examples.
 
@@ -80,3 +80,19 @@ The [label template](../evaluation/claim_review_template.jsonl) is explicitly fi
 ```
 
 The evaluator reports confusion counts by category, unsafe approvals, useful blocks and uncertain useful edits, with the base revision and dirty-worktree status. It does not copy document text into the aggregate output. Reviewer identifiers are required metadata; the tool cannot attest that reviewers are independent. Follow [the evaluation protocol](../.AI/tasks/TASK-10-plan.md#independent-validation) for matching labels and first-time user studies. Synthetic checks cannot close CL-08.
+
+## Automatic review on loopback
+
+Run from the repository root with the ESCO catalogue prepared and a preloaded Ollama volume containing qwen3:1.7b. Use a dedicated ignored file containing only GEMINI_API_KEY, GEMINI_MODEL, GEMINI_ELIGIBILITY_CONFIRMED and GEMINI_FREE_TIER_CONFIRMED. Set confirmations only after checking eligibility. Docker mounts this file read-only in the fixture service. Never include it in an image or commit.
+
+```powershell
+$env:STAGING_MODEL='qwen3:1.7b'
+$env:STAGING_MODEL_VOLUME='careerlens_t10_qwen_single'
+$env:GEMINI_DEMO_ENV=(Resolve-Path tmp/benchmark.env).Path
+$judge = @('-p','careerlens-guest','-f','compose.guest.yml','-f','compose.career.yml','-f','deploy/compose.demo.yml','-f','deploy/compose.gemini.yml','-f','deploy/compose.staging-ai.yml')
+docker compose @judge up -d --build --wait
+```
+
+Open http://127.0.0.1:3010 and choose Explore a sample. Analyze, confirm processing and inspect the masking preview. Continue with AI runs review then wording suggestions. Use evidence only skips both. The preview may miss identifiers. Private processing uses the original text to preserve facts. No edit is applied automatically.
+
+For a no-key rehearsal use an empty dedicated file instead of the credential file and recreate the Gemini service. The SQL example then uses Qwen. If both providers fail the existing evidence and rule-based suggestions remain available. The private Gemma stack is independent. For protected access see [staging](STAGING.md).

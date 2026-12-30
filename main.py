@@ -1,4 +1,4 @@
-"""CareerLens API: rule-based analysis with optional local Gemma review."""
+"""CareerLens API: rule-based analysis with optional self-hosted AI review."""
 
 import asyncio
 import importlib.util
@@ -6,7 +6,7 @@ import logging
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, Request, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.responses import JSONResponse
@@ -22,8 +22,8 @@ from ml.input_suitability import suitability_warning
 from ml.rewrite_workflow import apply_edits
 from ml.local_rewriter import generate_proposals, apply_local_edits, read_token
 from ml.local_review import review_locally
-from integrations.local_llm import local_model, LocalModelError, document_ai_enabled
-from integrations.writing_tips import tip_status
+from integrations.local_llm import local_model, LocalModelError, document_ai_enabled, inference_queue
+from ml.demo_ai import demo_enabled
 from ml.semantic_matching import SemanticMatcher
 from integrations.job_boards import Arbeitnow, RemoteOK, LocationFilter
 from ml.pdf_processing import MAX_PDF_BYTES, read_pdf_upload, extract_pdf, extract_pdf_isolated, ocr_available
@@ -181,8 +181,8 @@ async def health_check():
     has_research_runtime = not public and all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
             'job_feeds': not public or os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') == 'true',
-            "analysis_mode": "Evidence_Rules" if public else "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,
-            "groq_available": False, "local_ai": local_status, "ai_demo": tip_status(), "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
+            "analysis_mode": "Evidence_Rules" if public else "Evidence_Rules_With_Self_Hosted_AI_And_Optional_GAT", "ml_engine": False, "public": public,
+            "groq_available": False, "local_ai": local_status, "ai_demo": demo_enabled(), "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
             "semantic_model": {"available": False} if public else semantic_matcher.status(),
             "research_models": {} if public else research_models,
             "capabilities": {"text_analysis": True, "pdf_text_extraction": True,
@@ -199,6 +199,8 @@ async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_res
         use_ai = use_semantic = use_research = use_evidence = False
     try:
         result = await asyncio.to_thread(careerlens_engine.analyze_resume_jd_pair, resume, jd)
+        from ml.document_privacy import privacy_summary
+        result['documentPrivacy'] = await asyncio.to_thread(privacy_summary, resume, jd)
         if public:
             result['warnings'] = [
                 'This measures recognized-skill coverage. Hiring and ATS outcomes depend on additional factors.'
@@ -227,7 +229,7 @@ async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_res
             result['warnings'].append('Semantic matching is experimental and has only been evaluated on synthetic relevance labels; it does not change the baseline score.')
         if use_ai:
             try:
-                report = await asyncio.to_thread(review_locally, resume, jd)
+                report = await inference_queue.run(review_locally, resume, jd)
                 result['detailed_results']['local_review'] = report
                 result['detailed_results']['reviewers'] = report['reviewers']
                 fields = {'ATS & structure': 'atsFeedback', 'Technical evidence': 'techFeedback', 'Recruiter clarity': 'hrFeedback'}
@@ -310,14 +312,15 @@ async def export_reviewed(request: ReviewedExport):
 
 
 @app.post('/api/rewrite-proposals')
-async def local_rewrite_proposals(request: ProposalRequest):
+async def local_rewrite_proposals(request: ProposalRequest, http_request: Request):
     if not document_ai_enabled():
         raise HTTPException(404, 'AI writing suggestions are unavailable on this deployment.')
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
     if public and request.engine != 'gemma':
         raise HTTPException(422, 'This AI option is unavailable on this deployment.')
     try:
-        return await asyncio.to_thread(generate_proposals, request.resume, request.jobDescription, request.engine, exact_only=public)
+        return await inference_queue.run(generate_proposals, request.resume, request.jobDescription, request.engine,
+                                         exact_only=public, request=http_request)
     except LocalModelError as exc:
         raise HTTPException(status_code=503, detail='AI writing suggestions are busy or unavailable. Try again or use the existing suggestions.') from exc
     except Exception:

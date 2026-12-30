@@ -21,6 +21,7 @@ class HostedConsentTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, CAREERLENS_PUBLIC='true',
                                     CAREERLENS_HOSTED_AI='true', API_AUTH_TOKEN=''))
         self.enterContext(patch.dict(consent._receipts, clear=True))
+        self.enterContext(patch.object(main.app, 'middleware_stack', None))
         self.client = self.enterContext(TestClient(main.app, client=(self._testMethodName, 50000)))
 
     def grant(self):
@@ -57,14 +58,50 @@ class HostedConsentTests(unittest.TestCase):
         self.grant()
         second = self.client.headers['X-CareerLens-Consent']
         self.assertNotEqual(first, second)
-        self.client.delete('/api/consent', headers={'X-CareerLens-Consent': first})
-        self.assertNotIn(first, consent._receipts)
-        self.assertIn(second, consent._receipts)
-        for _ in range(28):
+        for _ in range(30):
             self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 200)
-        self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 429)
+        busy = self.client.post('/api/workspace/analyze', json=DOCUMENTS)
+        self.assertEqual(busy.status_code, 429)
+        self.assertIn('no-store', busy.headers['cache-control'])
+        self.assertTrue(0 < int(busy.headers['retry-after']) <= 60)
+        other = self.client.post('/api/workspace/analyze', json=DOCUMENTS, headers={'X-CareerLens-Consent': first})
+        self.assertEqual(other.status_code, 200)
         self.assertEqual(self.client.delete('/api/consent').status_code, 204)
         self.assertNotIn(second, consent._receipts)
+        self.assertIn(first, consent._receipts)
+        self.assertEqual(self.client.post('/api/workspace/analyze', json=DOCUMENTS).status_code, 403)
+
+    def test_forwarded_headers_cannot_split_budgets_and_renewal_survives_page_loads(self):
+        self.grant()
+        for i in range(30):
+            headers = {'X-CareerLens-Consent': f'unknown-{i}', 'X-Forwarded-For': f'192.0.2.{i}',
+                       'X-Real-IP': f'192.0.2.{i}', 'Forwarded': f'for=192.0.2.{i}'}
+            self.assertEqual(self.client.get('/api/workspace/capabilities', headers=headers).status_code, 200)
+        # Lookup traffic must leave the grant and renewal budget available.
+        for i in range(29):
+            result = self.client.post('/api/consent', json=PERMISSION, headers={'X-Forwarded-For': f'192.0.2.{i}'})
+            self.assertEqual(result.status_code, 200)
+        # Even a valid session cannot mint permissions outside the grant budget.
+        self.assertEqual(self.client.post('/api/consent', json=PERMISSION).status_code, 429)
+        self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 200)
+        self.assertEqual(self.client.delete('/api/consent').status_code, 204)
+        self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 429)
+
+    def test_global_limit_and_retry_across_five_tabs(self):
+        with patch('integrations.request_guard.time') as clock:
+            clock.monotonic.return_value = 100
+            for _ in range(5):
+                self.grant()
+                for _ in range(23):
+                    self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 200)
+            clock.monotonic.return_value = 149.2
+            busy = self.client.get('/api/workspace/capabilities')
+            self.assertEqual(busy.status_code, 429)
+            self.assertEqual(busy.headers['retry-after'], '11')
+            self.assertEqual(self.client.delete('/api/consent').status_code, 204)
+            clock.monotonic.return_value = 160
+            self.grant()
+            self.assertEqual(self.client.get('/api/workspace/capabilities').status_code, 200)
 
     def test_expiry_and_withdrawal(self):
         def analyze():

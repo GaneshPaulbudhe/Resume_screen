@@ -27,11 +27,22 @@ TEMPLATES = {
 EDIT_DEMO = json.loads((Path(__file__).resolve().parents[1] / "data/edit_demo.json").read_text(encoding="utf-8"))
 
 
+# Only reviewed, whole task phrases. Never execute model-produced patterns as regexes.
+_LIBRARY = json.loads(Path(__file__).with_name('writing_library.json').read_text(encoding='utf-8'))
+_LIBRARY_RULES = {item['source'].lower(): item['target'] for item in _LIBRARY['patterns'] if item['approved']}
+
+
 def constrained_rewrite(line):
     match = re.match(r'^(\s*[-•●▪*]\s+)(.*)$', line)
     if not match:
         return None
     marker, content = match.groups()
+    # Preserve spelling, case, numbers and punctuation outside the approved prefix.
+    task = content.removesuffix('.')
+    approved = _LIBRARY_RULES.get(task.lower())
+    if approved:
+        prefix, remainder = approved.split(' ', 1)
+        return marker + prefix + ' ' + task[-len(remainder):] + content[len(task):], 'Shorten the opening phrase without changing the work described.'
     for source, target, reason in RULES:
         if content.casefold().startswith(source):
             return marker + target + content[len(source):], reason

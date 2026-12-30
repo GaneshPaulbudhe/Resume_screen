@@ -12,6 +12,7 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: ${PROBE_MODEL:-gemma4:e4b}
       CORS_ORIGINS: http://127.0.0.1:3018
+      OLLAMA_NUM_THREAD: "2"
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
     networks: [default, inference]

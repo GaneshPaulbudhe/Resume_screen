@@ -2,6 +2,8 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Automatic AI](2026-12-30-automatic-ai.md) | Docker, provider routing, fallback, exports and [privacy experiment](2026-12-30-privacy-experiment.md) |
+| [Task 10](2026-12-30-task10.md) | Local restricted HTTPS, CPU inference, privacy, capacity and remaining launch gates |
 | [Task 9](2026-12-29-task9.md) | Responsive Results, local rehearsal and [pending usability study](task9-study.md) |
 | [Task 8](2026-12-29-task8.md) | Reviewed PDF and Word templates, Docker export checks, custom settings, browser fidelity and error recovery |
 | [Task 7](2026-12-29-task7.md) | Sample recording, comparisons, job discovery and responsive verification |

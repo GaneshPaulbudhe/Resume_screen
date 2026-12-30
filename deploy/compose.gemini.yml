@@ -1,0 +1,47 @@
+# Optional addition to compose.guest.yml + deploy/compose.demo.yml.
+# Give only the fixture service a Gemini secret and outbound network.
+services:
+  frontend:
+    networks: [app, web_listener]
+  backend:
+    environment:
+      CAREERLENS_GEMINI_SERVICE: "true"
+    networks: [app, demo]
+  gemini:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        INSTALL_OCR: "false"
+    command: ["uvicorn", "integrations.demo_service:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log", "--no-proxy-headers"]
+    networks: [demo, outbound]
+    secrets: [gemini_demo]
+    read_only: true
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+networks:
+  app: {internal: true}
+  demo: {internal: true}
+  outbound: {}
+  default: {internal: true}
+  web_listener: {}
+secrets:
+  gemini_demo:
+    file: ${GEMINI_DEMO_ENV:?Set GEMINI_DEMO_ENV to a dedicated Gemini-only dotenv secret file}

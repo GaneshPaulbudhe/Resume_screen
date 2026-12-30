@@ -10,6 +10,10 @@ fs.mkdirSync(dir,{recursive:true})
 async function check(page, guest, width) {
   const mobile = width < 900
   const name = (guest ? 'guest-' : 'main-') + width
+  const acceptBaseline = async () => {
+    const choice = page.getByRole('button',{name:'Use evidence only',exact:true})
+    if (await choice.isVisible()) await choice.click()
+  }
   const button = text => page.getByRole('button',{name:text,exact:typeof text==='string'})
   const click = async locator => mobile ? locator.tap() : locator.click()
   const problems = [], requests = []
@@ -28,6 +32,7 @@ async function check(page, guest, width) {
   await click(button('Continue to analysis'))
   const heading = page.getByRole('heading',{name:'Results',exact:true})
   await heading.waitFor()
+  await acceptBaseline()
   assert.match(await button(/Skill coverage/).innerText(),/2 of 2 skills found/)
   assert.match(await button(/Experience evidence/).innerText(),/1 of 2 skills demonstrated/)
   assert.match(await button(/Qualifications/).innerText(),/1 of 3 requirements supported/)

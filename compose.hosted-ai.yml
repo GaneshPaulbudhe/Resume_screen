@@ -4,6 +4,7 @@ services:
   backend:
     environment:
       CAREERLENS_HOSTED_AI: 'true'
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-}
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e4b}
     networks:

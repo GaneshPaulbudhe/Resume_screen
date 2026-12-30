@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 30 December 2026 · Usage counts and Always Free hosting
+
+Added [private usage counters](../tasks/TASK-1-plan.md#private-usage-dashboard) and [dashboard checks](../tasks/TASK-2-plan.md#usage-dashboard-checks) to the plans. Oracle Always Free is the default. Leave trial credits unused and [benchmark Qwen](../tasks/TASK-2-plan.md#hosted-qwen-benchmark) after restricted deployment. No dashboard deployed, benchmark run or credits consumed.
+
 ### 30 December 2026 · Oracle recovery planning
 
 Added [free recovery preparation](../tasks/TASK-1-plan.md#oracle-recovery-at-zero-cost) and a [timed hosted drill](../tasks/TASK-2-plan.md#oracle-recovery-drill). Separate reboot, server loss and unavailable capacity. No infrastructure changed or recovery test ran.

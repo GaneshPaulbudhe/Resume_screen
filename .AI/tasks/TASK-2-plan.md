@@ -49,6 +49,21 @@ Part of 2.9. Use the [Task 1 recovery instructions](TASK-1-plan.md#oracle-recove
 
 **Pass when** the tested paths restore the approved service within the agreed target and the billing and privacy checks pass. Report simulations and untested paths separately. Free capacity is outside operator control, so measured recovery times cannot guarantee future uptime.
 
+### Usage dashboard checks
+
+- [ ] Verify the [counter contract](TASK-1-plan.md#private-usage-dashboard) on isolated staging. Start at zero, complete one main analysis and one guest PDF analysis, and expect two. Repeat an analysis and expect three. Confirm rejected requests, nested AI operations, page refreshes, health probes and admin reads add zero. Test concurrent successes against a known count.
+- [ ] Confirm India-time midnight rollover, seven-day expiry, restart persistence and removal of rehearsal totals before launch. Simulate storage failure and replacement with no counters. Analysis must still succeed and the dashboard must distinguish missing data from zero.
+- [ ] Verify unauthenticated, ordinary guest and expired operator access cannot retrieve the page, totals or internal metrics. Test the authorized view, logout and cache behavior. Inspect storage schema, browser requests, logs, telemetry and backups with fictional markers. Only day and count may persist in analytics. Fail on identifiers, raw events, personal content or external analytics calls.
+- [ ] Check actual storage and billing after usage posts. Require ₹0 without credits. Record sanitized counts, access results, privacy checks and retests.
+
+### Hosted Qwen benchmark
+
+- [ ] After restricted deployment, verify the [Always Free configuration](TASK-1-plan.md#always-free-ai-configuration) against the running VM. Record region, architecture, actual CPU and RAM, image, Qwen digest and settings. Confirm ₹0 usage before promotional discounts, no OCI inference calls and no laptop dependency.
+- [ ] Use the same short and long fictional pairs as Task 1. With Gemini disabled, verify Qwen actually handles both review and rewrite. Exercise the unchanged sample fallback and the private route using fictional edits. Exclude rule-only responses from successful inference counts.
+- [ ] For each pair run one confirmed cold model load and at least three warm repetitions. Test review and rewrite separately, then the normal combined workflow and two simultaneous sessions. Respect quotas and stop on resource pressure. Record sample counts, median and worst latency, queue time, peak RAM and CPU, errors, timeouts and recovery. Measure overlapping operations by wall clock.
+- [ ] Check three review perspectives, factual preservation, cancellation, editing and export while waiting. Compare with [local CPU timings](../reports/2026-12-30-automatic-ai.md) and the agreed waiting times. Restore the approved profile and test Gemini routing and both-provider failure.
+- [ ] Record results in a dated report. Keep the free configuration if it meets the targets. Otherwise identify the bottleneck, tune within free limits and retest. Escalate unresolved misses to the owner without activating credits, changing providers or resizing the VM.
+
 ## Measurement and acceptance
 
 | Metric | Project target |

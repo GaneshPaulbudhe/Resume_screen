@@ -1,6 +1,6 @@
 # CareerLens responsiveness audit
 
-21 December 2026 · `codex/testing` · `c210cb0` · [Improvement plan](../tasks/plan.md#responsiveness-and-loading-plan)
+21 December 2026 · `codex/testing` · `c210cb0` · [Improvement plan](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/plan.md#responsiveness-and-loading-plan)
 
 Tested the running production frontend and local Docker API on port 3000 using Chromium and the fictional SQL example. No application changes. Public hosting, an actual cellular connection, physical devices and sustained concurrent traffic remain untested. These are diagnostic observations, not population percentiles.
 

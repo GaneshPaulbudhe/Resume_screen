@@ -5,7 +5,8 @@ from typing import Dict, List
 
 from ml.skills import extract_skills, skill_evidence
 from ml.resume_optimizer import ResumeOptimizer
-from ml.requirements import requirements_check
+from ml.requirements import requirements_check, qualification_summary
+from ml.career_evidence import evidence_summary
 from ml.assessments import evidence_assessments, QUANTIFIED_LINE
 from ml.rewrite_workflow import proposals, rejected_demo_edit, TEMPLATES
 
@@ -74,6 +75,8 @@ class CareerLensEngine:
                 "matching": matching, "bias_detection": bias, "career_trajectory": None,
                 "graph_analysis": {"resume_graph": resume_graph, "jd_graph": jd_graph},
                 "skill_evidence": skill_evidence(resume_text),
+                "evidence_summary": evidence_summary(resume_text, jd_text),
+                "qualification_summary": qualification_summary(checks),
                 "requirements": checks, "reviewers": reviewers,
                 "score_explanation": self._explain_score(matching),
             },

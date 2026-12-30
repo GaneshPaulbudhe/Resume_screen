@@ -1,7 +1,27 @@
 # Evidence index
 
+[Task 1 readiness record](task-1-readiness.md) tracks current decisions, evidence gaps and the restricted deployment receipt.
+
 | Evidence | What it supports |
 | --- | --- |
+| [Results and Resume](2026-12-30-results-resume.md) | Desktop and mobile editing, PDF print preparation and exports |
+| [Automatic AI](2026-12-30-automatic-ai.md) | Docker, provider routing, fallback, exports and [privacy experiment](2026-12-30-privacy-experiment.md) |
+| [Task 10](2026-12-30-task10.md) | Local restricted HTTPS, CPU inference, privacy, capacity and remaining launch gates |
+| [Task 9](2026-12-29-task9.md) | Responsive Results, local rehearsal and [pending usability study](task9-study.md) |
+| [Task 8](2026-12-29-task8.md) | Reviewed PDF and Word templates, Docker export checks, custom settings, browser fidelity and error recovery |
+| [Task 7](2026-12-29-task7.md) | Sample recording, comparisons, job discovery and responsive verification |
+| [Zero-cost cloud feasibility](2026-12-28-cloud-feasibility.md) | Arm image portability, CPU-only AI, guest workflow and remaining parity gates |
+| [Task 6](2026-12-28-task6.md) | Load, AI, build pins, rollback and hosting choices |
+| [Browser](2026-12-28-frontend-performance.md) | 30 visits and 40 loaded transitions |
+| [Backend](2026-12-28-backend-performance.md) | Timings, memory and aggregate alerts |
+| [AI review](2026-12-28-ai-review.md) | Two AI reviewers, 21 resolved disagreements and separate bullet diagnostic |
+| [Matching checks](2026-12-28-matching.md) | Task 5 summaries, API and browser verification, reviewer handoff |
+| [Career retrieval](2026-12-28-career-retrieval.md) | ESCO family and exact-role comparisons on 50 fictional cases |
+| [Workspace reliability](2026-12-27-workspace-reliability.md) | TASK-4 PDF replacement, stale responses, hosted OCR, AI timing and browser retests |
+| [Launch review and local checks](2026-12-27-launch-review.md) | TASK-3 inventory, operator decisions, licence review, safeguards and verification limits |
+| [Privacy confirmations and storage audit](2026-12-21-privacy-confirmations.md) | Pre-upload notices, Cancel/confirm network checks, accessible dialogs, configurable contact, bounded logs and local storage boundaries |
+| [Hosted AI providers](2026-12-21-hosted-ai-providers.md) | Internal self-hosted review and rewrite, Gemini fixture isolation, privacy, no-provider workflow and research-model checks |
+| [Hosted no-key build](2026-12-21-hosted-no-key.md) | Public model-control gating, retained review page, optional Gemini and full no-key edit/export/browser workflow |
 | [Automatic OCR](2026-12-21-automatic-ocr.md) | Scanned/mixed/encrypted uploads, no checkbox, native fast path and bounded offline CPU verification |
 | [Responsiveness implementation](2026-12-21-performance-implementation.md) | Navigation/drafts, first paint, asset caching, slow uploads, skeleton/error recovery and local acceptance measurements |
 | [Responsiveness audit](2026-12-21-performance.md) | Simulated slow 4G, repeated visits, tab navigation, drafts, failure states and PDF upload observations |

@@ -1,0 +1,8 @@
+# Enable fixture-only provider routing. Without the Gemini service, use Qwen or rules.
+services:
+  backend:
+    environment:
+      CAREERLENS_FICTIONAL_DEMO: "true"
+  frontend:
+    environment:
+      CAREERLENS_FICTIONAL_DEMO: "true"

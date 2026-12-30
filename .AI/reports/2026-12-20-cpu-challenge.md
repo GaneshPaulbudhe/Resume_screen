@@ -34,7 +34,7 @@ Compose configuration listed frontend and backend by default, and added Ollama a
 
 ## Independent evaluation protocol
 
-Use [TASK-1](../tasks/TASK-1-plan.md) for permission, dataset ownership and adjudication. The [fictional feature tests](../../tests/test_challenge_demo.py) exercise behavior and are known implementation examples. Keep them out of the held-out evaluation.
+Use [TASK-1](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-1-plan.md) for permission, dataset ownership and adjudication. The [fictional feature tests](../../tests/test_challenge_demo.py) exercise behavior and are known implementation examples. Keep them out of the held-out evaluation.
 
 - Give two reviewers the same de-identified, permitted résumé and job pairs. Keep people and job postings disjoint between development and holdout. Label each requirement as missing, mentioned, supported by a quoted activity, or needing human review. Include aliases, alternative qualifications, negation and limited experience. Label excerpts independently and resolve disagreements before scoring results.
 - Run the base SHA and the handoff SHA on the same held-out cases. Record false positives, missing supported requirements, and source excerpt agreement. Report vocabulary coverage separately from qualification evidence. When available, run semantic retrieval as a separate condition and record withheld and irrelevant suggestions.

@@ -34,6 +34,27 @@ class ReviewedExportTests(unittest.TestCase):
                 text = self.text(self.client.post('/api/export-reviewed', json=result['reviewedRevision']))
                 self.assertEqual(text, result['optimizedResume'])
 
+    def test_multiple_edits_order_and_undo_match_reviewed_export(self):
+        source = INPUTS['resume'].replace('Checked weekly', 'Assisted with checking weekly')
+        payload = {**INPUTS, 'resume': source}
+        proposals = self.client.post('/api/analyze', json=payload).json()['optimization']['proposals']
+        self.assertEqual(len(proposals), 2)
+        for count, order in [(2, 'engineering'), (1, 'engineering'), (0, 'original')]:
+            with self.subTest(count=count, order=order):
+                selected = proposals[:count]
+                response = self.client.post('/api/optimize-preview', json={
+                    **payload, 'template': order, 'acceptedEdits': [item['id'] for item in selected]})
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result['optimization']['applied_edits'], selected)
+                text = self.text(self.client.post('/api/export-reviewed', json=result['reviewedRevision']))
+                self.assertEqual(text, result['optimizedResume'])
+                self.assertEqual(text.index('Skills') < text.index('Experience'), order == 'engineering')
+                for item in proposals:
+                    self.assertIn(item['proposed'] if item in selected else item['original'], text)
+                if not count:
+                    self.assertEqual(text, source)
+
     def test_conflicts_stale_quotes_and_fabrication_cannot_bypass_export(self):
         proposal = self.client.post('/api/analyze', json=INPUTS).json()['optimization']['proposals'][0]
         typed = {k: proposal[k] for k in ('line', 'original', 'proposed')}

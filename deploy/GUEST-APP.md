@@ -1,5 +1,19 @@
 # Full guest application
 
+## Privacy before public launch
+
+Set `PRIVACY_CONTACT_NAME` and `PRIVACY_CONTACT_EMAIL` to an approved, monitored project contact in the deployment environment. Both Compose frontends pass them at runtime; `/privacy` renders dynamically. Missing or malformed email leaves an explicit pending-launch message, and no Git identity is published automatically. Verify the displayed contact and mailbox before launch.
+
+Hosted users must confirm age 18+, permission to share and acceptance of the current notice and terms. The API requires a random 30-minute receipt for document, salary and personalized career operations. The tab and one API process hold this in memory. Clear session requests withdrawal. A restart invalidates all receipts. Review and rewriting have separate dialogs and action headers. These are self-declarations, not identity checks or durable proof of consent. Never log bodies, filenames, query strings or permission and authorization headers.
+
+Keep one API process until the receipt store and quotas are shared across workers. Uvicorn ignores forwarded addresses. The worker allows 120 calls per minute. Each verified permission session gets up to 30 per minute within that ceiling. Anonymous and grant traffic have separate 30/minute socket-peer buckets. See the [restricted HTTPS rehearsal](STAGING.md). Apply per-client limits at the trusted ingress and test with multiple clients before publication. The private API must have no other route from the internet. See the [operator runbook](INCIDENT-RESPONSE.md) and [launch review](../.AI/reports/2026-12-27-launch-review.md).
+
+Hosted PDF uploads require an unlocked copy. Text entry, fictional examples and OCR are available. Job and occupation searches use POST bodies. Hosted external listing imports default off until both feeds are cleared for reuse, display, caching and downstream processing. Only then set `CAREERLENS_JOB_FEEDS_APPROVED=true` on the API and recreate the guest stack. Manual entry stays available.
+
+The hosted backend/frontend and shared Ollama service rotate Docker diagnostic logs at 10 MB per file, at most three files per container. This is a size bound, not an age-based retention policy. Access logs are disabled on FastAPI; model diagnostics include paths, statuses, timings and internal addresses. Do not enable prompt/body logging. Check the actual ingress, host swap, platform logs, backups and access policy independently. See [privacy acceptance](../.AI/reports/2026-12-21-privacy-confirmations.md).
+
+Run `.\.venv\Scripts\python.exe scripts/privacy_audit.py --ai` against the running preview for a fictional-marker storage/log check. The script prints aggregate results and configuration only. It reads the existing model cache without deleting it. `scripts/verify_privacy_browser.js` is a Playwright Page function for desktop/mobile confirmations and the full edit/export path; execute it with a Playwright-capable browser harness. This local evidence does not certify a public host or legal compliance.
+
 This package runs the full familiar tabbed Next.js and FastAPI interface on CPU. The earlier simplified layout is preserved at `/guest`, and `/local` aliases the full interface. The review workspace remains at `/review`. This is separate from the read-only static fallback in [PUBLIC-DEMO.md](PUBLIC-DEMO.md). Public hosting and external HTTPS acceptance are pending.
 
 ## Start private staging
@@ -17,19 +31,31 @@ The backend has no host port. The frontend binds only to loopback. Both containe
 
 ## Workflow and privacy boundary
 
-- The browser keeps the source, job, decisions, password and results in React memory. It uses neither browser storage nor a result database. Reload starts fresh. Clear session cancels requests, advances the local revision, clears inputs and file controls, and discards late responses. A browser history cache restoration triggers a fresh reload. Downloaded files remain with the visitor.
+- The browser keeps the source, job, decisions, permission receipt and results in React memory. It uses neither browser storage nor a result database. Reload starts fresh. Clear session cancels requests, advances the local revision, clears inputs and file controls, and discards late responses. A browser history cache restoration triggers a fresh reload. Downloaded files remain with the visitor.
 - Text and PDFs are processed by the deployment server, not exclusively on the visitor's device. PDFs travel through an isolated parser over pipes, with one guest parser at a time. It has a 45-second timeout, 3 GiB worker virtual-address bound in the guest package, page and text limits and OS resource bounds. Uploaded spooled files close in `finally`, including failures. Scanned pages trigger bundled CPU OCR automatically, with no external recognition API. The parser writes no application document files. The container's temporary filesystem is memory backed. Host memory, swap and platform observability still require verification.
-- The main interface combines original proposal IDs and checked typed edits through `/api/optimize-preview` and `/api/export-reviewed`. It retains the exact reviewed selection returned by the server, so unsaved checkbox/template changes do not silently change the downloaded revision. Both routes reconstruct from the source and reject stale lines, duplicates, conflicting changes and unapproved typed edits. The private model-proposal path retains signed expiring proposal tokens in page memory; the public package cannot generate them. No guest history can be fetched.
-- Public mode allows the stateless workspace routes plus retained analysis/PDF upload, validated preview/export, jobs, career catalogs/recommendations/exploration and salary APIs. Graphs and word screening come from analysis responses. `/local` and `/review` are available; model controls report actual availability. Local model review/generation, arbitrary PDF export, `/docs` and `/openapi.json` remain denied. Health reports feature availability without research manifests. API responses use `no-store`; validation responses omit rejected values. API access logging is disabled to avoid recording query strings. Verify ingress and platform logs separately.
-- Per-process bounds are 4 concurrent requests, 6 MB request bodies, a 120-second upload timeout, 120 requests/minute globally and 30 requests/minute per socket peer. The proxy's socket peer is shared by visitors; these are shared abuse bounds, not authenticated identities. Never trust arbitrary `X-Forwarded-For`. Check a trusted ingress limit and document any capacity adjustments before adding replicas.
+- The main interface combines original proposal IDs and checked typed edits through `/api/optimize-preview` and `/api/export-reviewed`. It retains the exact reviewed selection returned by the server, so unsaved checkbox/template changes do not silently change the downloaded revision. Both routes reconstruct from the source and reject stale lines, duplicates, conflicting changes and unapproved typed edits. Optional document AI retains signed expiring proposal tokens in page memory; hosted generation requires the AI overlay. No guest history can be fetched.
+- Public mode allows the stateless workspace routes, text/PDF analysis, validated editing/export, jobs, career tools and salary APIs. Graphs and wording screening come from analysis responses. Public views hide experimental model controls and historical model exploration. `/review` remains available. Optional document AI is enabled through the overlay below. Arbitrary PDF export and API documentation remain unavailable. Health exposes availability without research manifests. API responses use `no-store`, validation responses omit rejected values, and API access logging is disabled. Verify ingress and platform logs separately.
+
+## Enable document AI on the same Docker host
+
+Start the existing AI stack with the model cache provisioned. Create the internal network once and attach the existing Ollama service without publishing its port. For the testing laptop use the following commands.
+
+```powershell
+docker network create --internal careerlens-document-ai
+docker network connect --alias ollama careerlens-document-ai careerlens-testing-ollama-1
+docker compose -p careerlens-guest -f compose.guest.yml -f compose.hosted-ai.yml up -d --build --wait
+```
+
+If the Ollama container is replaced, attach its replacement to the internal network. Use `-f compose.career.yml` when the verified ESCO profile files are provisioned to enable career recommendations in the hosted CPU build. The optional MiniLM, BERT/Snorkel, GAT and GraphSAGE research paths are exercised separately in the private model stack.
+- Per-process bounds are 4 concurrent requests, 6 MB request bodies, a 120-second upload timeout, 120 requests/minute globally and 30/minute per valid receipt or shared anonymous or grant bucket. Withdrawal bypasses these quotas and processing slots. Up to four additional authorized analysis, audit or export calls can wait 500 ms before receiving a busy response. Uploads and inference do not enter this queue. Session limits do not establish identity. Never trust arbitrary `X-Forwarded-For`. Check a trusted ingress limit and document any capacity adjustments before adding replicas.
 
 ## Optional AI
 
-The guest CPU path never needs a key. The generic tip endpoint accepts exactly one of three fixed topic identifiers and rejects extra fields. The server constructs an allowlisted prompt. It sends neither visitor documents, raw edits, headers, identifiers nor passwords to Gemini. Responses are advisory text, rendered without HTML, and cannot approve changes or affect coverage. It limits all calls, including failures, to 2/minute and 20/day per worker; it never retries or falls back to a different model.
+Core checks and self-hosted inference need no Gemini key. The base guest configuration omits external AI credentials. Only the explicit fictional demo overlay below enables a separate Gemini service.
 
-Enable only after the owner has verified the actual distribution against [Gemini terms](https://ai.google.dev/gemini-api/terms), age and region requirements, an unbilled project and a currently eligible free model and quota. Set the private `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_ELIGIBILITY_CONFIRMED=true` and `GEMINI_FREE_TIER_CONFIRMED=true`. The application cannot verify an account's billing configuration. Environment flags record an operator assertion, not proof of zero charges. Keep billing disabled and do not enable paid overflow. No live provider check has been performed for this release.
+Review [provider terms](https://ai.google.dev/gemini-api/terms), distribution, age, geography and costs before considering any change. The private implementation permits only fixed tips and server-owned fictional examples.
 
-The native private stack also supports separate Gemma review at `/api/workspace/review`. That explicit local request includes both documents; the UI remains usable during inference. Changes to source, job, selected bullet or revision discard old feedback. The guest deployment blocks this route.
+`/api/workspace/review` and `/api/rewrite-proposals` process user document text through the self-hosted service in the private stack or the optional hosted overlay. Editing and export remain usable during inference. Changes to the source or job discard old feedback. The base guest deployment disables both endpoints.
 
 ## Select and verify a zero-cost host
 
@@ -53,4 +79,20 @@ The [label template](../evaluation/claim_review_template.jsonl) is explicitly fi
 .\.venv\Scripts\python.exe scripts/evaluate_claims.py C:\private\reviewed-holdout.jsonl --kind human
 ```
 
-The evaluator reports confusion counts by category, unsafe approvals, useful blocks and uncertain useful edits, with the base revision and dirty-worktree status. It does not copy document text into the aggregate output. Reviewer identifiers are required metadata; the tool cannot attest that reviewers are independent. Follow [the evaluation protocol](../.AI/tasks/TASK-1-plan.md) for matching labels and first-time user studies. Synthetic checks cannot close CL-08.
+The evaluator reports confusion counts by category, unsafe approvals, useful blocks and uncertain useful edits, with the base revision and dirty-worktree status. It does not copy document text into the aggregate output. Reviewer identifiers are required metadata; the tool cannot attest that reviewers are independent. Follow [the evaluation protocol](../.AI/tasks/TASK-1-plan.md#independent-validation) for matching labels and first-time user studies. Synthetic checks cannot close CL-08.
+
+## Automatic review on loopback
+
+Run from the repository root with the ESCO catalogue prepared and a preloaded Ollama volume containing qwen3:1.7b. Use a dedicated ignored file containing only GEMINI_API_KEY, GEMINI_MODEL, GEMINI_ELIGIBILITY_CONFIRMED and GEMINI_FREE_TIER_CONFIRMED. Set confirmations only after checking eligibility. Docker mounts this file read-only in the fixture service. Never include it in an image or commit.
+
+```powershell
+$env:STAGING_MODEL='qwen3:1.7b'
+$env:STAGING_MODEL_VOLUME='careerlens_t10_qwen_single'
+$env:GEMINI_DEMO_ENV=(Resolve-Path tmp/benchmark.env).Path
+$judge = @('-p','careerlens-guest','-f','compose.guest.yml','-f','compose.career.yml','-f','deploy/compose.demo.yml','-f','deploy/compose.gemini.yml','-f','deploy/compose.staging-ai.yml')
+docker compose @judge up -d --build --wait
+```
+
+Open http://127.0.0.1:3010 and choose Explore a sample. Analyze, confirm processing and inspect the masking preview. Continue with AI runs review then wording suggestions. Use evidence only skips both. The preview may miss identifiers. Private processing uses the original text to preserve facts. No edit is applied automatically.
+
+For a no-key rehearsal use an empty dedicated file instead of the credential file and recreate the Gemini service. The SQL example then uses Qwen. If both providers fail the existing evidence and rule-based suggestions remain available. The private Gemma stack is independent. For protected access see [staging](STAGING.md).

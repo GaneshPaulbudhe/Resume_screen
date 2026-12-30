@@ -108,6 +108,29 @@ def _semantic_scores(query, embeddings):
     return (embeddings @ vector).tolist(), bounded
 
 
+def _development_path(skills):
+    """Offer small, source-linked exercises without assuming credentials."""
+    steps = []
+    for skill in skills:  # The catalogue lists essential skills first.
+        if skill['status'] == 'applied':
+            continue
+        name = skill['name']
+        if skill['status'] == 'mentioned':
+            task = f'Outline a past example of “{name}” if you have one. Describe your own contribution.'
+            artifact = 'A redacted work sample with your decisions and a checkable result.'
+        elif re.search(r'\b(?:software|data|programming|database|code|web)\b', name, re.I):
+            task = f'Build a small example using fictional data to practise “{name}”. Test one edge case.'
+            artifact = 'A sample project with an input, expected output and test result.'
+        else:
+            task = f'Write a fictional case study about “{name}”. Identify constraints, safeguards and when supervision is required.'
+            artifact = 'A written plan and a checklist for a qualified reviewer.'
+        steps.append({'name': name, 'uri': skill['uri'], 'priority': skill['priority'],
+                      'status': skill['status'], 'practice': task, 'artifact': artifact})
+        if len(steps) == 3:
+            break
+    return steps
+
+
 def recommend(resume, current_role='', target_roles=None):
     with _lock:
         profiles, embeddings, metadata = load_profiles()
@@ -120,6 +143,10 @@ def recommend(resume, current_role='', target_roles=None):
         positive = [quote for quote in quotes if usable(quote)]
         evidence = skill_evidence('\n'.join(positive))
         applied = [quote for quote in positive if level(quote) == 'applied']
+        # Reuse normalized terms across thousands of catalog requirements.
+        # This index lives only for the duration of this recommendation.
+        quote_terms = {quote: set(terms(quote)) for quote in quotes}
+        activity_terms = [quote_terms[quote] for quote in applied]
         listed = [quote for quote in positive if re.match(r'(?i)^skills?\s*:', quote)]
         if not evidence and not applied and not any(len(quote.split()) >= 4 for quote in listed):
             return {'available': False, 'reason': 'Add applied work activities or current skills. Learning goals and negated skills do not establish career evidence.'}
@@ -143,7 +170,8 @@ def recommend(resume, current_role='', target_roles=None):
             skills = []
             for group in ('essential', 'optional'):
                 for skill in profile[group]:
-                    skills.append({**skill, 'priority': group, **match_requirement(skill['name'], quotes)})
+                    skills.append({**skill, 'priority': group,
+                                   **match_requirement(skill['name'], quotes, quote_terms=quote_terms)})
             matched = [s for s in skills if s['evidence']]
             essentials = [s for s in skills if s['priority'] == 'essential']
             applied_count = sum(s['status'] == 'applied' for s in essentials)
@@ -155,12 +183,21 @@ def recommend(resume, current_role='', target_roles=None):
             # occupations merely because their taxonomy has fewer requirements.
             score = ((0.65 * semantic_component + 0.27 * lexical_component) if semantic
                      else 0.92 * lexical_component) + 0.08 * support
+            # Multiple title terms in one activity are stronger than a setting
+            # such as "hospital" alone. This never credits a requirement.
+            title_terms = terms(profile['title'])
+            # Require both ends of the title. "Electrical equipment" alone
+            # does not distinguish an assembler from a technician.
+            title_support = bool(title_terms and title_terms[0] != title_terms[-1] and any(
+                title_terms[0] in clause and title_terms[-1] in clause for clause in activity_terms))
+            score += 0.15 * title_support
             essential_missing = [s for s in essentials if not s['evidence']]
             results.append({'code': profile['code'], 'role': profile['title'], 'source_uri': profile['uri'],
                 'relatedness': round(semantic[i], 4) if semantic else 0.0,
                 'ranking_score': round(score, 4), 'lexical_relatedness': round(lexical[i], 4),
-                'ranking_components': {'semantic': round(semantic_component, 4), 'lexical': round(lexical_component, 4), 'essential_support': round(support, 4)},
+                'ranking_components': {'semantic': round(semantic_component, 4), 'lexical': round(lexical_component, 4), 'essential_support': round(support, 4), 'title_support': title_support},
                 'matched_skills': matched, 'development': essential_missing,
+                'development_path': _development_path(skills),
                 'learning_skills': [s for s in skills if s['status'] == 'learning'],
                 'optional_skills': [s for s in skills if not s['evidence'] and s['priority'] == 'optional'],
                 'essential_count': len(essentials), 'matched_essential_count': applied_count + mentioned_count,
@@ -169,7 +206,7 @@ def recommend(resume, current_role='', target_roles=None):
                                 f'{len(essential_missing)} essential requirements need further evidence or development.',
                                 'Confirm relevant tenure, qualifications and any required registration with the employer.']})
         results.sort(key=lambda row: (-row['ranking_score'], row['code']))
-        return {'available': True, 'method': METHOD, 'ranking_version': 'evidence-hybrid-v1', 'roles': results[:5],
+        return {'available': True, 'method': METHOD, 'ranking_version': 'evidence-hybrid-v2', 'roles': results[:5],
                 'existing_skills': list(evidence), 'current_role': current_role or None,
                 'source_version': 'ESCO ' + metadata.get('version', 'v1.1.2'), 'semantic_available': semantic is not None,
                 'retrieval_excerpt_bounded': bounded or len(quotes) == 80,

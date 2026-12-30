@@ -1,5 +1,109 @@
 # Work history
 
+## Deployment phase
+
+### 30 December 2026 · Usage counts and Always Free hosting
+
+Added [private usage counters](../tasks/TASK-1-plan.md#private-usage-dashboard) and [dashboard checks](../tasks/TASK-2-plan.md#usage-dashboard-checks) to the plans. Oracle Always Free is the default. Leave trial credits unused and [benchmark Qwen](../tasks/TASK-2-plan.md#hosted-qwen-benchmark) after restricted deployment. No dashboard deployed, benchmark run or credits consumed.
+
+### 30 December 2026 · Oracle recovery planning
+
+Added [free recovery preparation](../tasks/TASK-1-plan.md#oracle-recovery-at-zero-cost) and a [timed hosted drill](../tasks/TASK-2-plan.md#oracle-recovery-drill). Separate reboot, server loss and unavailable capacity. No infrastructure changed or recovery test ran.
+
+Closed the development queue and moved all open release work into [three sequential tasks](../tasks/tasks.md). Task 1 is active. Older task IDs below refer to development history at c67b583.
+
+
+### 30 December 2026 · Task 1 deployment checklist
+
+Expanded [Task 1](../tasks/TASK-1-plan.md) into nine steps with owners, acceptance checks, recovery instructions and a [readiness record](../reports/task-1-readiness.md). Aligned Task 2 with the approved inventory. Checked documentation links and script references. No new runtime test, provider approval or deployment.
+
+### 30 December 2026 · Task 10 preflight
+
+Activated Task 10 and carried forward the pending Results study. Added a [restricted staging rehearsal](../../deploy/STAGING.md), session quotas, evidence checks and a [verification report](../reports/2026-12-30-task10.md). Mixed OCR concurrency, AI parity, operator decisions and actual hosting remain open.
+
+### 29 December 2026 · Task 9 Results
+
+Both workspaces now link three summaries to evidence and prioritized edits. Desktop pairs actions with evidence. Mobile expands each action in place. Results uses shared gradient panels. Graphs now shows independent, initially collapsed node lists with counts. [Local tests](../reports/2026-12-29-task9.md) include the Docker rehearsal and capacity limit. The [first-time study](../reports/task9-study.md) remains pending.
+
+### 29 December 2026 · Task 8 completed locally
+
+Editable Word export now accompanies PDF in both workspaces. The rebuilt Docker stack passed all 16 template downloads. Both reviewed workspaces now offer Classic by default plus Professional, Modern and Compact, session appearance settings and an exact PDF preview. A tips-only capability check avoids unnecessary inference probes during edits. [Verification](../reports/2026-12-29-task8.md) covers both local production configurations. Task 9 is active. Task 10 retains the live HTTPS check.
+
+### 29 December 2026 · Task consolidation
+
+Closed Tasks 1–7 for tracking at the owner's request. [Original plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) remain in Git. Moved outstanding decisions, regression tests and device checks into [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) and set [Task 8](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-8-plan.md) as next. Historical verification limits still apply.
+
+### 29 December 2026 · Final competition materials
+
+Added [T10-10A and T10-10B](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#final-video-and-readme-before-release) as required pre-release work. Capture the stable interface first, then refresh the README around the final video. Task 7 remains active.
+
+### 29 December 2026 · Task 7
+
+Started Task 7 at owner request with T6-08 parked. Added the guided fictional workflow, revision comparison, role-specific practice plans and India job discovery. [Browser and test evidence](../reports/2026-12-29-task7.md) includes the recording and open device checks.
+
+### 29 December 2026 · Cloud feasibility
+
+[Local probes](../reports/2026-12-28-cloud-feasibility.md) verified Arm64 builds and guest text workflows. Emulated OCR exceeded the worker deadline. Gemma timed out on two x86 CPUs. Qwen3 1.7B completed reviews and rewrites with two explicit threads but exceeded the requested qualification count. Both test stacks were removed and the model volumes retained. [Task 10 preflight](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#zero-cost-hosting-decision) remains partial pending public feature parity, output quality and native cloud checks. No default model change or deployment.
+
+### 28 December 2026 · Hosting constraint
+
+The owner requires zero hosting spend and full functionality. [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#zero-cost-hosting-decision) compares options and records the cloud-only requirement, Gemini restrictions, remaining guest feature gaps and preflight checks. The owner ruled out laptop hosting. No host selected or exposed.
+
+### 28 December 2026 · Task 6 local verification
+
+Reduced initial font transfer, reused unchanged baseline results, accelerated skills and career matching, pinned runtime versions and added private aggregate monitoring. [Evidence and hosting options](../reports/2026-12-28-task6.md) include shared quota saturation, slow OCR and Docker recovery. T6-08 remains open pending owner decision.
+
+### 28 December 2026 · Task 5 AI review
+
+The owner requested two GPT-6.2 Sol reviewers at medium effort. [AI ratings and scoring](../reports/2026-12-28-ai-review.md) complete the revised fictional exercise. Task 6 is next. No human validation is claimed.
+
+### 28 December 2026 · Task 5
+
+Started by owner request. Implemented separate skill and qualification evidence, domain duration checks, career retrieval and practice suggestions. [Local checks](../reports/2026-12-28-matching.md) passed. Two offline reviewer packs and a conflict form are ready. Actual ratings remain pending.
+
+### 28 December 2026 · Post-deployment checks
+
+Consolidated real-host acceptance from Tasks 3–9 and earlier UX-07 and CL-15 in [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md). Task 4 remains active for local pinned-revision checks. No deployment or live acceptance was performed.
+
+### 27 December 2026 · Template and Results plans
+
+Scheduled [four résumé designs](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-8-plan.md) and an [overview-first Results page](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-9-plan.md). Moved overlapping Task 7 checks and the final rehearsal to their new owners. Task 4 remains active. These are plans only.
+
+### 27 December 2026 · Workspace reliability
+
+Started TASK-4 at the owner’s request. TASK-3 still blocks public release. Protected reviewed revisions during failed uploads, separated AI cancellation, and guarded market results against stale requests. See [checks and remaining acceptance](../reports/2026-12-27-workspace-reliability.md).
+
+### 27 December 2026 · Hosted safeguards
+
+TASK-3 remains active. Implemented permission checks and renewal, hosted PDF restrictions, search privacy, provider gates and policy pages. Added a [launch review and local evidence](../reports/2026-12-27-launch-review.md) and [incident runbook](../../deploy/INCIDENT-RESPONSE.md). Public deployment, owner approvals and external acceptance remain open.
+
+### 25 December 2026 — Sequential roadmap for Tasks 4–7
+
+Added four [queued plans](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/tasks.md#sequential-queue). [TASK-3](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-5-plan.md). Implementation and release testing remain planned.
+
+### 25 December 2026 — making it legal
+
+Set [TASK-3 · making it legal](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) as the active task across the context index, handoff, plan and register. The checklist builds on local privacy evidence at revision `b41a8d5`. Legal review, implementation and host verification remain pending.
+
+### Standalone project profile for portfolio and résumé tailoring
+
+Created [CAREERLENS_PROJECT_PROFILE.md](reference/CAREERLENS_PROJECT_PROFILE.md) as a portable, self-contained account of Ganesh Paulbudhe's individual project ownership, implemented workflows, architecture, AI/NLP integration, document engineering and delivery work. Includes role-specific achievement IDs, an example résumé entry, interview examples and source-pinned evidence. Metrics retain lab/synthetic limitations; public deployment and live Gemini acceptance remain pending. Checked metric values, source paths, bullet-ID references and Markdown structure against source/reports; no application code changed. Local/unpushed after `b41a8d5`.
+
+### 2026-12-21 — Authorized hosted AI/privacy delivery
+
+Prepared all pending source, configuration, tests, task status, three verification reports and privacy screenshots for `challenge/codex/testing` at `GaneshPaulbudhe/Resume_screen`. Fetched parent `81665ae` matches the local parent. Author/committer are Ganesh Paulbudhe `<ganesh.paulbudhe@gmail.com>`. The [active handoff](../tasks/active/TASK.md) identifies this delivery and the other-machine pull/rebuild steps. Verification remains at 124 Python tests, lint/type, Docker builds and the recorded real/browser workflows. Contact selection and actual public-host acceptance remain pending; no public deployment is claimed. Earlier unpushed markers record prior checkpoints.
+
+### 2026-12-21 — Privacy confirmations and hosted storage checks
+Added notices before document inputs and in-tab confirmation before the first analysis, before each guest PDF upload, and before every document AI review/rewrite or fictional Gemini demo request. Native themed dialogs contain keyboard focus, support Cancel/Escape, preserve drafts, and invalidate pending permission on clear/unmount. Configurable public privacy contact is implemented but has no approved address; public launch remains blocked on that input. Updated the policy to describe temporary files, memory, AI caches, diagnostics and limits of clearing a session. Hosted frontend/API and shared AI logs now rotate at 10 MB × 3 files each. Existing model volume retained and AI service reattached to its internal network after recreation. Both previews refreshed. [Acceptance and storage boundaries](../reports/2026-12-21-privacy-confirmations.md). No push or public deployment.
+
+### 2026-12-21 — Hosted AI review, rewriting and disclosure
+
+Connected hosted document AI to the existing model over an internal Docker network. Added a separate fictional Gemini demo, neutral AI labels and privacy disclosures. Verified self-hosted review and approved AI rewrite/PDF with Gemini disabled, the no-provider workflow, and fixture-only Gemini requests in mocks. Repaired a missing dependency regression in historical GraphSAGE. [Evidence and limits](../reports/2026-12-21-hosted-ai-providers.md).
+
+### 2026-12-21 — Hosted build and no-key acceptance
+
+Added server-supplied public-mode UI gates, public backend model-flag suppression and neutral coverage copy. Retained training review navigation per the user's follow-up. Verified the restricted hosted Docker build on port 3010 with no Gemini credentials and the full edit/export workflow. [Evidence](../reports/2026-12-21-hosted-no-key.md). Local/unpushed.
+
 ### 2026-12-21 — Testing-branch delivery
 
 Prepared the user-authorized complete batch for `challenge/codex/testing`, preserving the verified parent `c210cb0` without rewriting history. Includes performance work, automatic OCR, hero repair, planning-document relocation, task status and verification reports. Final checks passed 119 Python tests, four request-error tests, ESLint, TypeScript and all documentation links/anchors. Author and committer are Ganesh Paulbudhe. The active handoff identifies the delivery commit and remaining public-host/device acceptance. Earlier local/unpushed entries retain their dated context.
@@ -22,7 +126,7 @@ Implemented navigation and draft retention, first-paint and cache improvements, 
 
 ### 2026-12-21 — Navigation and slow-network audit
 
-Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](../tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
+Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
 
 ### 2026-12-21 — Themed select menus and form spacing
 
@@ -191,7 +295,7 @@ Measured the local production app at `c210cb0` with fictional data and simulated
 
 ### 2026-12-19 — Challenge readiness review
 
-- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](../tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
+- Reviewed public commit `e746442` against the event page and traced the example, scoring, rewrite and setup paths in source. Recorded the [findings](../reports/2026-12-19-challenge-review.md) and made [challenge readiness](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-2-plan.md) the primary plan. Runtime and user studies remain pending.
 
 ### 2026-12-19 — Repository layout and AI context
 
@@ -200,3 +304,12 @@ Measured the local production app at `c210cb0` with fictional data and simulated
 - Consolidated all six documents from the top-level docs folder under context references and history. A follow-up check resolved 106 relative Markdown links and section anchors.
 - Recorded the Build with Codex challenge in AGENTS.md and revised the README for reviewers. Preserved API and reproducibility details in the [developer reference](reference/DEVELOPER_REFERENCE.md).
 
+## 2026-12-30 · Task 10 automatic review
+
+Implemented evidence-first review and rewriting with confirmation, sample-only Gemini, Qwen fallback, offline writing patterns and an approximate privacy preview. Updated Docker and added regression checks for fixture isolation and edited documents. [Local evidence and remaining limits](../reports/2026-12-30-automatic-ai.md).
+
+Task 10 follow-up. Moved suggestions ahead of manual editing and kept automatic suggestions running during draft changes. Added desktop and mobile checks in scripts/browser-edit-visibility.cjs.
+
+Task 10 follow-up. Both career role searches now use an explicit grid gap. Verified the rebuilt frontend on desktop and mobile. See the [local report](../reports/2026-12-30-automatic-ai.md).
+
+[Task 10C](../reports/2026-12-30-results-resume.md) · Moved content editing to Results and made Resume preview-first. Added print and navigation regression checks.

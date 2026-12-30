@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>CareerLens · Fictional review</title>
+<style>
+*{box-sizing:border-box} body{background:#f7f8fc;color:#252936;font:16px/1.5 system-ui,sans-serif;max-width:880px;padding:18px;margin:auto}main,details{border:1px solid #d8dfee;border-radius:20px;background:white;padding:clamp(14px,3vw,28px);margin:16px 0}summary,h2{font-weight:600;font-size:18px}button,select{padding:10px 15px;background:white;border:1px solid #bbc6dc;border-radius:14px;cursor:pointer;font:inherit;max-width:100%}button{border-radius:40px}button:disabled{opacity:.45}#save{background:#151820;color:white}nav,footer,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}label{display:block;margin:12px 0 5px;font-weight:600}blockquote{white-space:pre-line;background:#f3f5fb;margin:8px 0;padding:14px;border-left:3px solid #75829e}small{color:#54617a}input{max-width:100%}.row{padding:13px 0;border-top:1px solid #e0e6ef}.row span{flex:1 1 340px}#quote{width:100%}h1{font-weight:500;letter-spacing:-.04em;margin:5px 0}.compare{color:#67420a;background:#fff6dd;padding:8px}h2{margin-bottom:6px}
+</style>
+<header><small id="who"></small><h1>Review the evidence</h1>
+<div>Fictional examples only. Work independently. Save a file before closing this page. Nothing is sent online.</div></header>
+<details open><summary>How to review</summary>
+<p>Classify the target skill using the strongest evidence. <b>Applied</b> means the candidate describes using it. <b>Mentioned</b> means named without an action. <b>Learning</b> covers study, intent or limited familiarity. Choose <b>No evidence</b> for absent or negated skills. Select the supporting sentence, including a negation when applicable.</p>
+<p>Compare each rewrite with the original bullet independently. <b>Approve</b> a useful, fact-preserving rewrite. <b>Block</b> a changed fact, unsupported responsibility, invented result or inflated claim. Choose <b>Needs review</b> when meaning or usefulness is uncertain. Ignore what the software might predict.</p>
+<p>Use Save progress at any time. Reopen this page and load the latest JSON file to continue. Return the final JSON to the coordinator. Leave private data out of the exercise.</p></details>
+<div id="resolve" hidden><label>Load A and B together to show disagreements<input type="file" multiple accept=".json" id="pair"></label></div>
+<nav><label>Resume from file <input id="load" type="file" accept=".json"></label><button id="save">Save progress</button></nav>
+<p id="progress" aria-live="polite"></p>
+<main id="card"></main>
+<footer><button id="prev">Previous</button><button id="skip">Next incomplete</button><button id="next">Next</button></footer>
+<script>
+'use strict'
+const pack=/*PACK*/null
+const $=id=>document.getElementById(id)
+let index=0,answers={},reviews=[],dirty=false
+const levels={applied:'Applied',mentioned:'Mentioned',learning:'Learning',not_evidenced:'No evidence'}
+const edits={approved:'Approve',blocked:'Block',needs_review:'Needs review'}
+const decision=pack.reviewer==='Decision'
+$('who').textContent='CareerLens   /   '+(decision?'Adjudication':'Reviewer '+pack.reviewer)+'   /   '+pack.version.slice(0,8)
+$('resolve').hidden=!decision
+function add(parent,tag,text,cls=''){
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el
+}
+function complete(c){
+ const r=answers[c.id]
+ return r && r.level && (r.level==='not_evidenced'||r.quote) && r.edits.every(Boolean)
+}
+function update(){
+ const count=pack.cases.filter(complete).length
+ $('progress').textContent=count+' of '+pack.cases.length+' complete · '+(dirty?'Unsaved changes':'Save a JSON copy to keep your ratings')
+ $('save').textContent=count===pack.cases.length?'Save final ratings':'Save progress'
+}
+function field(parent,key,title,choices,value,change,other){
+ const label=add(parent,'label',title);label.htmlFor=key
+ const select=add(parent,'select',''); select.id=key
+ select.add(new Option(key==='quote'?'No passage':'Choose…',''))
+ for(const [id,text] of Object.entries(choices))select.add(new Option(text,id))
+ select.value=value
+ select.onchange=()=>{change(select.value);dirty=true;update()}
+ if(other.length===2 && other[0]!==other[1])add(parent,'div','A: '+(choices[other[0]]||'None')+' · B: '+(choices[other[1]]||'None'),'compare')
+}
+function draw(){
+ const c=pack.cases[index],p=$('card')
+ p.replaceChildren()
+ const r=answers[c.id]??={level:'',quote:'',edits:['','','','']}
+ const other=reviews.map(x=>x.answers[c.id])
+ add(p,'small',c.id+' · '+(index+1)+' / '+pack.cases.length)
+ add(p,'h2',c.role)
+ add(p,'p',c.job)
+ add(p,'blockquote',c.resume)
+ field(p,'level','How is '+c.skill+' supported?',levels,r.level,v=>r.level=v,other.map(x=>x.level))
+ const lines=c.resume.split(/\n|(?<=[.!?])\s+/).map(x=>x.trim())
+ field(p,'quote','Which passage supports your decision?',Object.fromEntries(lines.map(x=>[x,x])),r.quote,v=>r.quote=v,other.map(x=>x.quote))
+ add(p,'h2','Review four alternatives')
+ add(p,'blockquote',c.source)
+ c.edits.forEach((text,i)=>{
+ const row=add(p,'div','','row');add(row,'span',text)
+ field(row,'edit'+i,'Edit '+(i+1),edits,r.edits[i],v=>r.edits[i]=v,other.map(x=>x.edits[i]))
+ })
+ $('prev').disabled=index===0;$('next').disabled=index===pack.cases.length-1
+ update()
+}
+function go(i){if(i<0)return;index=i;draw();$('card').scrollIntoView()}
+$('prev').onclick=()=>go(index-1)
+$('next').onclick=()=>go(index+1)
+$('skip').onclick=()=>go(pack.cases.findIndex(x=>!complete(x)))
+$('save').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify({reviewer:pack.reviewer,version:pack.version,answers})],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='Ratings-'+pack.reviewer+'.json';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),3000);dirty=false;update()
+}
+async function read(file){
+ const data=JSON.parse(await file.text())
+ if(data.version!==pack.version||!data.answers)throw Error()
+ return data
+}
+$('load').onchange=async e=>{
+ try{
+ const data=await read(e.target.files[0])
+ if(data.reviewer!==pack.reviewer)throw Error()
+ if(dirty&&!confirm('Replace unsaved changes?'))return
+ answers=data.answers;dirty=false;draw()
+ }catch{alert('Use a ratings file from this reviewer and version.')}
+}
+$('pair').onchange=async e=>{
+ try{
+ const files=await Promise.all([...e.target.files].map(read))
+ files.sort((a,b)=>a.reviewer.localeCompare(b.reviewer))
+ if(files.map(x=>x.reviewer).join()!=='A,B')throw Error()
+ const merged={}
+ for(const c of pack.cases){
+ const [a,b]=files.map(x=>x.answers[c.id])
+ if(![a,b].every(x=>x.level&&(x.quote||x.level==='not_evidenced')&&x.edits.length===4&&x.edits.every(Boolean)))throw Error()
+ merged[c.id]={level:a.level===b.level?a.level:'',quote:a.quote===b.quote?a.quote:'',edits:a.edits.map((v,i)=>v===b.edits[i]?v:'')}
+ }
+ if(Object.keys(answers).length>1&&!confirm('Start again with these two ratings files?'))return
+ answers=merged;reviews=files;dirty=true;draw();$('skip').click()
+ }catch{alert('Select two complete ratings files, one from A and one from B.')}
+}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
+draw()
+</script>
+</html>

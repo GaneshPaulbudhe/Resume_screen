@@ -48,5 +48,5 @@ def explore(code):
         ranked = sorted([i for i in range(len(scores)) if i!=source and saved['roles'][i] in names],key=lambda i:(-scores[i],saved['roles'][i]))[:5]
         return {'available':True, 'current_role':names[code],
                 'roles':[dict(names[saved['roles'][i]], activation=round(scores[i],6)) for i in ranked],
-                'note':'Research ranking from historical Flemish transitions, conditioned only on your explicitly selected role. It does not use candidate skills or predict suitability, confidence, salary, or timing. Its held-out ranking was worse than the frequency baseline; use evidence-linked Gemma career ideas for exploration.',
+                'note':'Research ranking from historical Flemish transitions, conditioned only on your explicitly selected role. It does not use candidate skills or predict suitability, confidence, salary, or timing. Its held-out ranking was worse than the frequency baseline; use evidence-linked AI career ideas for exploration.',
                 'evaluation':status['provenance']['evaluation']['test']}

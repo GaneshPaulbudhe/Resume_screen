@@ -20,3 +20,9 @@ output
 Project_Documentation
 *.docx
 *.tsbuildinfo
+
+# Private keys and identity bundles
+*.key
+*.pem
+*.p12
+*.pfx

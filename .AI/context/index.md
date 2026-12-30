@@ -1,21 +1,26 @@
 # Context index
 
-Open the [active task](../tasks/active/TASK.md) after this page. Read only the context relevant to the work.
+**Active · [Task 1 · Before deployment](../tasks/TASK-1-plan.md)** · Partial. Development closed. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
+
+Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) and [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) are planned.
+
+## Context pages
 
 | File | Use |
 | --- | --- |
 | [Product and MVP](product-and-mvp.md) | Audience, purpose, and product scope |
+| [CareerLens project and contribution profile](reference/CAREERLENS_PROJECT_PROFILE.md) | Standalone portfolio/resume source with ownership, architecture, verified metrics, role mapping and achievement bullets |
 | [Pipeline and architecture](pipeline-and-architecture.md) | Request flow, analysis layers, and data boundaries |
 | [Codebase and runtime](codebase-and-runtime.md) | Where code lives, how to start it, and what was observed |
 | [Current capabilities](WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md) | User-visible features and optional components |
 | [Gaps and next steps](gaps-and-next-steps.md) | What evidence and product work remain |
-| [Challenge entry proposal](../tasks/plan.md#challenge-entry-proposal) and [tasks](../tasks/tasks.md#proposed-challenge-improvements) | Proposed judge experience, decisions, owners and verification order |
+| [Deployment plan](../tasks/plan.md) | Release phases and acceptance criteria |
 | [Gotchas](gotchas.md) | Constraints that are easy to miss |
 | [Work history](work-history.md) | Dated changes with evidence links |
 | [Project structure](reference/PROJECT_STRUCTURE.md) | Detailed module map |
 | [Developer reference](reference/DEVELOPER_REFERENCE.md) | Configuration, API, examples, and research reproduction |
 | [UI components and styling](reference/UI_COMPONENTS.md) | Reusable UI paths, aurora/glass integration and theme conventions |
-| [Portable theme](reference/theme.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
+| [Portable theme](reference/theme_Career_lense.md) | Self-contained visual specification, complete CSS and runnable HTML/JavaScript for reuse elsewhere |
 | [Data sources](reference/DATA_SOURCES.md) and [salary references](reference/SALARY_REFERENCES.md) | Provenance, experiments, and benchmark rules |
 | [Mobile scope](reference/MOBILE_SCOPE.md) | Proposed native mobile release |
 | [Challenge brief](reference/FUTURE_IMPLEMENTATION_PROMPT.md) | Challenge requirements and dated implementation evidence |

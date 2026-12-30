@@ -1,4 +1,4 @@
-"""CareerLens API: rule-based analysis with optional local Gemma review."""
+"""CareerLens API: rule-based analysis with optional self-hosted AI review."""
 
 import asyncio
 import importlib.util
@@ -6,12 +6,13 @@ import logging
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, Request, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, field_validator, HttpUrl, model_validator, ConfigDict
+from integrations.consent import router as consent_router
 from typing import Literal
 
 load_dotenv()
@@ -21,13 +22,17 @@ from ml.input_suitability import suitability_warning
 from ml.rewrite_workflow import apply_edits
 from ml.local_rewriter import generate_proposals, apply_local_edits, read_token
 from ml.local_review import review_locally
-from integrations.local_llm import local_model, LocalModelError
+from integrations.local_llm import local_model, LocalModelError, document_ai_enabled, inference_queue
+from ml.demo_ai import demo_enabled
 from ml.semantic_matching import SemanticMatcher
-from integrations.job_boards import Arbeitnow, RemoteOK
-from ml.pdf_processing import extract_pdf, extract_pdf_isolated, ocr_available
+from integrations.job_boards import Arbeitnow, RemoteOK, LocationFilter
+from ml.pdf_processing import MAX_PDF_BYTES, read_pdf_upload, extract_pdf, extract_pdf_isolated, ocr_available
 from ml.model_registry import artifact_status
 from integrations.request_guard import RequestGuard
+from integrations.operations import Monitor, Operations
 from ml.pdf_export import create_pdf
+from ml.pdf_settings import PdfAppearance
+from ml.word_export import create_docx, DOCX_MIME
 from ml.career_matching import status as career_matching_status
 from ml.guest_workspace import router as guest_router, Edit
 from ml.reviewed_revision import prepare_revision
@@ -39,24 +44,32 @@ semantic_matcher = SemanticMatcher(os.getenv('GAT_MODEL_DIR', 'ml/models/gat_ent
 job_board = Arbeitnow()
 remote_job_board = RemoteOK()
 MAX_TEXT_LENGTH = 50000
-MAX_PDF_BYTES = 5 * 1024 * 1024
 app = FastAPI(title="CareerLens API", version="1.1.0")
+app.include_router(consent_router)
 app.include_router(guest_router)
 
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(_request, exc):
     # Pydantic's default response includes rejected inputs, including PDF passwords.
-    return JSONResponse({'detail': 'Check the required fields and input limits.',
+    detail = 'Check the required fields and input limits.'
+    for error in exc.errors():
+        field = error['loc'][-1] if error['loc'] else None
+        if field in ('resume', 'jobDescription') and error['type'] in ('string_too_long', 'value_error', 'string_too_short', 'missing'):
+            label = 'resume' if field == 'resume' else 'job description'
+            detail = f'Enter a nonblank {label} of up to 50,000 characters.'
+            break
+    return JSONResponse({'detail': detail,
                          'fields': ['.'.join(str(part) for part in item['loc']) for item in exc.errors()]},
                         status_code=422, headers={'Cache-Control': 'no-store'})
 if os.getenv('API_AUTH_TOKEN', '') and len(os.getenv('API_AUTH_TOKEN', '').strip()) < 32:
     raise ValueError('API_AUTH_TOKEN must contain at least 32 characters, or be unset for local development.')
 app.add_middleware(RequestGuard)
+app.add_middleware(Monitor, operations=Operations())
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()],
-    allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"],
+    allow_credentials=False, allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "Authorization", "X-CareerLens-Consent", "X-CareerLens-Action"],
 )
 
 
@@ -83,6 +96,10 @@ class RewriteRequest(AnalysisRequest):
     template: str = Field(default='original', max_length=40)
     proposalToken: str = Field(default='', max_length=50000)
     customEdits: list[Edit] = Field(default_factory=list, max_length=100)
+
+
+class ReviewedExport(RewriteRequest, PdfAppearance):
+    pass
 
 
 class ProposalRequest(AnalysisRequest):
@@ -153,71 +170,79 @@ async def root():
 @app.get("/health")
 async def health_check():
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
-    local_status = ({'available': False, 'model': local_model.model,
-                     'reason': 'Local Gemma is available in the private stack; this server exposes the CPU workflow.'}
-                    if public else await asyncio.to_thread(local_model.status))
+    model_status = (await asyncio.to_thread(local_model.status)) if document_ai_enabled() else {'available': False}
+    local_status = {'available': model_status['available']} if public else model_status
     research_models = await asyncio.to_thread(lambda: {
         'rewriter': artifact_status('ml/models/t5_rewriter', 'resume_rewriting'),
         'bias': artifact_status('ml/models/jd_bias', 'job_bias'),
         'weak_labels': artifact_status('ml/models/weak_labels', 'job_weak_labels'),
         'career': artifact_status('ml/models/career', 'career_trajectory'),
     })
-    has_research_runtime = all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
+    has_research_runtime = not public and all(importlib.util.find_spec(name) for name in ('torch', 'transformers'))
     return {"status": "healthy", "service": "CareerLens API", "version": "1.1.0",
-            "analysis_mode": "Evidence_Rules_With_Local_Gemma_And_Optional_GAT", "ml_engine": False, "public": public,
-            "groq_available": False, "local_ai": local_status, "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
-            "semantic_model": semantic_matcher.status(),
+            'job_feeds': not public or os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') == 'true',
+            "analysis_mode": "Evidence_Rules" if public else "Evidence_Rules_With_Self_Hosted_AI_And_Optional_GAT", "ml_engine": False, "public": public,
+            "groq_available": False, "local_ai": local_status, "ai_demo": demo_enabled(), "authentication_required": bool(os.getenv('API_AUTH_TOKEN', '').strip()),
+            "semantic_model": {"available": False} if public else semantic_matcher.status(),
             "research_models": {} if public else research_models,
             "capabilities": {"text_analysis": True, "pdf_text_extraction": True,
                              "job_wording_experiment": has_research_runtime and bool(research_models['bias'].get('trained')),
                              "t5_rewrite_experiment": has_research_runtime and local_status['available'] and bool(research_models['rewriter'].get('trained')),
-                             "formatting_cleanup": True, "trained_matching": semantic_matcher.status()['available'],
+                             "formatting_cleanup": True, "trained_matching": not public and semantic_matcher.status()['available'],
                              "career_prediction": False, "generative_rewriting": local_status['available'], "local_rewrite_proposals": local_status['available'],
-                             "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
+                             "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":not public and evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
 
 
 async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_research=False,use_evidence=False):
+    public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if public:
+        use_ai = use_semantic = use_research = use_evidence = False
     try:
         result = await asyncio.to_thread(careerlens_engine.analyze_resume_jd_pair, resume, jd)
+        from ml.document_privacy import privacy_summary
+        result['documentPrivacy'] = await asyncio.to_thread(privacy_summary, resume, jd)
+        if public:
+            result['warnings'] = [
+                'This measures recognized-skill coverage. Hiring and ATS outcomes depend on additional factors.'
+                if warning == 'This is recognized-skill coverage, not an ATS acceptance probability or a trained GAT score.' else warning
+                for warning in result.get('warnings', [])
+            ]
         result['reviewedRevision'] = {'resume': resume, 'jobDescription': jd, 'acceptedEdits': [],
                                       'customEdits': [], 'template': 'original', 'proposalToken': ''}
-        if use_ai and os.getenv('CAREERLENS_PUBLIC') == 'true':
-            use_ai = False
-            result['warnings'].append('Local Gemma review is available in the private stack. Baseline evidence is ready.')
         if use_evidence:
             from ml.evidence_matching import analyze
             try:
                 result['detailed_results']['evidence_matching']=await asyncio.to_thread(analyze,resume,jd)
             except Exception:
-                result['detailed_results']['evidence_matching']={'available':False,'reason':'Local semantic passage retrieval failed. Baseline evidence checks remain available.'}
+                result['detailed_results']['evidence_matching']={'available':False,'reason':'Semantic passage retrieval failed. Baseline evidence checks remain available.'}
         if use_research:
             from ml.research_inference import jd_experiment
             try:
                 result['detailed_results']['jd_experiment'] = await asyncio.to_thread(jd_experiment, jd)
             except Exception:
-                result['detailed_results']['jd_experiment'] = {'available': False, 'reason': 'Local BERT experiment failed; rule and Gemma reviews remain separate.'}
+                result['detailed_results']['jd_experiment'] = {'available': False, 'reason': 'BERT wording analysis could not complete. The standard wording checks remain available.'}
         if use_semantic:
             try:
                 result['detailed_results']['semantic_matching'] = await asyncio.to_thread(semantic_matcher.analyze, resume, jd)
             except Exception:
-                result['detailed_results']['semantic_matching'] = {'available': False, 'reason': 'Local semantic inference failed; skill coverage remains available.'}
+                result['detailed_results']['semantic_matching'] = {'available': False, 'reason': 'Semantic matching could not complete. Skill coverage remains available.'}
             result['warnings'].append('Semantic matching is experimental and has only been evaluated on synthetic relevance labels; it does not change the baseline score.')
         if use_ai:
             try:
-                report = await asyncio.to_thread(review_locally, resume, jd)
+                report = await inference_queue.run(review_locally, resume, jd)
                 result['detailed_results']['local_review'] = report
                 result['detailed_results']['reviewers'] = report['reviewers']
                 fields = {'ATS & structure': 'atsFeedback', 'Technical evidence': 'techFeedback', 'Recruiter clarity': 'hrFeedback'}
                 for reviewer in report['reviewers']:
                     notes = [f['statement'] for f in reviewer['strengths']+reviewer['concerns']]+reviewer['recommendations']
-                    result['analysis'][fields[reviewer['persona']]] = ' '.join(notes) or 'No supported local findings were returned; review the evidence checklist.'
+                    result['analysis'][fields[reviewer['persona']]] = ' '.join(notes) or 'Review the evidence checklist for supported findings.'
                 result["review_method"] = "Local_Ollama"
                 if report['rejected_unverified_items']:
-                    result['warnings'].append(f"Discarded {report['rejected_unverified_items']} local AI items whose source evidence could not be verified.")
+                    result['warnings'].append(f"Discarded {report['rejected_unverified_items']} AI findings whose source evidence could not be verified.")
             except Exception:
                 logger.warning("Local reviewer unavailable; returning rule-based results.")
-                result['detailed_results']['local_review'] = {'available': False, 'reason': 'Local AI could not complete this review. Check Ollama, model availability, and input length, then retry.'}
-                result["warnings"].append("Local AI review is unavailable; the results use rule-based checks. No cloud fallback was used.")
+                result['detailed_results']['local_review'] = {'available': False, 'reason': 'The AI review could not complete. Try again or continue with the evidence checklist.'}
+                result["warnings"].append("The results use rule-based checks because AI review is unavailable.")
         return result
     except HTTPException:
         raise
@@ -271,11 +296,15 @@ async def optimize_preview(request: RewriteRequest):
 
 
 @app.post('/api/export-reviewed')
-async def export_reviewed(request: RewriteRequest):
+async def export_reviewed(request: ReviewedExport):
     try:
         revision = prepare_revision(request.resume, request.jobDescription, request.acceptedEdits,
                                     request.template, request.proposalToken, request.customEdits)
-        content = await asyncio.to_thread(create_pdf, revision['resume'])
+        if request.exportFormat == 'docx':
+            content = await asyncio.to_thread(create_docx, revision['resume'], **request.render_options())
+            return Response(content, media_type=DOCX_MIME, headers={
+                'Content-Disposition': 'attachment; filename="careerlens-resume.docx"'})
+        content = await asyncio.to_thread(create_pdf, revision['resume'], **request.render_options())
         return Response(content, media_type='application/pdf', headers={
             'Content-Disposition': 'attachment; filename="careerlens-resume.pdf"'})
     except ValueError as exc:
@@ -283,13 +312,19 @@ async def export_reviewed(request: RewriteRequest):
 
 
 @app.post('/api/rewrite-proposals')
-async def local_rewrite_proposals(request: ProposalRequest):
+async def local_rewrite_proposals(request: ProposalRequest, http_request: Request):
+    if not document_ai_enabled():
+        raise HTTPException(404, 'AI writing suggestions are unavailable on this deployment.')
+    public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if public and request.engine != 'gemma':
+        raise HTTPException(422, 'This AI option is unavailable on this deployment.')
     try:
-        return await asyncio.to_thread(generate_proposals, request.resume, request.jobDescription, request.engine)
+        return await inference_queue.run(generate_proposals, request.resume, request.jobDescription, request.engine,
+                                         exact_only=public, request=http_request)
     except LocalModelError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
+        raise HTTPException(status_code=503, detail='AI writing suggestions are busy or unavailable. Try again or use the existing suggestions.') from exc
     except Exception:
-        raise HTTPException(status_code=502, detail='Local rewrite generation or validation failed. Existing proposals remain available.')
+        raise HTTPException(status_code=502, detail='AI writing suggestions could not be validated. Existing proposals remain available.')
 
 
 @app.post('/api/export-pdf')
@@ -306,15 +341,7 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
     try:
         if not jobDescription.strip() or len(jobDescription) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=422, detail="Enter a job description of 1–50,000 characters.")
-        if not (file.filename or "").lower().endswith(".pdf"):
-            raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-        content = await file.read(MAX_PDF_BYTES + 1)
-        if len(content) > MAX_PDF_BYTES:
-            raise HTTPException(status_code=413, detail="PDF files must be 5 MB or smaller.")
-        if not content.lstrip().startswith(b"%PDF-"):
-            raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
-        if len(pdfPassword) > 200:
-            raise HTTPException(status_code=422, detail='PDF password is too long.')
+        content = await read_pdf_upload(file, pdfPassword)
         # Automatic scan detection is authoritative, including for older clients.
         document = await asyncio.to_thread(extract_pdf_isolated, content, True, pdfPassword)
         text = document['text']
@@ -337,14 +364,38 @@ async def get_graph_data(analysis_id: str):
     raise HTTPException(status_code=410, detail="Use detailed_results.graph_analysis from your analysis response.")
 
 
+class RoleSearch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    query: str = Field(default='', max_length=100)
+
+
+class JobSearch(RoleSearch):
+    limit: int = Field(default=10, ge=1, le=20)
+    source: Literal['arbeitnow', 'remoteok'] = 'arbeitnow'
+    location: LocationFilter = 'all'
+
+
+@app.post('/api/jobs')
+async def find_jobs(request: JobSearch):
+    return await search_jobs(request.query, request.limit, request.source, request.location)
+
+
+@app.post('/api/career-roles')
+async def find_roles(request: RoleSearch):
+    return await career_roles(request.query)
+
+
 @app.get('/api/jobs')
-async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow'):
+async def search_jobs(query: str = '', limit: int = 10, source: str = 'arbeitnow', location: LocationFilter = 'all'):
+    if os.getenv('CAREERLENS_PUBLIC') == 'true' and os.getenv('CAREERLENS_JOB_FEEDS_APPROVED') != 'true':
+        raise HTTPException(403, 'Job feeds are disabled. Paste an authorized description instead.')
     if len(query) > 100 or not 1 <= limit <= 20:
         raise HTTPException(status_code=422, detail='Use a search query of at most 100 characters and a limit of 1–20.')
     if source not in ('arbeitnow','remoteok'):
         raise HTTPException(status_code=422, detail='Choose Arbeitnow or Remote OK.')
     try:
-        return await asyncio.to_thread((job_board if source == 'arbeitnow' else remote_job_board).search, query, limit)
+        board = job_board if source == 'arbeitnow' else remote_job_board
+        return await asyncio.to_thread(board.search, query, limit, location)
     except Exception:
         raise HTTPException(status_code=502, detail='Job listings are temporarily unavailable. Paste a job description instead.')
 

@@ -12,14 +12,14 @@ export type LocalReport = {
 export default function LocalInsights({ report }: { report: LocalReport }) {
   if (!report.available) return <p className="text-sm border border-neutral-200 rounded-lg p-5">{report.reason}</p>
   return <div className="space-y-5">
-    <p className="text-sm text-neutral-500">Local model: {report.model}. {report.note}</p>
+    <p className="text-sm text-neutral-500">AI feedback{report.model && ` · ${report.model}`}. {report.note}</p>
     <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
       <h3 className="font-medium">Contextual Qualification Matching</h3>
       {report.alignment?.length ? report.alignment.map((item, i) => <details key={i} className="border-t border-neutral-100 pt-3">
         <DisclosureSummary className="text-sm cursor-pointer">{item.status.replaceAll('_', ' ')} · {item.job_quote}</DisclosureSummary>
         <p className="text-sm mt-3">{item.explanation}</p>
         {item.resume_quote && <blockquote className="theme-evidence text-sm mt-3 pl-3 border-l-2 text-neutral-600">{item.resume_quote}</blockquote>}
-      </details>) : <p className="text-sm text-neutral-500">No verified alignments returned. Use the qualification checklist above.</p>}
+      </details>) : <p className="text-sm text-neutral-500">The AI returned no verified comparisons. Open Qualifications in Results to check the source evidence.</p>}
     </section>
     <section className="theme-panel border border-neutral-200 rounded-lg p-5 space-y-4">
       <h3 className="font-medium">Contextual Job Wording Review</h3>

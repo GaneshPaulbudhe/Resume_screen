@@ -1,11 +1,16 @@
 """Evidence-linked local foundation-model review, distinct from trained task models."""
-from typing import Literal
+from typing import Annotated, Literal
 import re
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from integrations.local_llm import local_model
-from ml.skills import skill_evidence
+from ml.career_evidence import skill_mentions
+from ml.requirements import requirements_check
+from ml.skills import extract_skills, skill_evidence
+
+MAX_ALIGNMENTS = 4
+Excerpt = Annotated[str, Field(min_length=1, max_length=600)]
 
 
 class StrictModel(BaseModel):
@@ -14,15 +19,15 @@ class StrictModel(BaseModel):
 
 class Finding(StrictModel):
     statement: str = Field(min_length=1, max_length=600)
-    evidence: list[str] = Field(max_length=3)
+    evidence: list[Excerpt] = Field(max_length=3)
 
 
 class Reviewer(StrictModel):
     persona: Literal['ATS & structure', 'Technical evidence', 'Recruiter clarity']
     rubric: str = Field(max_length=400)
-    strengths: list[Finding] = Field(max_length=3)
-    concerns: list[Finding] = Field(max_length=3)
-    recommendations: list[str] = Field(max_length=3)
+    strengths: list[Finding] = Field(max_length=1)
+    concerns: list[Finding] = Field(max_length=1)
+    recommendations: list[Excerpt] = Field(max_length=3)
 
 
 class Alignment(StrictModel):
@@ -41,9 +46,9 @@ class JobFlag(StrictModel):
 
 class CareerOption(StrictModel):
     role: str = Field(min_length=1, max_length=100)
-    evidence: list[str] = Field(min_length=1, max_length=3)
-    existing_skills: list[str] = Field(max_length=8)
-    development: list[str] = Field(max_length=4)
+    evidence: list[Excerpt] = Field(min_length=1, max_length=3)
+    existing_skills: list[Excerpt] = Field(max_length=8)
+    development: list[Excerpt] = Field(max_length=4)
     explanation: str = Field(max_length=500)
 
 
@@ -56,17 +61,19 @@ class Entity(StrictModel):
 
 class LocalReport(StrictModel):
     reviewers: list[Reviewer] = Field(min_length=3, max_length=3)
-    alignment: list[Alignment] = Field(max_length=8)
+    alignment: list[Alignment] = Field(max_length=MAX_ALIGNMENTS)
     job_flags: list[JobFlag] = Field(max_length=5)
-    career_options: list[CareerOption] = Field(max_length=3)
-    entities: list[Entity] = Field(max_length=12)
+    career_options: list[CareerOption] = Field(max_length=2)
+    entities: list[Entity] = Field(max_length=8)
 
 
 REVIEW_PROMPT = '''Review the resume against the job using three distinct perspectives: ATS & structure,
 Technical evidence, Recruiter clarity. Give exactly one reviewer for each perspective, with at most
 one strength and one concern each, and concise recommendations. Every finding needs an EXACT
-verbatim quote from either document. Omit unsupported findings; do not invent quotations.
-Align up to four important job qualifications with exact resume evidence. Treat negated skills,
+verbatim quote. Use resume quotes for strengths. Concerns may cite either document.
+Omit unsupported findings; do not invent quotations.
+Align up to four important job qualifications with exact resume evidence. Quote full clauses
+including actions and qualifiers, not isolated keywords. Treat negated skills,
 beginner proficiency, ownership, dates, and required/preferred context carefully. An absent quote
 must have status not_evidenced and an empty resume_quote. Use unverified when proficiency or
 experience cannot be established. Do not convert similarity to a score or hiring probability.
@@ -91,31 +98,91 @@ def recover_quote(quote, text):
 
 
 def review_locally(resume, job):
+    return review_documents(resume, job, local_model.generate, local_model.model, local_model.status().get('digest'))
+
+
+def _supported_claim(statement, quotes, resume_skills):
+    """Reject obvious added facts. This does not establish semantic equivalence."""
+    source = '\n'.join(quotes)
+    numbers = r'[+-]?\d+(?:[.,]\d+)*(?:%|\+)?'
+    ownership = r'\b(?:led|owned|managed|directed|spearheaded)\b'
+    claimed_skills = set(extract_skills(statement))
+    return (set(re.findall(numbers, statement)) <= set(re.findall(numbers, source))
+            and claimed_skills <= resume_skills.keys() and claimed_skills <= set(extract_skills(source))
+            and (not re.search(ownership, statement, re.I) or bool(re.search(ownership, source, re.I))))
+
+
+def _supported_strength(statement, quotes, evidence, mentions):
+    if not _supported_claim(statement, quotes, evidence):
+        return False
+    # A keyword clipped from a learning goal must not establish applied work.
+    for skill in extract_skills(statement):
+        if not any(m['skill'] == skill and m['applied'] and
+                   any(m['quote'].strip(' \t-•*.') in quote for quote in quotes)
+                   for m in mentions):
+            return False
+    return True
+
+
+def _corroborated(item, requirements):
+    # Use complete source clauses to avoid upgrading a keyword sliced out of
+    # a negation, a learning goal or a stronger requirement such as years.
+    matches = [row for row in requirements if item['job_quote'] in row['job_quote']
+               or row['job_quote'] in item['job_quote']]
+    for row in matches:
+        if row['status'] != 'applied_evidence':
+            return False
+        clauses = row.get('applied_evidence', row['evidence'])
+        if not any(clause.strip(' \t-•*.') in item['resume_quote'] for clause in clauses):
+            return False
+    return bool(matches)
+
+
+def review_documents(resume, job, generate, model, digest=None):
     evidence = skill_evidence(resume)
-    raw = local_model.generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
+    raw = generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
+    # Providers can ignore maxItems. Preserve the independent reviewer sections
+    # while counting and dropping excess comparisons before validation.
+    rejected = 0
+    if isinstance(raw, dict) and isinstance(raw.get('alignment'), list):
+        rejected = max(0, len(raw['alignment']) - MAX_ALIGNMENTS)
+        raw = {**raw, 'alignment': raw['alignment'][:MAX_ALIGNMENTS]}
     report = LocalReport.model_validate(raw).model_dump()
     if {item['persona'] for item in report['reviewers']} != {'ATS & structure', 'Technical evidence', 'Recruiter clarity'}:
         raise ValueError('Local reviewers must provide three distinct perspectives.')
-    rejected = 0
+    mentions = skill_mentions(resume)
     for reviewer in report['reviewers']:
-        reviewer.update(method=f"Local Ollama / {local_model.model}", outcome='review_needed')
+        reviewer.update(method='AI review', outcome='review_needed')
         for key in ('strengths', 'concerns'):
             accepted = []
             for finding in reviewer[key]:
-                quotes = [recover_quote(q, resume) or recover_quote(q, job) for q in finding['evidence']]
-                if quotes and all(quotes):
+                quotes = [recover_quote(q, resume) or (recover_quote(q, job) if key == 'concerns' else None)
+                          for q in finding['evidence']]
+                if quotes and all(quotes) and (key == 'concerns' or _supported_strength(finding['statement'], quotes, evidence, mentions)):
                     finding['evidence'] = quotes
                     accepted.append(finding)
             rejected += len(reviewer[key])-len(accepted)
             reviewer[key] = accepted
     alignment = []
+    requirements = requirements_check(resume, job)['items'] if report['alignment'] else []
     for item in report['alignment']:
         item['job_quote'] = recover_quote(item['job_quote'], job)
-        quote = recover_quote(item['resume_quote'], resume) if item['status'] != 'not_evidenced' else ''
-        if not item['job_quote'] or (item['status'] != 'not_evidenced' and not quote):
+        missing = item['status'] == 'not_evidenced'
+        quote = recover_quote(item['resume_quote'], resume)
+        if not item['job_quote'] or (missing and item['resume_quote'].strip()) or (not missing and not quote):
             rejected += 1
             continue
-        item['resume_quote'] = quote
+        if missing and any(row['status'] == 'applied_evidence' and
+                           (item['job_quote'] in row['job_quote'] or row['job_quote'] in item['job_quote'])
+                           for row in requirements):
+            rejected += 1
+            continue
+        item['resume_quote'] = quote or ''
+        if item['status'] == 'evidenced' and (
+            not _corroborated(item, requirements) or not _supported_claim(item['explanation'], [quote], evidence)
+        ):
+            item['status'] = 'unverified'
+            item['explanation'] = 'The quoted passage alone does not establish this requirement. Review the source and scope.'
         alignment.append(item)
     report['alignment'] = alignment
     flags = []
@@ -142,9 +209,9 @@ def review_locally(resume, job):
             entities.append(entity)
     rejected += len(report['entities'])-len(entities)
     report['entities'] = entities
-    report.update(available=True, model=local_model.model, model_digest=local_model.status().get('digest'),
+    report.update(available=True, model=model, model_digest=digest,
                   rejected_unverified_items=rejected,
-                  note='Local foundation-model suggestions with checked source quotations. Meaning and completeness need human review; task-specific accuracy is not benchmarked.',
-                  career_note='Exploratory role ideas based on supplied evidence. These are not validated GraphSAGE predictions.',
-                  salary_analysis={'available': False, 'reason': 'Use the separate India salary comparison with an explicit sourced reference and compensation basis; the local wording reviewer does not estimate salary.'})
+                  note='AI feedback uses checked source quotations. Review the interpretation and completeness before acting on it.',
+                  career_note='Explore these role ideas using the supporting evidence.',
+                  salary_analysis={'available': False, 'reason': 'Use India Salary Comparison for sourced pay ranges.'})
     return report

@@ -1,5 +1,5 @@
 """Stateless guest workflow. Documents and decisions are never stored in a result database."""
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 import asyncio
@@ -9,11 +9,15 @@ from threading import BoundedSemaphore
 
 from ml.claim_auditor import audit_claim
 from ml.careerlens_engine import CareerLensEngine
-from ml.pdf_processing import extract_pdf_isolated
+from ml.pdf_processing import extract_pdf_isolated, read_pdf_upload
 from ml.pdf_export import create_pdf
+from ml.pdf_settings import PdfAppearance
+from ml.word_export import create_docx, DOCX_MIME
 from ml.rewrite_workflow import proposals, reorder_sections, TEMPLATES
 from ml.input_suitability import suitability_warning
 from integrations.writing_tips import get_tip, tip_status
+from ml.demo_ai import FIXTURE, DemoRequest, demo_enabled, run_demo
+from integrations.local_llm import document_ai_enabled, local_model, inference_queue
 
 router = APIRouter(prefix='/api/workspace')
 engine = CareerLensEngine()
@@ -55,6 +59,10 @@ class Revision(Inputs):
     template: str = Field(default='original', max_length=40)
 
 
+class GuestExport(Revision, PdfAppearance):
+    pass
+
+
 class Audit(Inputs):
     edit: Edit
 
@@ -94,9 +102,13 @@ def reconstruct(request):
 
 
 @router.get('/capabilities')
-async def capabilities():
-    return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(),
-            'local_review': os.getenv('CAREERLENS_PUBLIC') != 'true',
+async def capabilities(tips_only: bool = False):
+    # The writing panel remounts after edits. It needs no inference server probe.
+    if tips_only:
+        return {'tips': tip_status()}
+    ai_available = document_ai_enabled() and (await asyncio.to_thread(local_model.status))['available']
+    return {'public': os.getenv('CAREERLENS_PUBLIC') == 'true', 'tips': tip_status(), 'ai_demo': demo_enabled(),
+            'ai_review': ai_available, 'local_review': ai_available,
             'privacy': 'Documents are processed on this server without a saved history. Download your work before clearing or reloading.'}
 
 
@@ -108,7 +120,12 @@ async def analyze(request: Revision):
     text = reconstruct(request)
     result = await asyncio.to_thread(engine.analyze_resume_jd_pair, text, request.jobDescription)
     # Return only this request's data. No shared results, cookies, tokens containing text, or history.
-    return {'resume': text, 'sourceResume': request.resume, 'coverage': result['analysis']['atsScore'],
+    from ml.document_privacy import privacy_summary
+    preview = await asyncio.to_thread(privacy_summary, text, request.jobDescription)
+    return {'documentPrivacy': preview, 'resume': text, 'sourceResume': request.resume, 'coverage': result['analysis']['atsScore'],
+            'matching': {key: result['detailed_results']['matching'][key] for key in ('skill_overlap', 'missing_skills')},
+            'evidence_summary': result['detailed_results']['evidence_summary'],
+            'qualification_summary': result['detailed_results']['qualification_summary'],
             'requirements': result['detailed_results']['requirements'], 'proposals': proposals(text),
             'templates': [{'id': key, 'label': val['label']} for key, val in TEMPLATES.items()],
             'bullets': [{'line': i+1, 'original': line} for i, line in enumerate(text.splitlines())
@@ -123,10 +140,14 @@ async def audit(request: Audit):
 
 
 @router.post('/export')
-async def export(request: Revision):
+async def export(request: GuestExport):
     text = reconstruct(request)
     try:
-        content = await asyncio.to_thread(create_pdf, text)
+        if request.exportFormat == 'docx':
+            content = await asyncio.to_thread(create_docx, text, **request.render_options())
+            return Response(content, media_type=DOCX_MIME, headers={
+                'Content-Disposition': 'attachment; filename="careerlens-resume.docx"'})
+        content = await asyncio.to_thread(create_pdf, text, **request.render_options())
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return Response(content, media_type='application/pdf', headers={
@@ -136,13 +157,7 @@ async def export(request: Revision):
 @router.post('/extract')
 async def extract(file: UploadFile = File(...), pdfPassword: str = Form('')):
     try:
-        content = await file.read(5 * 1024 * 1024 + 1)
-        if len(content) > 5 * 1024 * 1024:
-            raise HTTPException(413, 'PDF files must be 5 MB or smaller.')
-        if not (file.filename or '').lower().endswith('.pdf') or not content.lstrip().startswith(b'%PDF-'):
-            raise HTTPException(422, 'Choose a readable PDF file.')
-        if len(pdfPassword) > 200:
-            raise HTTPException(422, 'PDF password is too long.')
+        content = await read_pdf_upload(file, pdfPassword)
         return await asyncio.to_thread(parse_guest_pdf, content, pdfPassword)
     finally:
         await file.close()
@@ -154,11 +169,19 @@ async def tips(request: Tip):
 
 
 @router.post('/review')
-async def review(request: Inputs):
-    if os.getenv('CAREERLENS_PUBLIC') == 'true':
-        raise HTTPException(404, 'Local review is only available on the private local stack.')
+async def review(request: Inputs, http_request: Request):
+    if not document_ai_enabled():
+        raise HTTPException(404, 'AI review is unavailable on this deployment.')
     from ml.local_review import review_locally
     try:
-        return await asyncio.to_thread(review_locally, request.resume, request.jobDescription)
+        return await inference_queue.run(review_locally, request.resume, request.jobDescription, request=http_request)
     except Exception:
-        raise HTTPException(503, 'Local Gemma review is unavailable. You can continue editing and exporting.')
+        raise HTTPException(503, 'AI review could not complete. You can continue editing and exporting.')
+
+
+@router.post('/ai-demo')
+async def ai_demo(request: DemoRequest):
+    result = await run_demo(request.operation)
+    if result['provider'] == 'baseline' and request.operation == 'review':
+        result['baseline'] = await analyze(Revision(resume=FIXTURE['resume'], jobDescription=FIXTURE['jd']))
+    return result

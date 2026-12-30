@@ -597,3 +597,26 @@ button:not(:disabled), summary {
 .skeleton-card div:first-child { width: 45%; height: 32px; }
 @media (max-width: 600px) { .skeleton-grid { grid-template-columns: 1fr; } }
 .aurora-decoration.is-paused::after, .aurora-decoration.is-paused .aurora-light-field::after { animation-play-state: paused; }
+
+/* Leave room for the floating header on keyboard and walkthrough jumps. */
+#workspace-main :is(button, summary, input, textarea, a, [tabindex], aside) { scroll-margin-top: 104px; }
+#workspace-main .theme-panel { min-width: 0; overflow-wrap: anywhere; }
+#workspace-main .theme-panel .text-neutral-500 { color: #606575; }
+@media (max-width: 640px) {
+  #workspace-main :is(.theme-secondary, .metallic-button, .disclosure-summary) { min-height: 44px; }
+}
+
+.edit-workspace[open] { position:static; width:100%; max-width:none; margin:0 0 1.5rem; color:inherit; background:white; }
+.edit-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1.25rem; align-items:start; }
+.edit-layout .edit-option { display:block; width:100%; padding:.8rem; text-align:left; font-size:.92rem; border:1px solid var(--ui-border); border-radius:12px; }
+.edit-option small { display:block; margin-top:.25rem; color:#57637a; }
+.edit-option[aria-pressed=true], .edit-option:hover { background:#eef1fc; }
+.edit-layout > :first-child { max-height:72dvh; overflow:auto; }
+@media(max-width:899px){
+ body:has(.edit-workspace:modal) { overflow:hidden; }
+ .edit-workspace[open] { position:fixed; inset:0; height:100dvh; max-height:none; margin:0; padding:1rem; overflow:auto; }
+ .edit-layout { display:flex; flex-direction:column; align-items:stretch; gap:1rem; }
+ .edit-layout > :first-child { order:2; max-height:none; }
+ .edit-mobile-back { display:flex; align-items:center; justify-content:space-between; gap:.5rem; font-size:.82rem; position:sticky; top:-1rem; z-index:3; background:white; width:100%; text-align:left; padding:1rem 0; }
+}
+@media(min-width:900px){.edit-mobile-back{display:none}}

@@ -68,6 +68,32 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(report['roles'][0]['mentioned_essential_count'], 1)
         self.assertFalse(report['experience_context']['verified'])
 
+    def test_development_path_follows_essential_gaps_and_omits_applied_skills(self):
+        role = profile('2512.4', 'software developer', ['Python', 'debug software', 'SQL'])
+        role['optional'] = profile('other', 'other', ['Excel'])['essential']
+        with patch.object(career, 'load_profiles', return_value=([role], None, {})):
+            result = career.recommend('Developed Python applications. Learning SQL.')
+        path = result['roles'][0]['development_path']
+        self.assertEqual([step['name'] for step in path], ['debug software', 'SQL', 'Excel'])
+        self.assertEqual(path[1]['status'], 'learning')
+        self.assertEqual(path[0]['uri'], role['essential'][1]['uri'])
+        self.assertTrue(all(step['practice'] and step['artifact'] for step in path))
+
+    def test_title_context_requires_two_terms_in_one_activity(self):
+        role = profile('2221.2', 'nurse responsible for general care', ['manage staff'])
+        with patch.object(career, 'load_profiles', return_value=([role], None, {})):
+            for text, supported in [('Provided nursing care.', True), ('Provided nursing support. Managed patient care.', False)]:
+                result = career.recommend(text)['roles'][0]
+                self.assertEqual(result['ranking_components']['title_support'], supported)
+                self.assertEqual(result['matched_essential_count'], 0)
+
+    def test_original_twelve_cases_remain_first(self):
+        cases = json.loads(Path('evaluation/career_cases.json').read_text(encoding='utf8'))['cases']
+        self.assertEqual([row['id'] for row in cases[:12]],
+                         'software data accounts nursing teaching design mechanical civil cooking electrical hr database'.split())
+        self.assertGreaterEqual(len(cases), 50)
+        self.assertEqual(len({row['id'] for row in cases}), len(cases))
+
     def test_learning_and_negated_only_inputs_do_not_recommend(self):
         for text in ['Learning Python.', 'No Python experience.', 'I want to become a nurse.', 'Ada Example']:
             self.assertFalse(self.recommend(text)['available'], text)

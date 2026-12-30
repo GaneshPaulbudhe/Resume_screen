@@ -12,7 +12,7 @@ Keyword comparison, match scores and AI bullet drafting already appear together 
 
 The [official event page](https://www.geeksforgeeks.org/build-with-codex) describes an invitation for working software professionals with at least one year of full-time experience, a live Codex session and a project submission. The public FAQ includes various project types among the examples. The detailed scoring rubric, reuse terms, collaboration restrictions and exact submission window still need confirmation from the entrant's materials.
 
-CareerLens is a new project created for this challenge. The root commit attributes the initial release to Ganesh Paulbudhe. Confirm the entrant, actual contributions and reuse rules before submitting.
+CareerLens is a new project created for this challenge. The root commit attributes the initial release to Ganesh Paulbudhe. Keep genuine contribution records and third-party credits accurate; check remaining submission requirements against the entrant's materials.
 
 ## What a reviewer encounters
 
@@ -33,4 +33,4 @@ CareerLens is a new project created for this challenge. The root commit attribut
 4. **60–75 seconds.** Accept the supported edit, review the highlighted changes and download the PDF. Show why coverage stayed constant.
 5. **75–90 seconds.** Use the unrelated document example to show when CareerLens asks for better input. End with measured results and a link to the Codex work.
 
-This walkthrough is a proposed target. The current app lacks the interactive rejected-edit explanation and input suitability step. See the [challenge plan](../tasks/TASK-2-plan.md).
+This walkthrough is a proposed target. The current app lacks the interactive rejected-edit explanation and input suitability step. See the [challenge plan](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-2-plan.md).

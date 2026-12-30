@@ -64,5 +64,5 @@ def t5_candidates(bullets, job):
                 continue
             result = _t5.rewrite_bullet(bullet['text'], job, 1)[0]['rewritten']
             edits.append({'line': bullet['line'], 'original': bullet['text'], 'proposed': result,
-                          'reason': 'Experimental T5 proposal from AI-reviewed fictional training pairs; protected-fact and Gemma comparison checks required.'})
+                          'reason': 'Experimental T5 proposal from AI-reviewed fictional training pairs; protected-fact and AI comparison checks required.'})
         return {'edits': edits}

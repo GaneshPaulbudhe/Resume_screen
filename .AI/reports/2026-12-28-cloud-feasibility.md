@@ -55,4 +55,4 @@ docker compose -p careerlens-t10probe -f compose.guest.yml -f deploy/compose.cpu
 docker compose -p careerlens-t10probe -f compose.guest.yml -f deploy/compose.cpu-probe.yml down
 ```
 
-Do not run the private development stack on a public IP. Use [Task 10](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) for the full cloud checklist. No optional model or sponsor account is a substitute for provider, data use, artifact license and reviewer access approval.
+Do not run the private development stack on a public IP. Use [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#zero-cost-hosting-decision) for the full cloud checklist. No optional model or sponsor account is a substitute for provider, data use, artifact license and reviewer access approval.

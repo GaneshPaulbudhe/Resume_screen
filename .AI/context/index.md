@@ -1,13 +1,8 @@
 # Context index
 
-**Current active task · [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md)** · Partial. Local preflight only. [Automatic AI rehearsal](../reports/2026-12-30-automatic-ai.md) completed on loopback. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
+**Active · [Task 1 · Before deployment](../tasks/TASK-1-plan.md)** · Partial. Development closed. Local checks only.
 
-## Planned queue
-
-Complete one task before activating the next. See the [task register](../tasks/tasks.md) for acceptance checks.
-
-- [TASK-9 · Results experience redesign](../tasks/TASK-9-plan.md) · Implemented locally, study pending
-- [TASK-10 · Release readiness and deployment verification](../tasks/TASK-10-plan.md) · Active, local preflight
+Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) and [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) are planned.
 
 ## Context pages
 
@@ -19,7 +14,7 @@ Complete one task before activating the next. See the [task register](../tasks/t
 | [Codebase and runtime](codebase-and-runtime.md) | Where code lives, how to start it, and what was observed |
 | [Current capabilities](WHAT-THE-PRODUCT-IS-CURRENTLY-CAPABLE-OF.md) | User-visible features and optional components |
 | [Gaps and next steps](gaps-and-next-steps.md) | What evidence and product work remain |
-| [Challenge entry proposal](../tasks/plan.md#challenge-entry-proposal) and [tasks](../tasks/tasks.md#proposed-challenge-improvements) | Proposed judge experience, decisions, owners and verification order |
+| [Deployment plan](../tasks/plan.md) | Release phases and acceptance criteria |
 | [Gotchas](gotchas.md) | Constraints that are easy to miss |
 | [Work history](work-history.md) | Dated changes with evidence links |
 | [Project structure](reference/PROJECT_STRUCTURE.md) | Detailed module map |

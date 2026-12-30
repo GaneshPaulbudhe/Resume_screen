@@ -1,5 +1,10 @@
 # Work history
 
+## Deployment phase
+
+Closed the development queue and moved all open release work into [three sequential tasks](../tasks/tasks.md). Task 1 is active. Older task IDs below refer to development history at c67b583.
+
+
 ### 30 December 2026 · Task 10 preflight
 
 Activated Task 10 and carried forward the pending Results study. Added a [restricted staging rehearsal](../../deploy/STAGING.md), session quotas, evidence checks and a [verification report](../reports/2026-12-30-task10.md). Mixed OCR concurrency, AI parity, operator decisions and actual hosting remain open.
@@ -14,11 +19,11 @@ Editable Word export now accompanies PDF in both workspaces. The rebuilt Docker 
 
 ### 29 December 2026 · Task consolidation
 
-Closed Tasks 1–7 for tracking at the owner's request. [Original plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) remain in Git. Moved outstanding decisions, regression tests and device checks into [Task 10](../tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) and set [Task 8](../tasks/TASK-8-plan.md) as next. Historical verification limits still apply.
+Closed Tasks 1–7 for tracking at the owner's request. [Original plans](https://github.com/GaneshPaulbudhe/Resume_screen/tree/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks) remain in Git. Moved outstanding decisions, regression tests and device checks into [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#outstanding-work-from-tasks-17) and set [Task 8](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-8-plan.md) as next. Historical verification limits still apply.
 
 ### 29 December 2026 · Final competition materials
 
-Added [T10-10A and T10-10B](../tasks/TASK-10-plan.md#final-video-and-readme-before-release) as required pre-release work. Capture the stable interface first, then refresh the README around the final video. Task 7 remains active.
+Added [T10-10A and T10-10B](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#final-video-and-readme-before-release) as required pre-release work. Capture the stable interface first, then refresh the README around the final video. Task 7 remains active.
 
 ### 29 December 2026 · Task 7
 
@@ -26,11 +31,11 @@ Started Task 7 at owner request with T6-08 parked. Added the guided fictional wo
 
 ### 29 December 2026 · Cloud feasibility
 
-[Local probes](../reports/2026-12-28-cloud-feasibility.md) verified Arm64 builds and guest text workflows. Emulated OCR exceeded the worker deadline. Gemma timed out on two x86 CPUs. Qwen3 1.7B completed reviews and rewrites with two explicit threads but exceeded the requested qualification count. Both test stacks were removed and the model volumes retained. [Task 10 preflight](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) remains partial pending public feature parity, output quality and native cloud checks. No default model change or deployment.
+[Local probes](../reports/2026-12-28-cloud-feasibility.md) verified Arm64 builds and guest text workflows. Emulated OCR exceeded the worker deadline. Gemma timed out on two x86 CPUs. Qwen3 1.7B completed reviews and rewrites with two explicit threads but exceeded the requested qualification count. Both test stacks were removed and the model volumes retained. [Task 10 preflight](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#zero-cost-hosting-decision) remains partial pending public feature parity, output quality and native cloud checks. No default model change or deployment.
 
 ### 28 December 2026 · Hosting constraint
 
-The owner requires zero hosting spend and full functionality. [Task 10](../tasks/TASK-10-plan.md#zero-cost-hosting-decision) compares options and records the cloud-only requirement, Gemini restrictions, remaining guest feature gaps and preflight checks. The owner ruled out laptop hosting. No host selected or exposed.
+The owner requires zero hosting spend and full functionality. [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md#zero-cost-hosting-decision) compares options and records the cloud-only requirement, Gemini restrictions, remaining guest feature gaps and preflight checks. The owner ruled out laptop hosting. No host selected or exposed.
 
 ### 28 December 2026 · Task 6 local verification
 
@@ -46,11 +51,11 @@ Started by owner request. Implemented separate skill and qualification evidence,
 
 ### 28 December 2026 · Post-deployment checks
 
-Consolidated real-host acceptance from Tasks 3–9 and earlier UX-07 and CL-15 in [Task 10](../tasks/TASK-10-plan.md). Task 4 remains active for local pinned-revision checks. No deployment or live acceptance was performed.
+Consolidated real-host acceptance from Tasks 3–9 and earlier UX-07 and CL-15 in [Task 10](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-10-plan.md). Task 4 remains active for local pinned-revision checks. No deployment or live acceptance was performed.
 
 ### 27 December 2026 · Template and Results plans
 
-Scheduled [four résumé designs](../tasks/TASK-8-plan.md) and an [overview-first Results page](../tasks/TASK-9-plan.md). Moved overlapping Task 7 checks and the final rehearsal to their new owners. Task 4 remains active. These are plans only.
+Scheduled [four résumé designs](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-8-plan.md) and an [overview-first Results page](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/TASK-9-plan.md). Moved overlapping Task 7 checks and the final rehearsal to their new owners. Task 4 remains active. These are plans only.
 
 ### 27 December 2026 · Workspace reliability
 
@@ -62,7 +67,7 @@ TASK-3 remains active. Implemented permission checks and renewal, hosted PDF res
 
 ### 25 December 2026 — Sequential roadmap for Tasks 4–7
 
-Added four [queued plans](../tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](../tasks/tasks.md#sequential-queue). [TASK-3](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-5-plan.md). Implementation and release testing remain planned.
+Added four [queued plans](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/plan.md#sequential-delivery) and 42 acceptance checks to the [register](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/tasks.md#sequential-queue). [TASK-3](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-3-plan.md) remains active. A read-only Python check reproduced both mixed Python/SQL classification cases documented in [TASK-5](https://github.com/GaneshPaulbudhe/Resume_screen/blob/42a3e6c36d43e020ee432e289e388407c9a27815/.AI/tasks/TASK-5-plan.md). Implementation and release testing remain planned.
 
 ### 25 December 2026 — making it legal
 
@@ -109,7 +114,7 @@ Implemented navigation and draft retention, first-paint and cache improvements, 
 
 ### 2026-12-21 — Navigation and slow-network audit
 
-Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](../tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
+Measured the local production app at `c210cb0` with fictional data and simulated mobile network and CPU limits. Recorded [timings, failure cases and limits](../reports/2026-12-21-performance.md) and added [prioritized work](https://github.com/GaneshPaulbudhe/Resume_screen/blob/c67b5837a181d5e6e63f8746a46685e4999210e5/.AI/tasks/tasks.md#responsiveness-work). This pass covered investigation and planning only.
 
 ### 2026-12-21 — Themed select menus and form spacing
 

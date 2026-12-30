@@ -1,11 +1,9 @@
 # Active task handoff
 
-**Current active task · [TASK-10 · Release readiness and deployment verification](../TASK-10-plan.md)** · Partial. Local preflight only. Task 9 implementation is complete. Its first-time study carries into T10-00A. No deployment, publication or submission approved.
+**[Task 1 · Before deployment](../TASK-1-plan.md) · Active, partial.** Development is closed. No cloud deployment, spending, publication or submission is approved.
 
-See [evidence and limits](../../reports/2026-12-30-task10.md), [rehearsal instructions](../../../deploy/STAGING.md) and [register](../tasks.md). Keep all tests fictional and restricted. The [automatic AI rehearsal](../../reports/2026-12-30-automatic-ai.md) uses Qwen on port 3010 and permits Gemini only for the fixed fictional demo. No new processors, real documents in external tests or spending.
+Start with branding and third-party licence review. Record the naming decision, confirm a public contact and audit dependencies, models, fonts and data sources. Continue the remaining local checks and verify a ₹0 host independent of the laptop. Keep tests fictional and access restricted.
 
-[Task 10C](../../reports/2026-12-30-results-resume.md) passed local browser checks. Content editing is in Results. Resume handles appearance, preview and exports. Repeat on staging and check the native print dialog before recording the walkthrough.
+Local evidence covers [staging rehearsal](../../reports/2026-12-30-task10.md), [AI routing](../../reports/2026-12-30-automatic-ai.md) and [Results and Resume](../../reports/2026-12-30-results-resume.md). The [first-time study](../../reports/task9-study.md) remains open.
 
-1. Confirm the invitation, entry dates, eligibility, proof, review window and access rules. Obtain operator contact, branding, data and licence decisions. Arrange the [pending study](../../reports/task9-study.md), physical touch and screen-reader checks.
-2. Pin a clean revision and repeat the suite. Confirm an available zero-cost India Arm allocation and obtain explicit staging approval before provisioning. Test native capacity, model quality, all guest feature differences, retention, recovery, alerts and billing with the laptop off.
-3. Complete protected T10-01 through T10-10. Freeze the walkthrough, produce the animated video and update README. Obtain separate publication and submission approval. T10-11 follows publication.
+Next phase is [Task 2](../TASK-2-plan.md) after restricted deployment. [Task 3](../TASK-3-plan.md) covers the competition release. See the [register](../tasks.md).

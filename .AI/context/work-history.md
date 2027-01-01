@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Ubuntu handoff
+
+- Added the [fresh-session setup guide](../../deploy/UBUNTU-CODEX.md) for the reported AMD laptop and linked it from the active task. The separate model download procedure still needs a first run on Ubuntu.
+
 ### 1 January 2027 · Preflight fixes
 
 - [Verified locally](../reports/2027-01-01-preflight.md) the colleague-name regression, revised permission version, production build, 219 Python tests, 12 Node tests, live Gemini and controlled Qwen fallback with signed acceptance. Added the Ubuntu launcher and isolated resource overlays. Host access remains closed.

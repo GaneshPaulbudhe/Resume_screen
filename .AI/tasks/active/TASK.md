@@ -1,5 +1,7 @@
 # Active handoff · 1 January 2027
 
+**Starting on the Ubuntu laptop?** Follow the [Codex setup handoff](../../../deploy/UBUNTU-CODEX.md) for host details, installation, model preparation, verification and the local access boundary. The application changes were pushed to `codex/testing` at `0711270`. Physical laptop tests are pending.
+
 **[Task 1](../TASK-1-plan.md) · Partial.** Ubuntu laptop first. [Audit](../../reports/2027-01-01-release-audit.md) · [Schedule](../plan.md) · [Readiness record](../../reports/task-1-readiness.md)
 
 1. Owner confirms organizer deadline, eligibility, judging window and form. Preserve workshop evidence privately. Start the [Codex pack](../TASK-3-plan.md#codex-evidence-pack) now.

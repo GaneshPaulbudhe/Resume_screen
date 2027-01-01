@@ -2,7 +2,7 @@
 
 **[Task 1 · Before deployment](../TASK-1-plan.md) · Active, partial.** Development is closed. No cloud deployment, spending, publication or submission is approved.
 
-Start with 1.1. Check the current entry form, deadline, access requirements and judging window. In parallel, review naming and licences, confirm the public contact, verify Oracle Always Free capacity without trial credits and recruit first-time testers. Record decisions and checks in the [readiness record](../../reports/task-1-readiness.md).
+Start with the [eligibility question](../../reports/task-1-readiness.md#competition-check) in 1.1. Confirm eligibility treatment and verify the estimated 19 January 2027 cutoff. The owner has created an Oracle Cloud account. In parallel, review naming and licences, confirm the public contact, verify Oracle Always Free capacity without trial credits and recruit first-time testers. Record decisions and checks in the [readiness record](../../reports/task-1-readiness.md).
 
 Finish 1.1 through 1.8 before requesting approval for the exact restricted deployment. Keep Task 1 active through 1.9 until access denial, authorized analysis, PDF and session cleanup pass on the host. Use fictional data only.
 

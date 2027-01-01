@@ -18,6 +18,12 @@ Complete these two P0 checks in order after the external walkthrough, once the r
   - Show the strongest before-and-after example, current screenshots, setup steps, architecture, AI and privacy boundaries, test evidence, Codex-assisted fixes and credits. Distinguish hosted capabilities from optional development tools.
   - **Verify** · Preview rendered Markdown at desktop and phone widths. Test video playback, images, links and setup instructions with reviewer-equivalent access. Record the README revision and resolve discrepancies before release. Recheck public links signed out in 3.4.
 
+## Codex evidence pack
+
+- [ ] Use the [rubric and form requirements](../reports/task-1-readiness.md#competition-check). Map Understand, Plan, Build, Test, Review, Document, Ship and Automate to dated decisions, representative Codex interactions, commits, test results and limitations. Show actual automation and its result.
+- [ ] Inventory project sessions from both machines. Record available timestamps, model IDs, reasoning effort, token usage, capabilities and why each was used. Separate Codex models from application inference. Deduplicate cumulative counts, mark missing fields unknown and identify gaps in transcript coverage. Check whether complete transcripts are required before including any. Exclude secrets, personal data, unrelated conversations, private instructions and raw logs.
+- [ ] Verify one supported file under 10 MB opens correctly. Confirm applicant name, response email, Codex registration email, attendance date and project title privately. Check the public repository and live URL or runnable release from a clean environment. Keep final submission subject to owner approval.
+
 ## After approved public access
 
 - [ ] **3.4 · Public smoke and observation (P0)** · Once separately authorized and live, use a signed-out browser and another network to check the published URL, intended access, policies, sample, download and clear. Monitor health, errors, quotas and spend. Use the incident procedure for regressions.

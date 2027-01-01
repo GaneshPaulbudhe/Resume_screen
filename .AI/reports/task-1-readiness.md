@@ -1,6 +1,6 @@
 # Task 1 readiness record
 
-[Compact Qwen rehearsal](2027-01-01-compact.md) passed on the development machine. Run [one Ubuntu retest](../../deploy/UBUNTU-CODEX.md), then prepare restricted deployment with the verified profile.
+[Compact Qwen rehearsal](2027-01-01-compact.md) passed on the development machine. [Ubuntu passed](2027-01-01-ubuntu-final-retest.md). [Isolated gateway checks](2027-01-01-gateway.md) passed. Next is [hostname and Access setup](../../deploy/CLOUDFLARE.md).
 
 **1 January 2027 · Hold.** [Task 1](../tasks/TASK-1-plan.md) remains active. No candidate has been accepted for restricted deployment. See the [current audit and reproduced masking failure](2027-01-01-release-audit.md). This is a tracking sheet. Earlier observations do not count as a fresh run.
 

@@ -1,0 +1,14 @@
+# Local configuration for a named tunnel. Replace all four example values.
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/credentials.json
+metrics: 127.0.0.1:2000
+ingress:
+  - hostname: review.example.org
+    service: http://127.0.0.1:8080
+    originRequest:
+      access:
+        required: true
+        teamName: example-team
+        audTag:
+          - example-application-audience
+  - service: http_status:404

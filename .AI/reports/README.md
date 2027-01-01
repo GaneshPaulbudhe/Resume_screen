@@ -4,6 +4,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Restricted gateway](2027-01-01-gateway.md) | Private Docker rehearsal and pending live Access checks. |
 | [Final Ubuntu Qwen retest](2027-01-01-ubuntu-final-retest.md) | Passing private laptop profile, timings and verification limits |
 | [Compact Qwen](2027-01-01-compact.md) | Local deadline, cancellation and model checks before Ubuntu retest. |
 | [Ubuntu local setup](2027-01-01-ubuntu-local.md) | Host inspection, installed tools, configuration checks and sandbox limits |

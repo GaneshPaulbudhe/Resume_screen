@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Restricted deployment preparation
+
+- Reviewed the Ubuntu Qwen pass and prepared a separate gateway and optional named connector with no host port mappings. [Isolated rehearsal](../reports/2027-01-01-gateway.md) passed. [Owner guide](../../deploy/CLOUDFLARE.md) covers DNS, Access, approval and rollback. External access remains closed.
+
 ### 1 January 2027 · Final Ubuntu Qwen retest
 
 - [Private laptop retest](../reports/2027-01-01-ubuntu-final-retest.md) passed review and rewrite with Qwen in 33.1 s and 33.3 s. The guest smoke and HTTP checks passed. The passing profile remains on loopback. Model tuning is complete and restricted deployment preparation is next.

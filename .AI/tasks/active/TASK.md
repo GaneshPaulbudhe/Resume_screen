@@ -1,13 +1,12 @@
-# Active task handoff
+# Active handoff · 1 January 2027
 
-**[Task 1 · Before deployment](../TASK-1-plan.md) · Active, partial.** Development is closed. No cloud deployment, spending, publication or submission is approved.
+**[Task 1](../TASK-1-plan.md) · Partial.** Ubuntu laptop first. [Audit](../../reports/2027-01-01-release-audit.md) · [Schedule](../plan.md) · [Readiness record](../../reports/task-1-readiness.md)
 
-Start with the [eligibility question](../../reports/task-1-readiness.md#competition-check) in 1.1. Confirm eligibility treatment and verify the estimated 19 January 2027 cutoff. The owner has created an Oracle Cloud account. In parallel, review naming and licences, confirm the public contact, verify Oracle Always Free capacity without trial credits and recruit first-time testers. Record decisions and checks in the [readiness record](../../reports/task-1-readiness.md).
+1. Owner confirms organizer deadline, eligibility, judging window and form. Preserve workshop evidence privately. Start the [Codex pack](../TASK-3-plan.md#codex-evidence-pack) now.
+2. Run `bash deploy/laptop.sh preflight` from the repository root on Ubuntu per the [laptop guide](../../../deploy/LAPTOP.md) before installing or exposing anything. Check name, operator contact and free DNS conditions in parallel.
+3. Review the [preflight fixes](../../reports/2027-01-01-preflight.md). Recheck the regression and browser suite on the frozen candidate. Keep hosted Gemini off until approved for the actual audience and data. Save all intended hybrid files in a reviewed release revision. Rebuild from scratch without the development cache.
+4. Prove baseline, OCR, exports and real Qwen inside the laptop budget. Check each request against the proxy timeout. Prepare the tunnel-specific ingress and independent runnable package. Complete the restricted deployment receipt only after authorized external tests.
 
-Finish 1.1 through 1.8 before requesting approval for the exact restricted deployment. Keep Task 1 active through 1.9 until access denial, authorized analysis, PDF and session cleanup pass on the host. Use fictional data only.
+The local hybrid loopback stack passed a fictional smoke. Nothing establishes laptop capacity or public availability. No domain registration, host changes, payment, deployment, publication or submission performed by this audit. Oracle capacity is a later check.
 
-Local evidence covers [staging rehearsal](../../reports/2026-12-30-task10.md), [AI routing](../../reports/2026-12-30-automatic-ai.md) and [Results and Resume](../../reports/2026-12-30-results-resume.md). The [first-time study](../../reports/task9-study.md) remains open.
-
-Latest evidence: [2027-01-01 repository status](../../context/work-history.md).
-
-Next phase is [Task 2](../TASK-2-plan.md) after restricted deployment, including the [hosted Qwen benchmark](../TASK-2-plan.md#hosted-qwen-benchmark). [Task 3](../TASK-3-plan.md) covers the competition release. See the [register](../tasks.md).
+Next is [host verification](../TASK-2-plan.md) then [competition delivery](../TASK-3-plan.md). Follow the documented runnable contingency if the hosted path is blocked. Preserve unresolved evidence.

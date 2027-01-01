@@ -16,6 +16,8 @@ primary_domains: Document processing, NLP, evidence retrieval, AI-assisted writi
 
 # CareerLens — Project and Contribution Profile
 
+> Historical December snapshot. The January [hybrid update](../../reports/2027-01-01-hybrid-ai.md) supersedes fixture-only routing claims below. Check the [release audit](../../reports/2027-01-01-release-audit.md) before reusing privacy, host or provider claims.
+
 ## 1. Project identity and ownership
 
 CareerLens is a résumé analysis and editing application that compares a person's experience with a target job description, explains the supporting evidence, and helps produce a revised résumé through individually reviewed changes.

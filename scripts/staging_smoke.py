@@ -64,7 +64,7 @@ def check_sessions(session):
     try:
         for _ in range(5):
             grant = session.post(BASE + '/api/consent', json=dict(
-                version='2026-12-27', adult=True, authorized=True, agreed=True), timeout=10)
+                version='2027-01-01', adult=True, authorized=True, agreed=True), timeout=10)
             grant.raise_for_status()
             tokens.append(grant.json()['token'])
         assert len(set(tokens)) == 5

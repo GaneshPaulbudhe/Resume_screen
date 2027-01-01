@@ -103,6 +103,7 @@ class ReviewedExport(RewriteRequest, PdfAppearance):
 
 
 class ProposalRequest(AnalysisRequest):
+    maskedGeminiConsent: str | None = Field(default=None, min_length=1, max_length=96)
     engine: Literal['gemma', 't5'] = 'gemma'
 
 
@@ -316,6 +317,11 @@ async def local_rewrite_proposals(request: ProposalRequest, http_request: Reques
     if not document_ai_enabled():
         raise HTTPException(404, 'AI writing suggestions are unavailable on this deployment.')
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if request.maskedGeminiConsent:
+        from ml.hybrid_ai import run_hybrid
+        if request.engine != 'gemma':
+            raise HTTPException(422, 'Masked rewriting requires the default engine.')
+        return await run_hybrid('rewrite', request, http_request)
     if public and request.engine != 'gemma':
         raise HTTPException(422, 'This AI option is unavailable on this deployment.')
     try:

@@ -2,6 +2,19 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Preflight fixes
+
+- [Verified locally](../reports/2027-01-01-preflight.md) the colleague-name regression, revised permission version, production build, 219 Python tests, 12 Node tests, live Gemini and controlled Qwen fallback with signed acceptance. Added the Ubuntu launcher and isolated resource overlays. Host access remains closed.
+
+### 1 January 2027 · Laptop release audit
+
+- [Audited](../reports/2027-01-01-release-audit.md) source, profiles, official rubric and local Docker behavior. 214 Python and 12 Node tests, lint, typecheck, build and guest smoke passed. Reproduced an unmasked name in an eligible preview offline. No public release.
+- [Tasks 1–3](../tasks/plan.md) now prioritize restricted Ubuntu deployment, improvements after host checks, demo, README and evidence pack. Oracle Mumbai is deferred after capacity denial. A runnable release protects the submission window. Earlier hosting decisions below are historical.
+
+### 1 January 2027 · Optional masked Gemini
+
+- Both workspaces support per-preview approval, server-side restoration and Qwen fallback. The default remains private. Enabled the local hybrid profile and verified live Gemini and automatic Qwen fallback with two fictional cases. Restored the Gemini adapter and confirmed health. [Verification and limits](../reports/2027-01-01-hybrid-ai.md).
+
 ### 1 January 2027 · Repository status
 
 - CareerLens is a new project created for the GeeksforGeeks Build with Codex challenge. Development branches are `main` and `codex/testing`.

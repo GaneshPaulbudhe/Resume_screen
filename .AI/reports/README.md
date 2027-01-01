@@ -4,6 +4,9 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Preflight fixes](2027-01-01-preflight.md) | Masking regression, provider checks, signed acceptance and Ubuntu preparation |
+| [Release audit](2027-01-01-release-audit.md) | Working tree, regression, runtime, missed identifier, hardware, ingress and competition risks |
+| [Masked Gemini](2027-01-01-hybrid-ai.md) | Document approval, restoration, live Gemini, Qwen fallback and release limits |
 | [Results and Resume](2026-12-30-results-resume.md) | Desktop and mobile editing, PDF print preparation and exports |
 | [Automatic AI](2026-12-30-automatic-ai.md) | Docker, provider routing, fallback, exports and [privacy experiment](2026-12-30-privacy-experiment.md) |
 | [Task 10](2026-12-30-task10.md) | Local restricted HTTPS, CPU inference, privacy, capacity and remaining launch gates |

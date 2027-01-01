@@ -494,7 +494,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
   const enrich = (data: AnalysisResponse, job: string, sample = false) => {
     const source = data.reviewedRevision!.resume
     void runOptional(source, job)
-    if (publicDeployment && systemStatus && !(sample && systemStatus.ai_demo) && !systemStatus.local_ai?.available) {
+    if (publicDeployment && !data.documentPrivacy?.maskedToken && systemStatus && !(sample && systemStatus.ai_demo) && !systemStatus.local_ai?.available) {
       setNotice('AI is unavailable. Evidence checks and writing suggestions are ready.')
       return
     }

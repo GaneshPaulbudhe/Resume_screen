@@ -11,7 +11,7 @@ import main
 from integrations import consent
 
 
-PERMISSION = dict(version='2026-12-27', adult=True, authorized=True, agreed=True)
+PERMISSION = dict(version='2027-01-01', adult=True, authorized=True, agreed=True)
 DOCUMENTS = dict(resume='Fictional applicant\nExperience\n- Assisted with SQL reports.',
                  jobDescription='Data analyst with SQL experience.')
 
@@ -36,7 +36,7 @@ class HostedConsentTests(unittest.TestCase):
             for value, status in [(False, 403), ('true', 422)]:
                 response = self.client.post('/api/consent', json={**PERMISSION, field: value})
                 self.assertEqual(response.status_code, status)
-        for change in ({'version': 'old'}, {'resume': 'FICTIONAL_MARKER'}):
+        for change in ({'version': '2026-12-27'}, {'resume': 'FICTIONAL_MARKER'}):
             response = self.client.post('/api/consent', json={**PERMISSION, **change})
             self.assertEqual(response.status_code, 422)
             self.assertNotIn('FICTIONAL_MARKER', response.text)

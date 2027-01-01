@@ -1,17 +1,17 @@
 # Task 1 readiness record
 
-**1 January 2027 · Hold.** [Task 1](../tasks/TASK-1-plan.md) remains active. No candidate has been accepted for restricted deployment. This is a tracking sheet. Earlier observations do not count as a fresh run.
+**1 January 2027 · Hold.** [Task 1](../tasks/TASK-1-plan.md) remains active. No candidate has been accepted for restricted deployment. See the [current audit and reproduced masking failure](2027-01-01-release-audit.md). This is a tracking sheet. Earlier observations do not count as a fresh run.
 
 | Step | Owner | Current evidence or gap | Required to close |
 | --- | --- | --- | --- |
 | 1.1 Competition | Owner | [Rules checked, eligibility open](#competition-check) | Resolve the eligibility question, confirm cutoff and judging window, verify final submission artifacts |
 | 1.2 Branding and rights | Owner and engineering | [Partial inventory](2026-12-30-task10.md) | Naming decision, component permissions, licence and rendered notices |
 | 1.3 Data handling | Owner and engineering | [Prior inventory](2026-12-27-launch-review.md), public contact pending | Approved contact, tested mailbox and procedures, current legal and provider assessment, verified disclosures |
-| 1.4 Hosting | Owner and engineering | Oracle Cloud account created per owner. [Local feasibility](2026-12-28-cloud-feasibility.md) only | Verify home region, actual free allocation, feature parity and ₹0 estimate |
-| 1.4 [Usage dashboard](../tasks/TASK-1-plan.md#private-usage-dashboard) | Engineering | Planned | Operator-only seven-day aggregate, no personal data, ₹0 without credits |
-| 1.4 [Always Free AI](../tasks/TASK-1-plan.md#always-free-ai-configuration) | Engineering | Oracle selected, capacity unverified | Confirm free sizing, no trial dependency and Qwen benchmark inputs and targets |
+| 1.4 Hosting | Owner and engineering | Ubuntu AMD A12, 8 GB installed, roughly 6 GB available and 512 GB SSD per owner. Mumbai A1 capacity unavailable at last check | [Host measurements](../tasks/TASK-1-plan.md#ubuntu-preflight), external DNS activation, renewal, parity and ₹0 verification |
+| 1.4 [Usage dashboard](../tasks/TASK-1-plan.md#private-usage-dashboard) | Engineering | Planned, conditional | Operator-only seven-day aggregate, no personal data, ₹0 without credits |
+| 1.4 [Laptop AI](../tasks/TASK-1-plan.md#laptop-ai-configuration) | Engineering | Development limits exceed reported headroom | Measure actual RAM, OCR overlap and queued Qwen deadlines |
 | 1.5 Candidate | Engineering | [Earlier UI checks](2026-12-30-results-resume.md) | Clean SHA, artifacts, safety checks and full regression on one version |
-| 1.6 AI and claims | Engineering | [Mixed provider outcomes](2026-12-30-automatic-ai.md) | Routing, consent, recovery, quality and evidence limits for this version |
+| 1.6 AI and claims | Engineering | [Masked route, local live tests](2027-01-01-hybrid-ai.md) | Routing, consent, recovery, quality and evidence limits for this version |
 | 1.7 Usability | Test lead | [Study pending](task9-study.md) | Observed results, device and accessibility evidence, fixes and retests |
 | 1.8 Restricted rehearsal | Engineering and operator | [Local only](2026-12-30-task10.md) | Repeatable rehearsal, recovery evidence, host-specific instructions and stop procedure |
 | 1.9 Deployment | Owner and operator | No approval or deployment recorded | Explicit authorization, restricted installation and initial external checks |
@@ -21,9 +21,9 @@
 Checked 1 January 2027 against the [challenge](https://www.geeksforgeeks.org/build-with-codex), [official instructions and scoring](https://www.geeksforgeeks.org/build-with-codex-access-code) and the owner's pasted [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform). The signed-in form was not independently accessible.
 
 - Owner reported 19 December. Using 2026 from the project timeline gives 19 January 2027 as the one-calendar-month estimate. Aim to finish by 17 January as a buffer. Confirm exact cutoff, time zone and judging window with the organizer.
-- The form requires new individual work started within the workshop window. The challenge repository starts at e746442 on 19 December. Obtain organizer clarification on eligibility before claiming a new project. If excluded, ask about a distinct eligible entry within the window.
+- The form requires new individual work started within the workshop window. The owner confirms a new challenge project. The [earlier review](2026-12-19-challenge-review.md) cites e746442. The current local challenge/main root is c4a433c dated 19 December and e746442 cannot be resolved here. Reconcile these references using the workshop and repository evidence, without inferring the start time from a commit date. Obtain organizer clarification on eligibility before claiming a new project. If excluded, ask about a distinct eligible entry within the window.
 - GitHub's unauthenticated repository API returned public with main as default. The local challenge/main snapshot contains source, history, AGENTS.md, tests and README. Recheck final links and exclude credentials, employer material and customer data before submission.
-- Submit a [public repository](https://github.com/GaneshPaulbudhe/Resume_screen), one Codex evidence file up to 10 MB and either a live URL or runnable release with setup instructions. Cloud hosting remains the project plan. A runnable release is an allowed contingency. Keep form identity fields and workshop proof private.
+- Submit a [public repository](https://github.com/GaneshPaulbudhe/Resume_screen), one Codex evidence file up to 10 MB and either a live URL or runnable release with setup instructions. The [official instructions](https://www.geeksforgeeks.org/build-with-codex-access-code) confirm the runnable alternative. Ubuntu is the first live target. The file limit comes from the owner-provided form. Keep form identity fields and workshop proof private.
 - Judging allocates 30 points to lifecycle depth, 25 to capability fit, 20 to model and reasoning effort choices, 15 to working software and engineering, and 10 to the problem and originality. See the [pack checklist](../tasks/TASK-3-plan.md#codex-evidence-pack).
 
 ## Record each check
@@ -32,7 +32,10 @@ Append dated rows or link to sanitized reports. Record each failed attempt and t
 
 | Date and step | SHA, profile and environment | Expected | Observed and evidence link | Status | Owner and next action |
 | --- | --- | --- | --- | --- | --- |
-| Pending | | | | | |
+| Jan 1 · 1.4–1.6 | a3ce478 plus working changes, Windows and Docker Desktop | Regression and fictional export | [Passed within local scope](2027-01-01-release-audit.md) | Partial | Engineering to pin and test a clean build |
+| Jan 1 · 1.3/1.6 | Same working source | Protect identifiers before optional transfer | Colleague name retained in token-approved preview, contact missing on rendered privacy page | Fail | Add regression, correct and retest, keep hosted transfer off pending approval |
+| Jan 1 · 1.3–1.6 retest | Windows working source | Protect colleague name, verify actual AI routes and signed edits | [Regression and provider checks passed](2027-01-01-preflight.md). Contact, hosted eligibility and hardware still open. | Partial | Run laptop preflight |
+| Jan 1 · 1.4 | Owner CLI evidence, Mumbai AD-1 | 2 OCPUs, 12 GB | OUT_OF_HOST_CAPACITY. No VM evidenced. | Blocked | Defer Oracle, check laptop first |
 
 ## Restricted deployment receipt
 
@@ -43,11 +46,13 @@ Append dated rows or link to sanitized reports. Record each failed attempt and t
 | Provider, region, architecture, resources and cost controls | Pending |
 | Commit, image digests, configuration revision and model versions | Pending |
 | Rollback target, access shutdown and teardown owner | Pending |
-| [Oracle recovery](../tasks/TASK-1-plan.md#oracle-recovery-at-zero-cost), alert owner, stable hostname, boot policy, backup date, restore headroom and rebuild rehearsal | Pending |
-| [Hosted drill](../tasks/TASK-2-plan.md#oracle-recovery-drill), agreed timing target and actual ₹0 billing | Deferred to Task 2 |
+| [Laptop recovery](../tasks/TASK-1-plan.md#laptop-ingress-and-recovery), alert owner, stable hostname, boot policy, backup date, restore headroom and rebuild rehearsal | Pending |
+| [Hosted drill](../tasks/TASK-2-plan.md#laptop-recovery-drill), agreed timing target and actual ₹0 billing | Deferred to Task 2 |
 | Deployment time, listener check, TLS, denied and allowed access | Pending |
 | Fictional analysis, reviewed PDF and session clear | Pending |
 | [Hosted Qwen benchmark](../tasks/TASK-2-plan.md#hosted-qwen-benchmark) | Deferred to Task 2 |
 | Decision, date and first Task 2 check | Hold until all required evidence is recorded |
+
+For an approved [runnable alternative](../tasks/plan.md#if-the-live-link-is-at-risk), mark hosting blocked. Record the owner decision, release SHA, fresh install environment, no-key sample and PDF result in the table above.
 
 On a pass, hand the approved configuration and open host-only questions to [Task 2](../tasks/TASK-2-plan.md). No public release or competition submission is authorized by this receipt.

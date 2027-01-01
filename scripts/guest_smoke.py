@@ -33,7 +33,7 @@ def run(base, session=None):
 
     check_denied()
     grant = session.post(base + '/api/consent', json={
-        'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'}, timeout=15)
+        'adult': True, 'authorized': True, 'agreed': True, 'version': '2027-01-01'}, timeout=15)
     grant.raise_for_status()
     assert 'no-store' in grant.headers.get('cache-control', '')
     session.headers['X-CareerLens-Consent'] = grant.json()['token']

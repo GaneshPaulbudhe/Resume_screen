@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tests.test_auto_ocr import scan_pdf
 
 BASE = 'http://127.0.0.1:3016/api/'
-GRANT = dict(version='2026-12-27', adult=True, authorized=True, agreed=True)
+GRANT = dict(version='2027-01-01', adult=True, authorized=True, agreed=True)
 
 
 def level(users):

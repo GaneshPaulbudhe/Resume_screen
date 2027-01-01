@@ -145,7 +145,11 @@ class RequestGuard:
                     message['headers'] = [*message.get('headers', []), (b'cache-control', b'no-store'), (b'x-content-type-options', b'nosniff')]
                 await send(message)
             # Keep the slot until real processing finishes, including client cancellation.
-            task = asyncio.create_task(self.app(scope, bounded_receive, private_send))
+            binding = consent.preview_key.set(receipt.preview_key if receipt else None)
+            try:
+                task = asyncio.create_task(self.app(scope, bounded_receive, private_send))
+            finally:
+                consent.preview_key.reset(binding)
             try:
                 await asyncio.shield(task)
             except asyncio.CancelledError:

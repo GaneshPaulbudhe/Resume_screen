@@ -1,4 +1,4 @@
-"""Network-isolated Gemini adapter. Input consists of a single fixed action."""
+"""Network-isolated Gemini adapter. The optional masked route is separate from the fixed demo."""
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from integrations.writing_tips import generate_demo_json, tip_status
+from ml.hybrid_ai import MaskedRequest, generate_masked
 from ml.demo_ai import DemoRequest, fixture_result
 
 
@@ -28,7 +29,7 @@ app = FastAPI(lifespan=credentials, docs_url=None, redoc_url=None, openapi_url=N
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request, exc):
-    return JSONResponse({'detail': 'Invalid fictional demo action.'}, status_code=422)
+    return JSONResponse({'detail': 'Invalid AI request.'}, status_code=422)
 
 
 @app.get('/health')
@@ -43,3 +44,8 @@ def demo(request: DemoRequest):
     except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
         raise HTTPException(502, 'The sample response could not be validated.') from exc
     return JSONResponse(result, headers={'Cache-Control': 'no-store'})
+
+
+@app.post('/masked')
+def masked(request: MaskedRequest):
+    return JSONResponse(generate_masked(request), headers={'Cache-Control': 'no-store'})

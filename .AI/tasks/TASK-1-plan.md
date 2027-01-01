@@ -14,6 +14,8 @@ Track each step in the [Task 1 evidence record](../reports/task-1-readiness.md).
 
 ## 1.1 · Confirm competition requirements
 
+**Partial.** See the [dated rules and provenance check](../reports/task-1-readiness.md#competition-check). Prioritize resolving eligibility and the exact deadline.
+
 - [ ] Compare the [official challenge](https://www.geeksforgeeks.org/build-with-codex), invitation, organizer messages and latest entry form. Record source, date checked, exact closing date and time zone, judging window, eligibility, originality, collaboration, Codex evidence and submission fields. Resolve conflicting dates directly with the organizer.
 - [ ] Confirm whether judges need a public repository, a live URL, both or other evidence. Record expected link lifetime and whether sign-in is allowed. Keep the rehearsal private even if the final entry must be public.
 - [ ] Document dated commits and examples of Codex work. Check employer rights and exclude confidential code, customer data and credentials. Use sanitized examples to substantiate claims.
@@ -44,10 +46,12 @@ Track each step in the [Task 1 evidence record](../reports/task-1-readiness.md).
 
 ## 1.4 · Confirm feature parity and a viable host
 
+The owner reports creating an Oracle Cloud account. Confirm the assigned home region and Always Free limits in the console. Provisioning remains pending.
+
 - [ ] Compare the [guest build](../../deploy/GUEST-APP.md), private build and [public route rules](../../integrations/request_guard.py). Record each feature's expected behavior, service, model or data dependency, permissions, actual guest behavior and test. Cover extraction, OCR, protected PDFs, MiniLM evidence, BERT, GAT, T5, graphs, career and salary, feeds, AI editing and all exports.
 - [ ] Resolve guest gaps through tested, approved equivalents. Preserve the hosted password restrictions and keep training, admin, metrics and model routes private. Hidden controls and simulated outputs do not prove parity. Record unresolved gaps as blockers or obtain an explicit owner decision before changing scope.
 - [ ] Size the web server, API, OCR worker, inference, catalogue, cache, storage and image builds together. Compare with [feasibility results](../reports/2026-12-28-cloud-feasibility.md). Record risks including the emulated Arm scan timeout and concurrent OCR rejection. Assign native timings to Task 2.
-- [ ] Use [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) as the default. Target one India-region Ampere A1 VM with 2 OCPUs and 12 GB RAM for the judging window, independent of the laptop. Check home region before account creation, actual quota, shapes, availability and idle reclamation. Owner controls account creation and authentication. Never send credentials in chat.
+- [ ] Use [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) as the default. Target one India-region Ampere A1 VM with 2 OCPUs and 12 GB RAM for the judging window, independent of the laptop. Check actual quota, shapes, availability and idle reclamation. Owner controls account creation and authentication. Never send credentials in chat.
 - [ ] Price compute, storage, backups, registry, public IP, egress, DNS, certificates, logs, monitoring and AI at expected and peak usage. Exclude temporary credits and laptop-dependent services. Document safeguards, alerts and shutdown steps. A cost alert alone cannot guarantee zero spend. If capacity is unavailable, evaluate another ₹0 option without silently changing features or enabling paid resources.
 
 ### Private usage dashboard

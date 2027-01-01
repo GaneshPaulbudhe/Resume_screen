@@ -2,6 +2,15 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Repository status
+
+- CareerLens is a new project created for the GeeksforGeeks Build with Codex challenge. Development branches are `main` and `codex/testing`.
+- Verification: `git fsck` clean, remote branch tips matched local tips, and the Python test suite passed (207 tests).
+
+### 1 January 2027 · Challenge requirements and account status
+
+Recorded the [submission rules and open eligibility question](../reports/task-1-readiness.md#competition-check), checked repository visibility and added evidence pack checks. Owner reported Oracle registration. No cloud access, deployment or submission performed.
+
 ### 30 December 2026 · Usage counts and Always Free hosting
 
 Added [private usage counters](../tasks/TASK-1-plan.md#private-usage-dashboard) and [dashboard checks](../tasks/TASK-2-plan.md#usage-dashboard-checks) to the plans. Oracle Always Free is the default. Leave trial credits unused and [benchmark Qwen](../tasks/TASK-2-plan.md#hosted-qwen-benchmark) after restricted deployment. No dashboard deployed, benchmark run or credits consumed.

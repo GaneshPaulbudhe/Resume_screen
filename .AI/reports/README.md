@@ -4,6 +4,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Ubuntu local setup](2027-01-01-ubuntu-local.md) | Host inspection, installed tools, configuration checks and sandbox limits |
 | [Preflight fixes](2027-01-01-preflight.md) | Masking regression, provider checks, signed acceptance and Ubuntu preparation |
 | [Release audit](2027-01-01-release-audit.md) | Working tree, regression, runtime, missed identifier, hardware, ingress and competition risks |
 | [Masked Gemini](2027-01-01-hybrid-ai.md) | Document approval, restoration, live Gemini, Qwen fallback and release limits |

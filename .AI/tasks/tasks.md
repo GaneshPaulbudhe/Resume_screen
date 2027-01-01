@@ -4,7 +4,7 @@
 
 | Task | Status | Evidence needed to close |
 | --- | --- | --- |
-| [1 · Prepare and deploy privately](TASK-1-plan.md) | Active · Partial | [Receipt](../reports/task-1-readiness.md), clean candidate, Ubuntu measurements, supported AI modes, approved restricted HTTPS, denial and external fictional PDF. |
+| [1 · Prepare and deploy privately](TASK-1-plan.md) | Active · Partial | [Receipt](../reports/task-1-readiness.md), [Ubuntu base smoke](../reports/2027-01-01-ubuntu-local.md), clean candidate, remaining Ubuntu measurements, supported AI modes, approved restricted HTTPS, denial and external fictional PDF. |
 | [2 · Test and improve](TASK-2-plan.md) | Planned | Host tests, first-time findings, fixes and retests, working recovery and a capacity decision on the same revision. |
 | [3 · Demo, README and submission](TASK-3-plan.md) | Planned | Real walkthrough, tested README, Codex pack, signed-out verification, owner decisions and confirmation. |
 | Oracle migration | Blocked at last check | Mumbai capacity, cost check, separate approval, native parity and reversible cutover. Outside the competition critical path. |

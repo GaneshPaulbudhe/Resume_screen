@@ -72,7 +72,8 @@ Record only sanitized totals and versions. The launcher can report missing Docke
 
 ### Hostname and access
 
-- [ ] After the naming decision check `careerlens.qzz.io` then `careerlens.dpdns.org` in [DigitalPlat](https://domain.digitalplat.org/). Record slot eligibility, renewal fee, expiry, notice period and account recovery privately. Obtain approval before registration. Reject any required payment. Verify the full hostname can be added as a Free zone, delegate its exact assigned nameservers and wait for Active status and a valid certificate. Verify renewal reminders. Never promise permanence.
+- [x] DigitalPlat free domain `careerlens.dpdns.org`, Cloudflare Free zone, delegation, Universal SSL and Access application configured. See [operator handoff](../../deploy/CLOUDFLARE.md#1-returning-host-preflight).
+- [ ] Verify billing, renewal reminders, recovery, owner-only policy and external enforcement. Check Teams Free Base again on 1 February 2027.
 - [ ] Use a [named Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/get-started/) in the same account. No router port forwarding. Protect the hostname with [Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) **before** publishing any route. Allow named testers only, validate Access tokens at the connector or origin, deny unmatched routes. Confirm eligibility, free limits, data processing, logs and retention. No temporary public development tunnel.
 - [ ] Implement and test a dedicated origin configuration in 1.8. If zone activation, privacy review or the ₹0 renewal condition fails, use the [fallback decision](plan.md#if-the-live-link-is-at-risk).
 

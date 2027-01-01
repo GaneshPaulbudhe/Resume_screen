@@ -2,6 +2,14 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Ubuntu tunnel handoff
+
+Recorded the active domain, dashboard settings and owner-reported billing state in the [deployment guide](../../deploy/CLOUDFLARE.md). Ubuntu preflight stops before login. Tunnel, live restricted Gemini checks and external access remain unverified.
+
+### 1 January 2027 · Competition closeout
+
+Scheduled a reminder for 25 February 2027 and added the [shutdown and billing checklist](../tasks/plan.md#competition-shutdown-and-billing-review). No automatic shutdown or cancellation.
+
 ### 1 January 2027 · Gemini-first deployment correction
 
 - Corrected the restricted launcher and [Ubuntu instructions](../../deploy/CLOUDFLARE.md). Masked Gemini review and rewrite are primary. Compact Qwen is fallback. [Gateway results](../reports/2027-01-01-gateway.md) include both live Gemini responses and observed fallback. No host or public change.

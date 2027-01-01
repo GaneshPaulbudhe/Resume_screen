@@ -4,6 +4,16 @@
 
 Deploy to the Ubuntu laptop first. Keep Oracle Mumbai as the eventual destination. Do not wait for capacity or change hosts during judging without a tested rollback. Target ₹0 additional service fees without credits, including DNS and renewal. Electricity, existing connectivity and availability remain operator dependencies.
 
+## Competition shutdown and billing review
+
+**High priority · Planned for 25 February 2027.** Review usage even if judging continues. Confirm the judging window and obtain owner approval before shutdown. If access must remain open, set a new review date.
+
+- [ ] Inventory CareerLens resources and pending fees across Cloudflare, Gemini, DigitalPlat, Oracle and any other providers actually used. Preserve shared accounts, backups and source.
+- [ ] Stop the connector and remove its DNS route. Verify careerlens.dpdns.org no longer serves the app before removing Access protection. Revoke dedicated sessions and credentials and retire the tunnel.
+- [ ] Stop Ubuntu app and model services, restart jobs and monitors. Revoke dedicated Gemini keys. Check for remaining cloud compute, storage and scheduled jobs.
+- [ ] Cancel project-only subscriptions and add-ons including Zero Trust if activated. Check domain renewals and payment authorizations. Record effective cancellation dates.
+- [ ] Verify no recurring charges remain. Check unbilled usage and final invoices and set a follow-up for any pending billing cycle. Keep open until resolved.
+
 ## Working schedule
 
 Proposed dates assume a 19 December 2026 workshop. Confirm the actual closing time and judging period immediately and move these dates earlier if needed. 17 January is an internal buffer target.

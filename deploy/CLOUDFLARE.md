@@ -2,16 +2,32 @@
 
 **Gemini is the primary provider for both review and rewriting after masked preview approval.** Keep [compact Qwen](../.AI/reports/2027-01-01-ubuntu-final-retest.md) for fallback or local-only requests. Evidence checks remain available without AI. No more model tuning. The first release is a private test for one invited operator using fictional documents. Keep live job feeds off. No paid services, free trials, router port forwarding or public Quick Tunnel. The Windows machine is for development. Perform Docker work on Ubuntu.
 
-## 1. Owner in the browser
+## 1. Returning host preflight
 
-1. Open [Cloudflare signup](https://dash.cloudflare.com/sign-up), create an account, verify the email, enable two-factor authentication and store recovery codes privately. Use the same account for DNS, Access and the tunnel.
-2. Open [DigitalPlat](https://domain.digitalplat.org/) and select **Register a domain**. Create an account and review its verification and use requirements. Check `careerlens.qzz.io`, then `careerlens.dpdns.org`. Choose a name you have permission to use. Check registration, renewal, expiry and the renewal window in the dashboard. Stop if fees or unacceptable verification are required. These names were DNS candidates only. Availability and ongoing free renewal are unconfirmed.
-3. Use the exact name you selected, e.g. `careerlens.qzz.io`. In [Cloudflare](https://dash.cloudflare.com/) choose **Domains → Onboard a domain**. Enter the full name without https or www, choose manual DNS entry for this new name, and select **Free**. Skip empty DNS records if offered. Never point an A record at the home IP. Copy the two assigned Cloudflare nameservers. If DigitalPlat requests nameservers during registration, keep that page open while completing this step. If Cloudflare rejects the zone, stop before buying anything.
-4. In DigitalPlat enter those two servers as the delegated nameservers for the name, complete registration or save the nameserver change. In Cloudflare check nameservers. Wait for **Active** and **SSL/TLS → Edge Certificates → Universal SSL** coverage for the chosen host. Set a renewal reminder. See [Cloudflare onboarding](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/).
-5. Open **Zero Trust** and choose a unique team name. Save the team slug without `.cloudflareaccess.com`. Select **Zero Trust Free**. [Cloudflare documents a payment-details step even for Free](https://developers.cloudflare.com/learning-paths/cybersafe/account-creation/create-zero-trust-org/). Confirm zero cost and no paid add-ons. Enter details only in Cloudflare if comfortable.
-6. Under **Zero Trust → Integrations → Identity providers**, add [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/) if needed. In **Access controls → Applications** add a [Self-hosted application](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) named CareerLens review. Add the exact public hostname, with the subdomain and path blank for the zone apex. Protect every path. Choose a short session, e.g. one hour. Add and attach an **Allow** policy with **Include → Emails** and your exact email only. No Everyone, Bypass, wildcard or email-domain rule. Enable the PIN login method. Save and copy the application audience (AUD) tag. Session duration does not end the deployment. Set a separate teardown reminder.
-7. In the zone set **SSL/TLS → Edge Certificates → Always Use HTTPS** and **Caching → Cache Rules** to bypass cache for this hostname. Confirm the Access policy covers the exact hostname before creating DNS routing. Keep email PINs and secrets private.
+The owner completed dashboard setup on 1 January 2027. Resume from [Ubuntu preflight](UBUNTU-CODEX.md). Do not repeat registration, subscription checkout or application creation.
 
+- DigitalPlat free hostname and Cloudflare Free zone **careerlens.dpdns.org**. Cloudflare delegation and Universal SSL were confirmed. Owner enabled Always Use HTTPS and deployed cache bypass for all requests. No home IP DNS record or www alias.
+- Zero Trust Free team slug **summer-bird-c690**. Self-hosted application **careerlens.dpdns.org**, blank subdomain and path, 24-hour application session, **CareerLens - Owner Access** Allow policy attached. Verify the sole Include rule matches only the owner's exact email, Cloudflare sign-in is selected, and no Everyone, Bypass or broader rules exist. The owner copied the application AUD from Additional settings. Enter it privately in section 3. External denial and successful login are still untested.
+- Owner reports Teams Free Base remained active after card removal. Check subscriptions, invoices and billable usage before publishing and again at the 1 February renewal. Card-free renewal is unverified. Stop on any payment prompt or fee. Never add a card or upgrade. Review [shutdown and billing](../.AI/tasks/plan.md#competition-shutdown-and-billing-review) on 25 February. DigitalPlat displayed expiry 1 January 2028 with a free renewal window in the preceding 120 days.
+
+If cloudflared is missing, use the [official stable Ubuntu package](https://pkg.cloudflare.com/). Inspect existing apt sources first and reuse a valid installation. Run each step separately and stop on errors.
+
+```bash
+set -o pipefail
+sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt update
+sudo apt install -y cloudflared
+cloudflared --version
+```
+
+**End the first run here.** After the owner agrees to authentication, run the following as the Ubuntu owner. Reuse valid existing credentials. Authorize only careerlens.dpdns.org in the browser. Keep the account certificate private. Check the tunnel list locally for an existing careerlens-review before creating anything. Do not install a host connector service.
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel list
+```
 ## 2. Ubuntu Codex and owner · private rehearsal
 
 Use the reviewed clean `codex/testing` checkout. Record the commit. The owner must run privileged commands in the host terminal if the Codex sandbox blocks sudo. Do not reinstall Docker, repeat the previous Qwen benchmark or download model weights. Check AC, disk, memory and existing services. Prepare an operator contact that may be displayed on the privacy page.
@@ -26,7 +42,7 @@ sudoedit /etc/careerlens/review.env
 Enter only these three lines with real values. No quotes, inline comments or credentials.
 
 ```dotenv
-REVIEW_HOST=careerlens.qzz.io
+REVIEW_HOST=careerlens.dpdns.org
 PRIVACY_CONTACT_NAME=Your operator name
 PRIVACY_CONTACT_EMAIL=your-monitored-address@example.org
 ```
@@ -68,25 +84,13 @@ Check service health, no host port mappings, resource headroom and the displayed
 
 ## 3. Create one locally managed named tunnel
 
-After owner approval for the account changes, use [Cloudflare's local tunnel method](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/). Skip dashboard tunnel creation. The Ubuntu CLI creates the credentials. Only the pinned Compose connector runs the tunnel. Skip package installation if the CLI already works.
-
-```bash
-sudo mkdir -p --mode=0755 /usr/share/keyrings
-curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
-echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
-sudo apt update
-sudo apt install -y cloudflared
-cloudflared tunnel login
-cloudflared tunnel list
-```
-
-Authorize only the chosen zone in the browser. If the named tunnel already exists, verify its owner and credentials before reusing it. For a new one run:
+After owner approval for the account changes, use [Cloudflare's local tunnel method](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/). Skip dashboard tunnel creation. The Ubuntu CLI creates the credentials. Only the pinned Compose connector runs the tunnel. Use the authenticated Ubuntu owner session from section 1. If the named tunnel already exists, verify its owner and credentials before reusing it. For a new one run:
 
 ```bash
 cloudflared tunnel create careerlens-review
 ```
 
-Note the UUID. Keep the account certificate in the owner's private directory. Never mount it into the container. Install only the tunnel JSON and edit the template, preserving its comments and whitespace. Replace the UUID, hostname, team slug and audience. Keep [Access validation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/origin-parameters/) required and the catch-all 404.
+Note the UUID. Keep the account certificate in the owner's private directory. Never mount it into the container. Install only the tunnel JSON and edit the template, preserving its comments and whitespace. Set tunnel to the UUID, hostname to `careerlens.dpdns.org`, teamName to `summer-bird-c690` and the audTag list entry to the private application AUD. Preserve any existing config and credentials on reruns. Keep [Access validation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/origin-parameters/) required and the catch-all 404.
 
 ```bash
 TUNNEL_ID='replace-with-tunnel-uuid'
@@ -100,10 +104,10 @@ The internal service address is **http://127.0.0.1:8080 inside the gateway netwo
 
 ## 4. Owner approval and external checks
 
-Before enabling access record the approved commit, hostname, home Ubuntu host, Gemini-first hybrid profile, operator contact, ₹0 plan, tester allowlist, test window and teardown owner. Review [Task 1](../.AI/tasks/TASK-1-plan.md#19--approve-and-start-restricted-staging) and remaining privacy, recovery and monitoring checks. Confirm the hostname matches in all three places. Replace the example below. Only after approval run:
+Before enabling access record the approved commit, hostname, home Ubuntu host, Gemini-first hybrid profile, operator contact, ₹0 plan, tester allowlist, test window and teardown owner. Review [Task 1](../.AI/tasks/TASK-1-plan.md#19--approve-and-start-restricted-staging) and remaining privacy, recovery and monitoring checks. Confirm the hostname matches in all three places. Check for an existing route before adding one. Only after approval run:
 
 ```bash
-cloudflared tunnel route dns careerlens-review careerlens.qzz.io
+cloudflared tunnel route dns careerlens-review careerlens.dpdns.org
 sudo bash deploy/restricted.sh connect
 sudo bash deploy/restricted.sh status
 ```

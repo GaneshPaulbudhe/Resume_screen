@@ -2,10 +2,32 @@
 
 When the owner asks you to set up this laptop, execute the local steps below and verify them. Work in Bash on the Ubuntu laptop. Give short progress updates. Handle routine installation, diagnosis and retries yourself within the session's permissions. If interactive authentication is needed, let the owner enter it locally. Never request passwords, tokens or API keys in chat.
 
-## Returning to the existing Ubuntu laptop · retest completed
+## Returning laptop · start here and stop before login
 
-The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The [final Ubuntu retest](../.AI/reports/2027-01-01-ubuntu-final-retest.md) passed. Qwen is running on loopback. Proceed to restricted deployment preparation under Task 1. Do not repeat the retest or tune models. Deploy Gemini first with masked approval for review and rewrite. Require both Gemini results from `sudo bash deploy/restricted.sh verify-ai`. Qwen is the fallback. Use the [restricted deployment guide](CLOUDFLARE.md). Check the upstream, pull with `git pull --ff-only` on clean codex/testing and record HEAD. Leave the running stack alone until the private stage is agreed. Walk the owner through the browser steps. Do not connect or create routes until the owner approves the exact deployment. The remaining first-install reference below is for an empty host only.
+For a request to pull and continue, use this section only. Read AGENTS.md and the active handoff. The [local setup](../.AI/reports/2027-01-01-ubuntu-local.md) and [Qwen retest](../.AI/reports/2027-01-01-ubuntu-final-retest.md) are complete. Do not reinstall Docker, download weights or repeat benchmarks.
 
+1. Check `git status -sb` and `git branch -vv`. On clean `codex/testing` tracking the challenge repository's matching branch, run `git pull --ff-only`, record `git rev-parse HEAD` and reread this handoff. Preserve local edits and report any branch mismatch or divergence.
+2. Read [Cloudflare setup and boundaries](CLOUDFLARE.md#1-returning-host-preflight). Check AC power, memory, swap, free disk and connectivity. Check Docker and Compose versions, running containers and port bindings, the existing private listener at 127.0.0.1:3010 and the cached Qwen volume. Use read-only checks such as:
+
+```bash
+free -h
+df -h / /var/lib/docker
+docker version
+docker compose version
+docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+docker volume inspect careerlens_laptop_qwen --format '{{.Name}}'
+curl --max-time 10 -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3010/
+cloudflared --version
+```
+
+3. Check the running Ollama container with `docker exec <ollama-container> ollama list` using its actual name. Confirm `qwen3:1.7b` is present. A volume name alone cannot prove that. If cloudflared is missing, install only cloudflared following section 1. If Docker or sudo is blocked, give the operator the exact host-terminal commands and continue independent checks. Never collect passwords, login URLs, certificates, keys or the AUD in chat or Git.
+4. **Stop before Cloudflare login.** Report revision, service health, bindings, cache evidence, resources, CLI version and unverified items. Leave services, DNS, router, firewall and billing unchanged. Do not stage, authenticate, create or run a tunnel yet. The owner's next action is interactive login after confirming readiness.
+
+Later follow sections 2–5 of the guide. Gemini is primary for approved masked review and rewrite with local restoration. Keep Qwen for fallback and local-only use. Require both live Gemini checks before connection and explicit approval before publishing a route.
+
+---
+
+**First installation only.** The rest of this file is for an empty host. Skip it on the existing laptop.
 ## Goal and starting point
 
 Get CareerLens running privately at http://127.0.0.1:3010 for the GeeksforGeeks Build with Codex challenge. Establish whether this machine can reliably handle the app and local AI. The owner wants ₹0 additional service fees, including any future stable URL. Oracle Mumbai reported no A1 host capacity for 2 OCPUs and 12 GB. Revisit it later. No permanent URL or public deployment has been verified.

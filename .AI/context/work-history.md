@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Gemini-first deployment correction
+
+- Corrected the restricted launcher and [Ubuntu instructions](../../deploy/CLOUDFLARE.md). Masked Gemini review and rewrite are primary. Compact Qwen is fallback. [Gateway results](../reports/2027-01-01-gateway.md) include both live Gemini responses and observed fallback. No host or public change.
+
 ### 1 January 2027 · Restricted deployment preparation
 
 - Reviewed the Ubuntu Qwen pass and prepared a separate gateway and optional named connector with no host port mappings. [Isolated rehearsal](../reports/2027-01-01-gateway.md) passed. [Owner guide](../../deploy/CLOUDFLARE.md) covers DNS, Access, approval and rollback. External access remains closed.

@@ -6,8 +6,15 @@ services:
     environment:
       PRIVACY_CONTACT_NAME: ${PRIVACY_CONTACT_NAME:?Set the operator name}
       PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:?Set a monitored email}
+  gemini:
+    environment:
+      CAREERLENS_MASKED_GEMINI: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request,sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3))['configured'] else 1)"]
   backend:
     environment:
+      CAREERLENS_MASKED_GEMINI: "true"
+      CAREERLENS_GEMINI_SERVICE: "true"
       CORS_ORIGINS: https://${REVIEW_HOST:?Set the approved hostname}
   gateway:
     image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce

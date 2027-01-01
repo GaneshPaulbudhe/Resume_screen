@@ -1,6 +1,6 @@
 # CareerLens restricted deployment on Ubuntu
 
-Use the [passing Qwen profile](../.AI/reports/2027-01-01-ubuntu-final-retest.md). No more model tuning. The first release is a private test for one invited operator using fictional documents. Keep Gemini and live job feeds off. No paid services, free trials, router port forwarding or public Quick Tunnel. The Windows machine is for development. Perform Docker work on Ubuntu.
+**Gemini is the primary provider for both review and rewriting after masked preview approval.** Keep [compact Qwen](../.AI/reports/2027-01-01-ubuntu-final-retest.md) for fallback or local-only requests. Evidence checks remain available without AI. No more model tuning. The first release is a private test for one invited operator using fictional documents. Keep live job feeds off. No paid services, free trials, router port forwarding or public Quick Tunnel. The Windows machine is for development. Perform Docker work on Ubuntu.
 
 ## 1. Owner in the browser
 
@@ -31,6 +31,25 @@ PRIVACY_CONTACT_NAME=Your operator name
 PRIVACY_CONTACT_EMAIL=your-monitored-address@example.org
 ```
 
+### Configure Gemini before staging
+
+Use the existing eligible unbilled Gemini project and model. Confirm the [provider terms](https://ai.google.dev/gemini-api/terms) and free quota for this adult-only fictional test. Never paste the key into chat or Git. On Ubuntu, create a private file outside the checkout. Only the dedicated adapter receives this file. The backend masks both documents and restores approved details. Masking can miss identifiers. Use only fictional inputs.
+
+```bash
+sudoedit /etc/careerlens/gemini.env
+sudo chown 10001:10001 /etc/careerlens/gemini.env
+sudo chmod 400 /etc/careerlens/gemini.env
+```
+
+Set these four lines privately, replacing the key placeholder and confirming the model matches your project. Set the flags only after verifying eligibility and the free tier.
+
+```dotenv
+GEMINI_API_KEY=replace-locally
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_ELIGIBILITY_CONFIRMED=true
+GEMINI_FREE_TIER_CONFIRMED=true
+```
+
 With the owner's agreement to switch local profiles, run each command in order and stop on errors. Stage uses a separate project with no published ports. Probe uses the gateway network namespace and simulated connector headers. It does not prove Access authentication.
 
 ```bash
@@ -39,8 +58,11 @@ sudo bash deploy/restricted.sh check
 sudo bash deploy/laptop.sh stop qwen
 sudo bash deploy/restricted.sh stage
 sudo bash deploy/restricted.sh probe
+sudo bash deploy/restricted.sh verify-ai
 sudo bash deploy/restricted.sh status
 ```
+
+The connector launcher checks for a successful test on the same running containers. After a restart run verify-ai again before connecting. The verify-ai command uses two real Gemini requests with a synthetic résumé and job description. Require both `review gemini` and `rewrite gemini` before connecting. A Qwen result shows fallback, not primary acceptance. If a check fails, leave the connector off and diagnose configuration, connectivity or quota. The adapter limits requests to two per minute and twenty per rolling day per process. Allow a minute after verification before testing in the browser.
 
 Check service health, no host port mappings, resource headroom and the displayed contact. Preserve the previous profile and cache. If stage or probe fails, restore the private profile below. Record evidence before connection.
 
@@ -78,7 +100,7 @@ The internal service address is **http://127.0.0.1:8080 inside the gateway netwo
 
 ## 4. Owner approval and external checks
 
-Before enabling access record the approved commit, hostname, home Ubuntu host, Qwen profile, operator contact, ₹0 plan, tester allowlist, test window and teardown owner. Review [Task 1](../.AI/tasks/TASK-1-plan.md#19--approve-and-start-restricted-staging) and remaining privacy, recovery and monitoring checks. Confirm the hostname matches in all three places. Replace the example below. Only after approval run:
+Before enabling access record the approved commit, hostname, home Ubuntu host, Gemini-first hybrid profile, operator contact, ₹0 plan, tester allowlist, test window and teardown owner. Review [Task 1](../.AI/tasks/TASK-1-plan.md#19--approve-and-start-restricted-staging) and remaining privacy, recovery and monitoring checks. Confirm the hostname matches in all three places. Replace the example below. Only after approval run:
 
 ```bash
 cloudflared tunnel route dns careerlens-review careerlens.qzz.io

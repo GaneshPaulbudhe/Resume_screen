@@ -4,7 +4,7 @@ When the owner asks you to set up this laptop, execute the local steps below and
 
 ## Returning to the existing Ubuntu laptop · retest completed
 
-The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The [final Ubuntu retest](../.AI/reports/2027-01-01-ubuntu-final-retest.md) passed. Qwen is running on loopback. Proceed to restricted deployment preparation under Task 1. Do not repeat the retest or tune models. Use the [restricted deployment guide](CLOUDFLARE.md). Check the upstream, pull with `git pull --ff-only` on clean codex/testing and record HEAD. Leave the running stack alone until the private stage is agreed. Walk the owner through the browser steps. Do not connect or create routes until the owner approves the exact deployment. The remaining first-install reference below is for an empty host only.
+The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The [final Ubuntu retest](../.AI/reports/2027-01-01-ubuntu-final-retest.md) passed. Qwen is running on loopback. Proceed to restricted deployment preparation under Task 1. Do not repeat the retest or tune models. Deploy Gemini first with masked approval for review and rewrite. Require both Gemini results from `sudo bash deploy/restricted.sh verify-ai`. Qwen is the fallback. Use the [restricted deployment guide](CLOUDFLARE.md). Check the upstream, pull with `git pull --ff-only` on clean codex/testing and record HEAD. Leave the running stack alone until the private stage is agreed. Walk the owner through the browser steps. Do not connect or create routes until the owner approves the exact deployment. The remaining first-install reference below is for an empty host only.
 
 ## Goal and starting point
 
@@ -60,7 +60,7 @@ Run config, start and status for qwen. Use fictional inputs and confirm both rev
 
 ## 4. Privacy, boundaries and handback
 
-The intended hybrid flow masks both documents on the CareerLens server, shows a preview, requires explicit approval, sends eligible masked text to Gemini, restores details locally and falls back to Qwen. The server receives originals. Masking is heuristic. Both laptop profiles deliberately disable Gemini and live job feeds. A successful Qwen-only test leaves live hybrid verification outstanding. Use fictional data only. Keep secrets out of Git, logs and chat.
+The intended hybrid flow masks both documents on the CareerLens server, shows a preview, requires explicit approval, sends eligible masked text to Gemini, restores details locally and falls back to Qwen. The server receives originals. Masking is heuristic. The two offline rehearsal modes omit the adapter. The restricted deployment adds Gemini and keeps live job feeds disabled. A successful Qwen-only test leaves live hybrid verification outstanding. Use fictional data only. Keep secrets out of Git, logs and chat.
 
 Leave the best verified profile running on loopback. Do not expose port 3010, change router or firewall rules, create a tunnel, register DNS, enable external document processing, spend money or submit the entry during local setup. Future restricted access needs a separate reviewed ingress and owner authorization under [Task 1](../.AI/tasks/TASK-1-plan.md). Continue independent local work if domain or challenge decisions are pending.
 

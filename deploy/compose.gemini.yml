@@ -1,5 +1,5 @@
 # Optional addition to compose.guest.yml + deploy/compose.demo.yml.
-# Give only the fixture service a Gemini secret and outbound network.
+# Only the adapter gets the Gemini secret and outbound network for demo and approved masked requests.
 services:
   frontend:
     networks: [app, web_listener]

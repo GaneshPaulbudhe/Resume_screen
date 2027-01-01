@@ -2,6 +2,11 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Repository status
+
+- CareerLens is a new project created for the GeeksforGeeks Build with Codex challenge. Development branches are `main` and `codex/testing`.
+- Verification: `git fsck` clean, remote branch tips matched local tips, and the Python test suite passed (207 tests).
+
 ### 1 January 2027 · Challenge requirements and account status
 
 Recorded the [submission rules and open eligibility question](../reports/task-1-readiness.md#competition-check), checked repository visibility and added evidence pack checks. Owner reported Oracle registration. No cloud access, deployment or submission performed.

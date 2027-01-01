@@ -4,6 +4,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Compact Qwen](2027-01-01-compact.md) | Local deadline, cancellation and model checks before Ubuntu retest. |
 | [Ubuntu local setup](2027-01-01-ubuntu-local.md) | Host inspection, installed tools, configuration checks and sandbox limits |
 | [Preflight fixes](2027-01-01-preflight.md) | Masking regression, provider checks, signed acceptance and Ubuntu preparation |
 | [Release audit](2027-01-01-release-audit.md) | Working tree, regression, runtime, missed identifier, hardware, ingress and competition risks |

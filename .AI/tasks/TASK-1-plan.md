@@ -2,7 +2,9 @@
 
 **Active · Partial.** Prepare one reproducible release candidate and start it on the approved Ubuntu laptop behind restricted access. Hosted verification begins after initial health and access checks. On the approved runnable path, hand off after clean installation and the fictional PDF smoke instead. See the [release audit](../reports/2027-01-01-release-audit.md) and [runnable contingency](plan.md#if-the-live-link-is-at-risk).
 
-**Ubuntu setup in progress.** [Host evidence](../reports/2027-01-01-ubuntu-local.md) records installed tools, successful private base smoke and OCR, and a healthy Qwen startup whose first review was interrupted after more than four minutes. Base is restored. Docker management requires the host terminal because the Codex sandbox cannot access the socket.
+**Next action.** Run the [one-pass laptop retest](../../deploy/UBUNTU-CODEX.md). Prepare restricted deployment with the passing profile, even if only base passes. Keep unavailable features out of deployment claims.
+
+**Initial Ubuntu setup.** [Host evidence](../reports/2027-01-01-ubuntu-local.md) records installed tools, successful private base smoke and OCR, and a healthy Qwen startup whose first review was interrupted after more than four minutes. Base is restored. Docker management requires the host terminal because the Codex sandbox cannot access the socket.
 
 **First actions.** Confirm the entry deadline and review window. In parallel, check the name and licences, establish whether a ₹0 host is viable and recruit first-time testers. Continue local checks while owner decisions are pending. Use fictional documents throughout rehearsal.
 

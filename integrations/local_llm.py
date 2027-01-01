@@ -3,15 +3,53 @@ import asyncio
 import json
 import os
 import re
+import socket
 import time
+from contextvars import ContextVar
+from http.client import HTTPConnection, HTTPException
 from threading import BoundedSemaphore, Lock
 from urllib.parse import urlsplit
-
-import requests
 
 
 class LocalModelError(RuntimeError):
     pass
+
+
+def compact_qwen():
+    return os.getenv('OLLAMA_COMPACT') == '1' and local_model.model == 'qwen3:1.7b'
+
+
+def _timeout():
+    try:
+        return min(300, max(15, int(os.getenv('OLLAMA_TIMEOUT', '300'))))
+    except ValueError as exc:
+        raise LocalModelError('Invalid Ollama timeout.') from exc
+
+
+class _Call:
+    """One queue worker owns at most one active Ollama socket at a time."""
+    def __init__(self):
+        self.cancelled = False
+        self.connection = None
+        self.lock = Lock()
+
+    def attach(self, sock):
+        with self.lock:
+            if self.cancelled and sock is not None:
+                raise LocalModelError('Request cancelled.')
+            self.connection = sock
+
+    def cancel(self):
+        with self.lock:
+            self.cancelled = True
+            if self.connection is not None:
+                try:
+                    self.connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass  # Peer already closed.
+
+
+_current_call = ContextVar('ollama_call', default=None)
 
 
 class OllamaClient:
@@ -49,22 +87,32 @@ class OllamaClient:
         return base + path
 
     def _request(self, path, payload=None, timeout=3, limit=262144):
-        with requests.Session() as session:
-            session.trust_env = False  # Candidate text must never pass through an environment HTTP proxy.
-            method = session.get if payload is None else session.post
-            kwargs = {} if payload is None else {'json': payload}
-            try:
-                with method(self._url(path), stream=True, timeout=(3, timeout), allow_redirects=False, **kwargs) as response:
-                    if response.status_code != 200:
-                        raise LocalModelError('Ollama rejected the request. Check the installed model and Ollama version.')
-                    data = bytearray()
-                    for chunk in response.iter_content(4096):
-                        data.extend(chunk)
-                        if len(data) > limit:
-                            raise LocalModelError('Local model response exceeded its size limit.')
-                    return json.loads(data)
-            except (requests.RequestException, ValueError) as exc:
-                raise LocalModelError('Local AI is unavailable or timed out. Check the Ollama service and selected model.') from exc
+        # Direct local connection. No environment proxy, redirects or shared sockets.
+        url = urlsplit(self._url(path))
+        call = _current_call.get()
+        conn = HTTPConnection(url.hostname, url.port, timeout=3)
+        try:
+            conn.connect()
+            conn.sock.settimeout(timeout)
+            if call:
+                call.attach(conn.sock)
+            if payload is None:
+                conn.request('GET', path)
+            else:
+                conn.request('POST', path, json.dumps(payload).encode(), {'Content-Type': 'application/json'})
+            with conn.getresponse() as response:
+                if response.status != 200:
+                    raise LocalModelError('Ollama rejected the request. Check the installed model and Ollama version.')
+                data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise LocalModelError('Local model response exceeded its size limit.')
+                return json.loads(data)
+        except (OSError, HTTPException, ValueError) as exc:
+            raise LocalModelError('Local AI is unavailable or timed out. Check the Ollama service and selected model.') from exc
+        finally:
+            if call:
+                call.attach(None)
+            conn.close()
 
     def status(self, refresh=False):
         with self._cache_lock:
@@ -89,6 +137,9 @@ class OllamaClient:
                               size_bytes=match.get('size'), details=match.get('details', {}))
             except LocalModelError as exc:
                 result['reason'] = str(exc)
+            call = _current_call.get()
+            if call and call.cancelled:
+                raise LocalModelError('Request cancelled.')
             self._cached, self._cached_at = result, time.monotonic()
             return result.copy()
 
@@ -103,7 +154,7 @@ class OllamaClient:
         if not self._slot.acquire(blocking=False):
             raise LocalModelError('The local model is busy. Wait for the current request to finish.')
         try:
-            timeout = min(300, max(15, int(os.getenv('OLLAMA_TIMEOUT', '300'))))
+            timeout = _timeout()
             context = min(16384, max(8192, int(os.getenv('OLLAMA_CONTEXT', '8192'))))
             options = {'temperature': 0, 'seed': 42, 'num_ctx': context, 'num_predict': max_tokens}
             threads = self._threads()
@@ -143,28 +194,47 @@ class InferenceQueue:
         self.lock = asyncio.Lock()
         self.pending = 0
 
-    async def run(self, operation, *args, request=None, **kwargs):
+    async def run(self, operation, *args, request=None, fixture=False, **kwargs):
         from integrations.consent import active_receipt
-        if self.pending >= 3:
+        if self.pending >= (1 if compact_qwen() else 3):
             raise LocalModelError('AI queue is full.')
+
+        async def check_request():
+            if request is None:
+                return
+            if not fixture and os.getenv('CAREERLENS_PUBLIC') == 'true' and not active_receipt(dict(request.scope['headers'])):
+                raise LocalModelError('Document permission expired.')
+            if await request.is_disconnected():
+                raise LocalModelError('Request cancelled.')
+
         self.pending += 1
         try:
             try:
-                await asyncio.wait_for(self.lock.acquire(), timeout=300)
+                await asyncio.wait_for(self.lock.acquire(), timeout=5)
             except TimeoutError as exc:
                 raise LocalModelError('AI queue timed out.') from exc
             try:
-                if request is not None:
-                    if os.getenv('CAREERLENS_PUBLIC') == 'true' and not active_receipt(dict(request.scope['headers'])):
-                        raise LocalModelError('Document permission expired.')
-                    if await request.is_disconnected():
-                        raise LocalModelError('Request cancelled.')
-                task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
+                await check_request()
+                call = _Call()
+                deadline = time.monotonic() + _timeout()
+                token = _current_call.set(call)
                 try:
-                    return await asyncio.shield(task)
-                except asyncio.CancelledError:
-                    await task
-                    raise
+                    task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
+                finally:
+                    _current_call.reset(token)
+                try:
+                    while not task.done():
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            raise LocalModelError('AI operation timed out.')
+                        await asyncio.wait([task], timeout=min(remaining, 0.25))
+                        await check_request()
+                    return task.result()
+                finally:
+                    # Do not release the slot while a worker can still start another call.
+                    if not task.done():
+                        call.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
             finally:
                 self.lock.release()
         finally:

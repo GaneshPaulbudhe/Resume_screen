@@ -1,6 +1,6 @@
 # CareerLens on Ubuntu · local rehearsal
 
-Run from the repository root. Use fictional documents. Both modes bind only to http://127.0.0.1:3010 and keep Gemini and live job feeds disabled. Do not point a public tunnel at this port. See the [access and recovery plan](../.AI/tasks/TASK-1-plan.md#laptop-ingress-and-recovery).
+On the previously configured laptop follow the [one-pass retest](UBUNTU-CODEX.md) first. Run from the repository root. Use fictional documents. Both modes bind only to http://127.0.0.1:3010 and keep Gemini and live job feeds disabled. Do not point a public tunnel at this port. See the [access and recovery plan](../.AI/tasks/TASK-1-plan.md#laptop-ingress-and-recovery).
 
 ## Inspect first
 

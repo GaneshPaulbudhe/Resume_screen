@@ -2,6 +2,8 @@
 services:
   backend:
     environment:
+      OLLAMA_COMPACT: "1"
+      OLLAMA_TIMEOUT: "45"
       OLLAMA_KEEP_ALIVE: "0"
   ollama:
     mem_limit: 3g

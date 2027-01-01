@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Bounded laptop AI
+
+- Added active Ollama socket cancellation, compact laptop review and constrained edit selection. [Rehearsal evidence](../reports/2027-01-01-compact.md) and [one-pass Ubuntu handoff](../../deploy/UBUNTU-CODEX.md). Deployment preparation follows with the passing profile.
+
 ### 1 January 2027 · Ubuntu local setup
 
 - [Inspected the Ubuntu host](../reports/2027-01-01-ubuntu-local.md), confirmed Compose configuration rendering and prepared the smoke-test virtual environment. Owner installed host packages and connected AC. Docker socket access remains blocked inside Codex. Owner started the private base and Qwen profiles. Base smoke and scanned PDF extraction passed. The first Qwen review exceeded four minutes and was interrupted, then base was restored.

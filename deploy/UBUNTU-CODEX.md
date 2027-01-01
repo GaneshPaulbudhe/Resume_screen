@@ -2,6 +2,16 @@
 
 When the owner asks you to set up this laptop, execute the local steps below and verify them. Work in Bash on the Ubuntu laptop. Give short progress updates. Handle routine installation, diagnosis and retries yourself within the session's permissions. If interactive authentication is needed, let the owner enter it locally. Never request passwords, tokens or API keys in chat.
 
+## Returning to the existing Ubuntu laptop · do this first
+
+The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The owner wants **one final Qwen test, then deployment preparation**. Skip the first-install instructions below on this host. No extra model downloads, tuning loops or extended benchmarks.
+
+1. In the existing checkout check branch, upstream and working tree. On clean `codex/testing`, run `git pull --ff-only` and record `git rev-parse HEAD`. Preserve local edits. Confirm AC, free memory, private base on port 3010, and review [retest.sh](retest.sh) and [laptop.sh](laptop.sh) before using sudo.
+2. Run **`bash deploy/retest.sh`** from the root as the checkout owner. If the Codex sandbox still blocks sudo or Docker, give the owner just that command in their host terminal. Do not change socket permissions. Monitor `free -h` and sensors if available during inference. Interrupt for pressure, overheating or less than 1 GiB available.
+3. The script checks dependencies and cache, switches profiles, builds the new candidate, runs the fictional smoke and checks one review and one rewrite. The 150-second test limit excludes the build. The laptop accepts one AI operation with a 45-second Ollama budget. Review returns three short tips. Rewrites prefer a checked candidate with a short rationale. A baseline response does not count as AI success.
+4. On success leave private Qwen running. On a failed test or interruption the script attempts to stop Qwen and restore base, preserving the cache. Verify the active profile and HTTP smoke. If recovery fails, use the [manual commands](LAPTOP.md) and repair base only. No second Qwen attempt. Record the revision, provider, times, available RAM, active mode and limitations in the readiness record and active task. Push the sanitized evidence to the same branch if authorized.
+5. Move to restricted deployment preparation with whichever mode passed. Base means evidence checks and PDF without document AI. Keep hosted Gemini, tunnel and DNS changes off until separately authorized. Do not expose the local listener. Follow [Task 1](../.AI/tasks/TASK-1-plan.md#laptop-ingress-and-recovery).
+
 ## Goal and starting point
 
 Get CareerLens running privately at http://127.0.0.1:3010 for the GeeksforGeeks Build with Codex challenge. Establish whether this machine can reliably handle the app and local AI. The owner wants ₹0 additional service fees, including any future stable URL. Oracle Mumbai reported no A1 host capacity for 2 OCPUs and 12 GB. Revisit it later. No permanent URL or public deployment has been verified.

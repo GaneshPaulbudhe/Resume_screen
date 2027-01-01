@@ -83,7 +83,7 @@ class DemoProvider:
 primary = DemoProvider()
 
 
-async def run_demo(operation):
+async def run_demo(operation, request=None):
     if not demo_enabled():
         raise HTTPException(503, 'The fictional demo is unavailable. You can still explore the sample without AI.')
     result, reason = await primary.call(operation)
@@ -91,7 +91,8 @@ async def run_demo(operation):
         return {**result, 'provider': 'gemini', 'fallback_reason': None}
     if document_ai_enabled() and local_model.model == 'qwen3:1.7b':
         try:
-            result = await inference_queue.run(fixture_result, operation, local_model.generate, local_model.model)
+            result = await inference_queue.run(fixture_result, operation, local_model.generate, local_model.model,
+                                               request=request, fixture=True)
             return {**result, 'provider': 'qwen', 'fallback_reason': reason}
         except (LocalModelError, ValueError, TypeError, KeyError, IndexError, AttributeError):
             pass

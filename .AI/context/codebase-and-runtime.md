@@ -4,7 +4,7 @@
 
 The [audit](../reports/2027-01-01-release-audit.md) verified the development Docker Desktop project `careerlens-hybrid` at http://127.0.0.1:3010. The [profile](../../deploy/GUEST-APP.md#masked-document-review) merges guest, career, demo, Gemini and staging AI in that order. It uses an external Qwen volume and local ESCO files. The [mTLS rehearsal](../../deploy/STAGING.md) on 3443 is a separate configuration. Neither profile establishes public access or Ubuntu readiness.
 
-The [Ubuntu local setup](../reports/2027-01-01-ubuntu-local.md) verified the private base profile and OCR. Qwen startup was healthy but the first review was interrupted after more than four minutes. Base is restored on loopback.
+The [Ubuntu local setup](../reports/2027-01-01-ubuntu-local.md) verified the private base profile and OCR. Qwen startup was healthy but the first review was interrupted after more than four minutes. Base was restored on loopback. The [compact retest](../../deploy/UBUNTU-CODEX.md) uses a 45-second local AI budget, one operation at a time and three short recommendations. Laptop verification is pending.
 
 Follow the [laptop launcher guide](../../deploy/LAPTOP.md). Run [Ubuntu preflight](../tasks/TASK-1-plan.md#ubuntu-preflight) on the separate AMD A12 machine. Record exact overlay order, limits and digests. Start without an external key. Keep masked Gemini restricted to approved fictional testing. Oracle is a later migration.
 

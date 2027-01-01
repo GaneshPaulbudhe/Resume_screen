@@ -187,8 +187,8 @@ async def review(request: ReviewInputs, http_request: Request):
 
 
 @router.post('/ai-demo')
-async def ai_demo(request: DemoRequest):
-    result = await run_demo(request.operation)
+async def ai_demo(request: DemoRequest, http_request: Request):
+    result = await run_demo(request.operation, http_request)
     if result['provider'] == 'baseline' and request.operation == 'review':
         result['baseline'] = await analyze(Revision(resume=FIXTURE['resume'], jobDescription=FIXTURE['jd']))
     return result

@@ -11,7 +11,7 @@ import time
 
 from pydantic import Field
 
-from integrations.local_llm import local_model
+from integrations.local_llm import compact_qwen, local_model
 from ml.local_review import StrictModel
 from ml.rewrite_workflow import reorder_sections, proposals, validate_rewrite, constrained_rewrite
 from ml.resume_optimizer import ResumeOptimizer
@@ -106,6 +106,26 @@ def read_token(token, resume, job):
         raise ValueError('Proposals expired, changed, or belong to different inputs. Generate them again.') from exc
 
 
+def _brief_rewrite(context, generate):
+    choices = context['approved_examples']
+    if not choices:
+        return generate('Suggest one short clarity edit. Keep every fact and copy the source exactly.',
+                        context, RewriteBatch.model_json_schema(), 160)
+    # Never ask the small model to copy facts. Only a checked suggestion is offered for human review.
+    schema = {'type': 'object', 'required': ['line', 'reason'], 'additionalProperties': False,
+              'properties': {'line': {'type': 'integer', 'enum': [item['line'] for item in choices]},
+                             'reason': {'type': 'string', 'maxLength': 180}}}
+    selection = generate(
+        'Pick the clearest edit from choices. Give its line and explain the wording improvement in ten words '
+        'or fewer. Do not infer qualifications.',
+        {'resume': context['resume'], 'job': context['job'], 'choices': choices}, schema, 64)
+    if isinstance(selection, dict) and type(selection.get('line')) is int:
+        for item in choices:
+            if selection['line'] == item['line']:
+                return {'edits': [dict(item, reason=selection.get('reason'))]}
+    raise ValueError('Invalid edit selection.')
+
+
 def generate_proposals(resume, job, engine='gemma', *, generate=None, model=None, exact_only=False):
     generate = generate or local_model.generate
     model = model or local_model.model
@@ -139,7 +159,10 @@ to "Developed", "Led", or "Managed". Preserve literal negation such as "not prod
             instruction += (' Select examples that clarify experience relevant to this job. '
                             'When an approved example fits, copy its line, original and proposed values verbatim '
                             'and explain why the change helps. Other wording requires human review.')
-        generated = generate(instruction, context, RewriteBatch.model_json_schema(), 1800)
+        if exact_only and compact_qwen() and generate == local_model.generate:
+            generated = _brief_rewrite(context, generate)
+        else:
+            generated = generate(instruction, context, RewriteBatch.model_json_schema(), 1800)
     else:
         raise ValueError('Choose gemma or the experimental t5 engine.')
     batch = RewriteBatch.model_validate(generated)

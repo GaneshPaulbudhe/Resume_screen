@@ -38,6 +38,7 @@ Append dated rows or link to sanitized reports. Record each failed attempt and t
 | Jan 1 · 1.3/1.6 | Same working source | Protect identifiers before optional transfer | Colleague name retained in token-approved preview, contact missing on rendered privacy page | Fail | Add regression, correct and retest, keep hosted transfer off pending approval |
 | Jan 1 · 1.3–1.6 retest | Windows working source | Protect colleague name, verify actual AI routes and signed edits | [Regression and provider checks passed](2027-01-01-preflight.md). Contact, hosted eligibility and hardware still open. | Partial | Run laptop preflight |
 | Jan 1 · 1.4/1.8 | 006104e, Ubuntu | Inspect host and render profiles | [Host inspection, config and private base smoke passed](2027-01-01-ubuntu-local.md); Qwen startup healthy, review interrupted after more than four minutes; base restored | Partial | Engineering to investigate Qwen latency and verify bounded inference |
+| Jan 1 · 1.4/1.6/1.8 | 4d35043, Ubuntu Qwen | Fictional review and rewrite within budget | [Final retest](2027-01-01-ubuntu-final-retest.md) passed, 33.1 s and 33.3 s. Guest smoke and HTTP passed. Qwen remains on loopback. | Partial | Prepare restricted ingress and recovery; obtain owner approval before access |
 | Jan 1 · 1.4 | Owner CLI evidence, Mumbai AD-1 | 2 OCPUs, 12 GB | OUT_OF_HOST_CAPACITY. No VM evidenced. | Blocked | Defer Oracle, check laptop first |
 
 ## Restricted deployment receipt

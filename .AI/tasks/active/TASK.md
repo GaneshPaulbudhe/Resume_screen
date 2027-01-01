@@ -1,16 +1,12 @@
 # Active handoff · 1 January 2027
 
-**Next on Ubuntu** · Pull `codex/testing`, then use the [single retest](../../../deploy/UBUNTU-CODEX.md) and move to restricted deployment preparation with the passing profile. No further tuning cycle.
+**Next on Ubuntu · restricted deployment preparation.** The [final Qwen retest](../../reports/2027-01-01-ubuntu-final-retest.md) passed at `4d35043`. Qwen review took 33.1 s and rewrite 33.3 s. The private Qwen profile remains on http://127.0.0.1:3010. No more model tuning is planned.
 
-**Prior Ubuntu session** Follow the [Codex setup handoff](../../../deploy/UBUNTU-CODEX.md) for host details, installation, model preparation, verification and the local access boundary. The first checkout was at `006104e` on `codex/testing`. [Ubuntu local setup](../../reports/2027-01-01-ubuntu-local.md) records host inspection and the sandbox Docker restriction. Base is running privately and passed the fictional smoke. Qwen startup passed, but its first review was interrupted after more than four minutes. Base was restored.
+**[Task 1](../TASK-1-plan.md) · Partial.** [Readiness record](../../reports/task-1-readiness.md) · [Schedule](../plan.md) · [Audit](../../reports/2027-01-01-release-audit.md)
 
-**[Task 1](../TASK-1-plan.md) · Partial.** Ubuntu laptop first. [Audit](../../reports/2027-01-01-release-audit.md) · [Schedule](../plan.md) · [Readiness record](../../reports/task-1-readiness.md)
+1. Prepare the [laptop ingress and recovery](../TASK-1-plan.md#laptop-ingress-and-recovery) using the passing profile. Keep the local listener private. Review the exact free access plan, expiry, rollback and monitoring with the owner before enabling external access.
+2. Freeze and verify the candidate, including denial and authorized fictional PDF checks after restricted access is approved. Preserve base as rollback. Docker commands require the host terminal because the Codex sandbox cannot access the socket.
+3. Confirm organizer deadline, eligibility, judging window and form. Continue the [Codex evidence pack](../TASK-3-plan.md#codex-evidence-pack) privately.
+4. Continue [Task 2](../TASK-2-plan.md) after restricted deployment acceptance, then [Task 3](../TASK-3-plan.md). Use the [runnable contingency](../plan.md#if-the-live-link-is-at-risk) if hosting is blocked.
 
-1. Owner confirms organizer deadline, eligibility, judging window and form. Preserve workshop evidence privately. Start the [Codex pack](../TASK-3-plan.md#codex-evidence-pack) now.
-2. Base is running at http://127.0.0.1:3010. Review [Ubuntu evidence](../../reports/2027-01-01-ubuntu-local.md) and run the compact profile once. The model cache is preserved. Host terminal authentication is needed for Docker commands.
-3. Review the [preflight fixes](../../reports/2027-01-01-preflight.md). Recheck the regression and browser suite on the frozen candidate. Keep hosted Gemini off until approved for the actual audience and data. Save all intended hybrid files in a reviewed release revision. Rebuild from scratch without the development cache.
-4. Verify the selected profile. If Qwen misses its budget, proceed with base and document AI as unavailable. Check each request against the proxy timeout. Prepare the tunnel-specific ingress and independent runnable package. Complete the restricted deployment receipt only after authorized external tests.
-
-The Ubuntu base loopback stack passed fictional smoke and scanned PDF extraction. Qwen capacity and public availability remain unverified. No domain registration, host changes, payment, deployment, publication or submission performed by this audit. Oracle capacity is a later check.
-
-Next is [host verification](../TASK-2-plan.md) then [competition delivery](../TASK-3-plan.md). Follow the documented runnable contingency if the hosted path is blocked. Preserve unresolved evidence.
+The [initial Ubuntu setup](../../reports/2027-01-01-ubuntu-local.md) covers base smoke and OCR. The [final retest](../../reports/2027-01-01-ubuntu-final-retest.md) covers local Qwen and smoke. Public availability, sustained load, reboot recovery and external access remain unverified. Gemini and live job feeds stay disabled. No public deployment or submission has been performed.

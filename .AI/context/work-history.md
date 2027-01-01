@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Final Ubuntu Qwen retest
+
+- [Private laptop retest](../reports/2027-01-01-ubuntu-final-retest.md) passed review and rewrite with Qwen in 33.1 s and 33.3 s. The guest smoke and HTTP checks passed. The passing profile remains on loopback. Model tuning is complete and restricted deployment preparation is next.
+
 ### 1 January 2027 · Bounded laptop AI
 
 - Added active Ollama socket cancellation, compact laptop review and constrained edit selection. [Rehearsal evidence](../reports/2027-01-01-compact.md) and [one-pass Ubuntu handoff](../../deploy/UBUNTU-CODEX.md). Deployment preparation follows with the passing profile.

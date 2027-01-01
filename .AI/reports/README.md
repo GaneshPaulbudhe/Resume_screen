@@ -4,6 +4,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Final Ubuntu Qwen retest](2027-01-01-ubuntu-final-retest.md) | Passing private laptop profile, timings and verification limits |
 | [Compact Qwen](2027-01-01-compact.md) | Local deadline, cancellation and model checks before Ubuntu retest. |
 | [Ubuntu local setup](2027-01-01-ubuntu-local.md) | Host inspection, installed tools, configuration checks and sandbox limits |
 | [Preflight fixes](2027-01-01-preflight.md) | Masking regression, provider checks, signed acceptance and Ubuntu preparation |

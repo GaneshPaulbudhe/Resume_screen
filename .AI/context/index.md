@@ -1,6 +1,6 @@
 # Context index
 
-**Active · [Task 1 · Ubuntu deployment](../tasks/TASK-1-plan.md)** · Partial. [Ubuntu local setup](../reports/2027-01-01-ubuntu-local.md) records host inspection, successful private base smoke, and the interrupted Qwen review. Base is restored. [Release audit](../reports/2027-01-01-release-audit.md) found a missed name in an eligible preview. [Preflight fixes](../reports/2027-01-01-preflight.md) cover that regression. Oracle Mumbai deferred. No hosted acceptance. [Masked Gemini](../reports/2027-01-01-hybrid-ai.md) is opt-in. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
+**Active · [Task 1 · Ubuntu deployment](../tasks/TASK-1-plan.md)** · Partial. [Final Ubuntu retest](../reports/2027-01-01-ubuntu-final-retest.md) passed for private Qwen review and rewrite. Deployment preparation is next. [Ubuntu local setup](../reports/2027-01-01-ubuntu-local.md) records the earlier base smoke and interrupted Qwen review. [Release audit](../reports/2027-01-01-release-audit.md) found a missed name in an eligible preview. [Preflight fixes](../reports/2027-01-01-preflight.md) cover that regression. Oracle Mumbai deferred. No hosted acceptance. [Masked Gemini](../reports/2027-01-01-hybrid-ai.md) is opt-in. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
 
 Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) and [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) are planned.
 

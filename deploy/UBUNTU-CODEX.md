@@ -2,9 +2,9 @@
 
 When the owner asks you to set up this laptop, execute the local steps below and verify them. Work in Bash on the Ubuntu laptop. Give short progress updates. Handle routine installation, diagnosis and retries yourself within the session's permissions. If interactive authentication is needed, let the owner enter it locally. Never request passwords, tokens or API keys in chat.
 
-## Returning to the existing Ubuntu laptop · do this first
+## Returning to the existing Ubuntu laptop · retest completed
 
-The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The owner wants **one final Qwen test, then deployment preparation**. Skip the first-install instructions below on this host. No extra model downloads, tuning loops or extended benchmarks.
+The [initial setup](../.AI/reports/2027-01-01-ubuntu-local.md) is complete. Base passed, the model cache exists, and the original Qwen review was stopped after four minutes. The [final Ubuntu retest](../.AI/reports/2027-01-01-ubuntu-final-retest.md) passed. Qwen is running on loopback. Proceed to restricted deployment preparation under Task 1. Do not repeat the retest or tune models. The steps below are retained for reference.
 
 1. In the existing checkout check branch, upstream and working tree. On clean `codex/testing`, run `git pull --ff-only` and record `git rev-parse HEAD`. Preserve local edits. Confirm AC, free memory, private base on port 3010, and review [retest.sh](retest.sh) and [laptop.sh](laptop.sh) before using sudo.
 2. Run **`bash deploy/retest.sh`** from the root as the checkout owner. If the Codex sandbox still blocks sudo or Docker, give the owner just that command in their host terminal. Do not change socket permissions. Monitor `free -h` and sensors if available during inference. Interrupt for pressure, overheating or less than 1 GiB available.

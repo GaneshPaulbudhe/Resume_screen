@@ -2,6 +2,23 @@
 
 ## Deployment phase
 
+### 1 January 2027 · Restricted deployment
+
+- [Owner-only test](../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) started with a 24-hour stop timer. Signed-out requests redirected to Access. Owner confirmed mobile login. External workflow and teardown verification remain open.
+
+
+### 1 January 2027 · Private Ubuntu rehearsal
+
+- [Gateway and contact checks passed](../reports/2027-01-01-ubuntu-rehearsal.md). Gemini review initially returned 503 through the app. Both operations passed on retry. Five services healthy and tunnel disconnected.
+
+### 1 January 2027 · Private tunnel configuration
+
+- [Authenticated the Ubuntu CLI and configured one named tunnel](../reports/task-1-readiness.md#named-tunnel-preparation). Owner confirmed ingress validation. No route or connector enabled.
+
+### 1 January 2027 · Cloudflare preflight
+
+- [Verified the Ubuntu host](../reports/task-1-readiness.md#ubuntu-preflight), loopback app and cached Qwen. Owner installed cloudflared 2026.12.2. Stopped before login.
+
 ### 1 January 2027 · Ubuntu tunnel handoff
 
 Recorded the active domain, dashboard settings and owner-reported billing state in the [deployment guide](../../deploy/CLOUDFLARE.md). Ubuntu preflight stops before login. Tunnel, live restricted Gemini checks and external access remain unverified.

@@ -1,8 +1,8 @@
 # Task 1 readiness record
 
-[Compact Qwen rehearsal](2027-01-01-compact.md) passed on the development machine. [Ubuntu passed](2027-01-01-ubuntu-final-retest.md). [Isolated gateway checks](2027-01-01-gateway.md) passed. Next is [hostname and Access setup](../../deploy/CLOUDFLARE.md).
+[Compact Qwen rehearsal](2027-01-01-compact.md) passed on the development machine. [Ubuntu passed](2027-01-01-ubuntu-final-retest.md). [Isolated gateway checks](2027-01-01-gateway.md) passed. [Ubuntu preflight](#ubuntu-preflight) passed. Owner login and offline tunnel configuration completed. [Private rehearsal](2027-01-01-ubuntu-rehearsal.md) passed on retry. [Restricted test](2027-01-01-ubuntu-rehearsal.md#restricted-test-window) started with owner approval. Wider access remains on hold.
 
-**1 January 2027 · Hold.** [Task 1](../tasks/TASK-1-plan.md) remains active. No candidate has been accepted for restricted deployment. See the [current audit and reproduced masking failure](2027-01-01-release-audit.md). This is a tracking sheet. Earlier observations do not count as a fresh run.
+**1 January 2027 · Hold.** [Task 1](../tasks/TASK-1-plan.md) remains active. The owner approved a limited test. Full acceptance remains pending. See the [current audit and reproduced masking failure](2027-01-01-release-audit.md). This is a tracking sheet. Earlier observations do not count as a fresh run.
 
 | Step | Owner | Current evidence or gap | Required to close |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@
 | 1.6 AI and claims | Engineering | [Masked route, local live tests](2027-01-01-hybrid-ai.md) | Routing, consent, recovery, quality and evidence limits for this version |
 | 1.7 Usability | Test lead | [Study pending](task9-study.md) | Observed results, device and accessibility evidence, fixes and retests |
 | 1.8 Restricted rehearsal | Engineering and operator | [Local only](2026-12-30-task10.md) | Repeatable rehearsal, recovery evidence, host-specific instructions and stop procedure |
-| 1.9 Deployment | Owner and operator | No approval or deployment recorded | Explicit authorization, restricted installation and initial external checks |
+| 1.9 Deployment | Owner and operator | [Owner-only window active at last check](2027-01-01-ubuntu-rehearsal.md#restricted-test-window) | Explicit authorization, restricted installation and initial external checks |
 
 ## Competition check
 
@@ -41,19 +41,34 @@ Append dated rows or link to sanitized reports. Record each failed attempt and t
 | Jan 1 · 1.4/1.6/1.8 | 4d35043, Ubuntu Qwen | Fictional review and rewrite within budget | [Final retest](2027-01-01-ubuntu-final-retest.md) passed, 33.1 s and 33.3 s. Guest smoke and HTTP passed. Qwen remains on loopback. | Partial | Prepare restricted ingress and recovery; obtain owner approval before access |
 | Jan 1 · 1.4 | Owner CLI evidence, Mumbai AD-1 | 2 OCPUs, 12 GB | OUT_OF_HOST_CAPACITY. No VM evidenced. | Blocked | Defer Oracle, check laptop first |
 
+## Ubuntu preflight
+
+1 January 2027 · Checkout `d699b6246e449168d463669a1a5b3fb5067ebfdc` was current on `codex/testing`. Existing services were left running without a rebuild. This check does not establish their image revision.
+
+- AC connected, 4.3 GiB available of 6.7 GiB RAM, 1.0 of 4.0 GiB swap used and 406 GiB free on the root filesystem. Git and the package repository were reachable.
+- Docker active and enabled, Compose 2.40.3. Owner terminal confirmed Engine 29.1.3, healthy frontend, backend and Ollama, volume `careerlens_laptop_qwen` and `qwen3:1.7b` ID `8f68893c685c` (1.4 GB) listed inside Ollama. No inference was run.
+- Homepage, health and capabilities returned HTTP 200. Local AI available and job feeds off. Host listener only on 127.0.0.1:3010 among the three checked ports. No host listeners on 8001 or 11434.
+- Owner installed cloudflared via apt. Verified CLI 2026.12.2 and inactive service. Stopped before authentication. No staging, tunnel, DNS or billing changes. Owner-only policy, billing status, Gemini operations and external access remain unverified here.
+
+### Named tunnel preparation
+
+1 January 2027 · Authenticated the Ubuntu CLI after a browser retry. The account had no matching tunnel before creation. Verified a single locally managed CareerLens review tunnel, matching private credentials and zero connections. Owner terminal confirmed ingress validation before and after installation under `/etc/careerlens`. The configuration requires Access validation and ends with a 404 rule. Local app returned HTTP 200. No DNS route or connector started. Account billing, Access policy enforcement and external reachability remain unverified.
+
+The [Ubuntu rehearsal](2027-01-01-ubuntu-rehearsal.md) passed gateway checks in the isolated stack. First review returned 503. Retry verified Gemini review and rewrite in 12.966 s combined. Five healthy receipt entries, zero tunnel connections. Review remaining gates before route approval.
+
 ## Restricted deployment receipt
 
 | Item | Record |
 | --- | --- |
 | Steps 1.1 through 1.8 and unresolved issues | Pending |
-| Owner approval date, scope, budget, tester roles and expiry | Pending |
-| Provider, region, architecture, resources and cost controls | Pending |
-| Commit, image digests, configuration revision and model versions | Pending |
-| Rollback target, access shutdown and teardown owner | Pending |
+| Owner approval date, scope, budget, tester roles and expiry | 1 January 2027, owner only, ₹0, fictional data, [24-hour approval](2027-01-01-ubuntu-rehearsal.md#owner-only-deployment-authorization) ending 2 January 17:21:02 UTC |
+| Provider, region, architecture, resources and cost controls | Home Ubuntu x86_64 in India, Cloudflare Free and owner-confirmed unbilled Gemini, one local Qwen operation, 3 GiB model limit |
+| Commit, image digests, configuration revision and model versions | d699b62, Gemini 3.5 Flash-Lite and Qwen3 1.7B. Full image manifest pending |
+| Rollback target, access shutdown and teardown owner | Operator to verify automatic stop and remove DNS. [Rollback to local Qwen](../../deploy/CLOUDFLARE.md#5-close-access-and-roll-back), base if needed |
 | [Laptop recovery](../tasks/TASK-1-plan.md#laptop-ingress-and-recovery), alert owner, stable hostname, boot policy, backup date, restore headroom and rebuild rehearsal | Pending |
 | [Hosted drill](../tasks/TASK-2-plan.md#laptop-recovery-drill), agreed timing target and actual ₹0 billing | Deferred to Task 2 |
-| Deployment time, listener check, TLS, denied and allowed access | Pending |
-| Fictional analysis, reviewed PDF and session clear | Pending |
+| Deployment time, listener check, TLS, denied and allowed access | 1 January 2027 around 17:21 UTC, no direct listener, signed-out HTTPS redirects verified. Owner confirmed both gates and successful mobile login |
+| Fictional analysis, reviewed PDF and session clear | Private probe passed. External workflow pending on the other laptop |
 | [Hosted Qwen benchmark](../tasks/TASK-2-plan.md#hosted-qwen-benchmark) | Deferred to Task 2 |
 | Decision, date and first Task 2 check | Hold until all required evidence is recorded |
 

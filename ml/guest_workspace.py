@@ -47,6 +47,10 @@ class Inputs(BaseModel):
         return value.strip().replace('\r\n', '\n').replace('\r', '\n')
 
 
+class ReviewInputs(Inputs):
+    maskedGeminiConsent: str | None = Field(default=None, min_length=1, max_length=96)
+
+
 class Edit(BaseModel):
     model_config = ConfigDict(extra='forbid')
     line: int = Field(ge=1, le=50000)
@@ -169,9 +173,12 @@ async def tips(request: Tip):
 
 
 @router.post('/review')
-async def review(request: Inputs, http_request: Request):
+async def review(request: ReviewInputs, http_request: Request):
     if not document_ai_enabled():
         raise HTTPException(404, 'AI review is unavailable on this deployment.')
+    if request.maskedGeminiConsent:
+        from ml.hybrid_ai import run_hybrid
+        return await run_hybrid('review', request, http_request)
     from ml.local_review import review_locally
     try:
         return await inference_queue.run(review_locally, request.resume, request.jobDescription, request=http_request)
@@ -180,8 +187,8 @@ async def review(request: Inputs, http_request: Request):
 
 
 @router.post('/ai-demo')
-async def ai_demo(request: DemoRequest):
-    result = await run_demo(request.operation)
+async def ai_demo(request: DemoRequest, http_request: Request):
+    result = await run_demo(request.operation, http_request)
     if result['provider'] == 'baseline' and request.operation == 'review':
         result['baseline'] = await analyze(Revision(resume=FIXTURE['resume'], jobDescription=FIXTURE['jd']))
     return result

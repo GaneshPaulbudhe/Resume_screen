@@ -4,7 +4,7 @@ import re
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from integrations.local_llm import local_model
+from integrations.local_llm import compact_qwen, local_model
 from ml.career_evidence import skill_mentions
 from ml.requirements import requirements_check
 from ml.skills import extract_skills, skill_evidence
@@ -138,9 +138,35 @@ def _corroborated(item, requirements):
     return bool(matches)
 
 
+class BriefAdvice(StrictModel):
+    structure: Excerpt
+    evidence: Excerpt
+    clarity: Excerpt
+
+
+def _brief_review(resume, job, generate):
+    advice = BriefAdvice.model_validate(generate(
+        'Give three brief resume improvement tips for this job. Use one action per field, under ten words. '
+        'Structure means ATS readability, evidence means technical examples, clarity means recruiter readability. '
+        'Do not invent facts or repeat contact details.',
+        {'resume': resume, 'job': job}, BriefAdvice.model_json_schema(), 128))
+    reviewers = []
+    for persona, tip in zip(('ATS & structure', 'Technical evidence', 'Recruiter clarity'),
+                            (advice.structure, advice.evidence, advice.clarity)):
+        if not tip.strip():
+            raise ValueError('Empty recommendation.')
+        reviewers.append(dict(persona=persona, rubric='Brief wording guidance', strengths=[],
+                              concerns=[], recommendations=[tip.strip()]))
+    return dict(reviewers=reviewers, alignment=[], job_flags=[], career_options=[], entities=[])
+
+
 def review_documents(resume, job, generate, model, digest=None):
     evidence = skill_evidence(resume)
-    raw = generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
+    brief = compact_qwen() and generate == local_model.generate
+    if brief:
+        raw = _brief_review(resume, job, generate)
+    else:
+        raw = generate(REVIEW_PROMPT, {'resume': resume, 'job': job, 'existing_skills': list(evidence)}, LocalReport.model_json_schema())
     # Providers can ignore maxItems. Preserve the independent reviewer sections
     # while counting and dropping excess comparisons before validation.
     rejected = 0
@@ -214,4 +240,6 @@ def review_documents(resume, job, generate, model, digest=None):
                   note='AI feedback uses checked source quotations. Review the interpretation and completeness before acting on it.',
                   career_note='Explore these role ideas using the supporting evidence.',
                   salary_analysis={'available': False, 'reason': 'Use India Salary Comparison for sourced pay ranges.'})
+    if brief:
+        report['note'] = 'Brief Qwen suggestions only. Use the separate evidence checks to verify claims.'
     return report

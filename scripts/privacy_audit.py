@@ -42,7 +42,7 @@ def run(args):
         return response
 
     post('/api/workspace/analyze', expected=403, json=inputs)
-    grant = post('/api/consent', json={'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'})
+    grant = post('/api/consent', json={'adult': True, 'authorized': True, 'agreed': True, 'version': '2027-01-01'})
     token = grant.json()['token']
     session.headers['X-CareerLens-Consent'] = token
     post('/api/workspace/analyze', json=inputs)

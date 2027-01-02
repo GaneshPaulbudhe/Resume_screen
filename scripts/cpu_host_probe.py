@@ -18,7 +18,7 @@ def run(operation, demo=False, port=3018):
     with requests.Session() as session:
         session.trust_env = False
         grant = session.post(base+'consent', json=dict(
-            version='2026-12-27', adult=True, authorized=True, agreed=True), timeout=15)
+            version='2027-01-01', adult=True, authorized=True, agreed=True), timeout=15)
         grant.raise_for_status()
         session.headers['X-CareerLens-Consent'] = grant.json()['token']
         try:

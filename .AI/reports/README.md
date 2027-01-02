@@ -4,6 +4,15 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Competition README](2027-01-02-readme.md) | Local video playback, clean source build, sample walkthrough and PDF verification |
+| [Restricted gateway](2027-01-01-gateway.md) | Private Docker rehearsal and pending live Access checks. |
+| [Ubuntu private rehearsal](2027-01-01-ubuntu-rehearsal.md) | Gateway, Gemini retry and owner-only deployment window |
+| [Final Ubuntu Qwen retest](2027-01-01-ubuntu-final-retest.md) | Passing private laptop profile, timings and verification limits |
+| [Compact Qwen](2027-01-01-compact.md) | Local deadline, cancellation and model checks before Ubuntu retest. |
+| [Ubuntu local setup](2027-01-01-ubuntu-local.md) | Host inspection, installed tools, configuration checks and sandbox limits |
+| [Preflight fixes](2027-01-01-preflight.md) | Masking regression, provider checks, signed acceptance and Ubuntu preparation |
+| [Release audit](2027-01-01-release-audit.md) | Working tree, regression, runtime, missed identifier, hardware, ingress and competition risks |
+| [Masked Gemini](2027-01-01-hybrid-ai.md) | Document approval, restoration, live Gemini, Qwen fallback and release limits |
 | [Results and Resume](2026-12-30-results-resume.md) | Desktop and mobile editing, PDF print preparation and exports |
 | [Automatic AI](2026-12-30-automatic-ai.md) | Docker, provider routing, fallback, exports and [privacy experiment](2026-12-30-privacy-experiment.md) |
 | [Task 10](2026-12-30-task10.md) | Local restricted HTTPS, CPU inference, privacy, capacity and remaining launch gates |

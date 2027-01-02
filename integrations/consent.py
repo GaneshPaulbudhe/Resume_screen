@@ -1,5 +1,6 @@
 """Short-lived hosted permission receipts for a single ASGI worker."""
 import asyncio
+from contextvars import ContextVar
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -10,12 +11,15 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 
 router = APIRouter()
 TTL = 1800
+# Propagates into asyncio.to_thread without handing document code a bearer token.
+preview_key = ContextVar("preview_key", default=None)
 
 
 @dataclass
 class Receipt:
     version: str
     expires: float
+    preview_key: bytes = field(default_factory=lambda: secrets.token_bytes(32), repr=False)
     # Keep the session budget on the receipt so withdrawal also drops its history.
     visits: list[float] = field(default_factory=list)
 
@@ -26,7 +30,7 @@ _receipts: dict[str, Receipt] = {}
 
 class Permission(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    version: Literal["2026-12-27"]
+    version: Literal["2027-01-01"]
     adult: StrictBool
     authorized: StrictBool
     agreed: StrictBool

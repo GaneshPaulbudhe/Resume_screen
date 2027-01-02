@@ -1,0 +1,44 @@
+# Last overlay after the laptop profile. No published application or gateway ports.
+services:
+  frontend:
+    ports: !reset []
+    networks: !override [app, edge]
+    environment:
+      PRIVACY_CONTACT_NAME: ${PRIVACY_CONTACT_NAME:?Set the operator name}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:?Set a monitored email}
+  gemini:
+    environment:
+      CAREERLENS_MASKED_GEMINI: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request,sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3))['configured'] else 1)"]
+  backend:
+    environment:
+      CAREERLENS_MASKED_GEMINI: "true"
+      CAREERLENS_GEMINI_SERVICE: "true"
+      CORS_ORIGINS: https://${REVIEW_HOST:?Set the approved hostname}
+  gateway:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "101:101"
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 32
+    restart: unless-stopped
+    networks: [edge, listener]
+    volumes:
+      - ./deploy/restricted.nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nginx", "-t", "-q"]
+      interval: 10s
+      timeout: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+networks:
+  edge: {internal: true}

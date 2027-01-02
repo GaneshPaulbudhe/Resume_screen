@@ -32,6 +32,7 @@ export function useAutomaticFeedback(privacy: ReturnType<typeof usePrivacyConfir
     const current = () => revision === client.version.current
     const fixture = sample && resume === demo.resume && job === demo.jd
     if (!await privacy.confirm(fixture ? 'sample' : 'automatic', preview) || !current()) return
+    const maskedGeminiConsent = privacy.maskedConsent.current
     const messages: string[] = []
     for (const operation of ['review', 'rewrite'] as const) {
       if (!current()) return
@@ -40,10 +41,10 @@ export function useAutomaticFeedback(privacy: ReturnType<typeof usePrivacyConfir
       setStage(reviewing ? 'Preparing AI insights…' : 'Checking wording suggestions…')
       try {
         const url = fixture ? '/api/workspace/ai-demo' : reviewing ? '/api/workspace/review' : '/api/rewrite-proposals'
-        const { response, data } = await client.json<Report & Suggestions & {review?: Report; provider?: string}>(url, {
+        const { response, data } = await client.json<Report & Suggestions & {review?: Report; provider?: string; fallback_reason?: string}>(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...auth, ...privacy.headers(), 'X-CareerLens-Action': operation },
-          body: JSON.stringify(fixture ? { operation } : { resume, jobDescription: job }),
+          body: JSON.stringify(fixture ? { operation } : { resume, jobDescription: job, maskedGeminiConsent }),
         }, 630000)
         if (!current()) return
         if (!response.ok || data.provider === 'baseline') {
@@ -58,7 +59,7 @@ export function useAutomaticFeedback(privacy: ReturnType<typeof usePrivacyConfir
             if (!Array.isArray(data.proposals)) throw new Error()
             rewrite(data, fixture)
           }
-          messages.push(label + ' · ' + (data.provider === 'gemini' ? 'Gemini' : data.provider === 'qwen' ? 'Qwen' : 'self-hosted AI'))
+          messages.push(label + ' · ' + (data.provider === 'gemini' ? 'Gemini' : data.provider === 'qwen' && data.fallback_reason ? 'Qwen (fallback)' : data.provider === 'qwen' || data.model === 'qwen3:1.7b' ? 'Qwen' : 'self-hosted AI'))
         }
       } catch (error) {
         if (!current() || isCancelled(error)) return

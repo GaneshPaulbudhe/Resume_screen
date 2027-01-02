@@ -1,6 +1,16 @@
 # Codebase and runtime
 
-**Current laptop model runtime (21 December 2026):** the same `careerlens-testing` stack now also uses `-f compose.models.yml`. MiniLM passage retrieval, BERT wording and semantic GAT have real Docker inference and enabled UI controls. Start with `docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait`; retain the model override on subsequent starts. The dependency image uses CPU-only Torch, pinned inference packages and read-only existing artifact mounts. Models run offline; root baseline Compose remains lightweight. Automatic OCR is now enabled in default and guest Docker builds; see the [OCR verification](../reports/2026-12-21-automatic-ocr.md). See [verification and scope](../reports/2026-12-21-docker-advanced-models.md).
+## Current deployment target · 1 January 2027
+
+The [audit](../reports/2027-01-01-release-audit.md) verified the development Docker Desktop project `careerlens-hybrid` at http://127.0.0.1:3010. The [profile](../../deploy/GUEST-APP.md#masked-document-review) merges guest, career, demo, Gemini and staging AI in that order. It uses an external Qwen volume and local ESCO files. The [mTLS rehearsal](../../deploy/STAGING.md) on 3443 is a separate configuration. Neither profile establishes public access or Ubuntu readiness.
+
+The [final Ubuntu retest](../reports/2027-01-01-ubuntu-final-retest.md) passed with the compact Qwen profile on loopback. Review took 33.1 s and rewrite 33.3 s. The [initial setup](../reports/2027-01-01-ubuntu-local.md) verified base and OCR before the compact changes. The laptop profile uses a 45-second local AI budget, one operation at a time and three short recommendations. The restricted deployment adds a dedicated Gemini adapter as primary for approved masked review and rewrite. The offline laptop profile is only a fallback rehearsal. [Ubuntu hybrid rehearsal](../reports/2027-01-01-ubuntu-rehearsal.md) passed on retry. The isolated review stack replaced the loopback listener. The [24-hour owner-only test](../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) uses a single connector with restart disabled for the test.
+
+Follow the [laptop launcher guide](../../deploy/LAPTOP.md). Run [Ubuntu preflight](../tasks/TASK-1-plan.md#ubuntu-preflight) on the separate AMD A12 machine. Record exact overlay order, limits and digests. Start without an external key. Keep masked Gemini restricted to approved fictional testing. Oracle is a later migration.
+
+## Earlier private development configuration
+
+**Private model runtime (21 December 2026)** the same `careerlens-testing` stack now also uses `-f compose.models.yml`. MiniLM passage retrieval, BERT wording and semantic GAT have real Docker inference and enabled UI controls. Start with `docker compose -p careerlens-testing -f docker-compose.yml -f compose.career.yml -f compose.models.yml --profile ai up -d --build --wait`; retain the model override on subsequent starts. The dependency image uses CPU-only Torch, pinned inference packages and read-only existing artifact mounts. Models run offline; root baseline Compose remains lightweight. Automatic OCR is now enabled in default and guest Docker builds; see the [OCR verification](../reports/2026-12-21-automatic-ocr.md). See [verification and scope](../reports/2026-12-21-docker-advanced-models.md).
 
 | Area | Entry point |
 | --- | --- |

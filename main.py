@@ -103,6 +103,7 @@ class ReviewedExport(RewriteRequest, PdfAppearance):
 
 
 class ProposalRequest(AnalysisRequest):
+    maskedGeminiConsent: str | None = Field(default=None, min_length=1, max_length=96)
     engine: Literal['gemma', 't5'] = 'gemma'
 
 
@@ -193,7 +194,7 @@ async def health_check():
                              "local_evidence_review": local_status['available'], "reviewed_rewrites": True, "salary_comparison": True, "semantic_evidence_retrieval":not public and evidence_matching_status()['available'], "skill_based_career_matching": career_matching_status()['available'], "ocr": ocr_available()}}
 
 
-async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_research=False,use_evidence=False):
+async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_research=False,use_evidence=False, http_request=None):
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
     if public:
         use_ai = use_semantic = use_research = use_evidence = False
@@ -229,7 +230,7 @@ async def perform_analysis(resume, jd, use_ai=False, use_semantic=False, use_res
             result['warnings'].append('Semantic matching is experimental and has only been evaluated on synthetic relevance labels; it does not change the baseline score.')
         if use_ai:
             try:
-                report = await inference_queue.run(review_locally, resume, jd)
+                report = await inference_queue.run(review_locally, resume, jd, request=http_request)
                 result['detailed_results']['local_review'] = report
                 result['detailed_results']['reviewers'] = report['reviewers']
                 fields = {'ATS & structure': 'atsFeedback', 'Technical evidence': 'techFeedback', 'Recruiter clarity': 'hrFeedback'}
@@ -260,9 +261,9 @@ def check_resume_input(resume, job, confirmed):
 
 
 @app.post("/api/analyze")
-async def analyze_resume(request: AnalysisRequest):
+async def analyze_resume(request: AnalysisRequest, http_request: Request):
     check_resume_input(request.resume, request.jobDescription, request.confirmResume)
-    return await perform_analysis(request.resume, request.jobDescription, request.useAI, request.useSemantic, request.useResearch,request.useEvidence)
+    return await perform_analysis(request.resume, request.jobDescription, request.useAI, request.useSemantic, request.useResearch,request.useEvidence, http_request=http_request)
 
 
 @app.post('/api/optimize-preview')
@@ -316,6 +317,11 @@ async def local_rewrite_proposals(request: ProposalRequest, http_request: Reques
     if not document_ai_enabled():
         raise HTTPException(404, 'AI writing suggestions are unavailable on this deployment.')
     public = os.getenv('CAREERLENS_PUBLIC') == 'true'
+    if request.maskedGeminiConsent:
+        from ml.hybrid_ai import run_hybrid
+        if request.engine != 'gemma':
+            raise HTTPException(422, 'Masked rewriting requires the default engine.')
+        return await run_hybrid('rewrite', request, http_request)
     if public and request.engine != 'gemma':
         raise HTTPException(422, 'This AI option is unavailable on this deployment.')
     try:
@@ -337,7 +343,7 @@ async def export_resume_pdf(request: ExportRequest):
 
 
 @app.post("/api/analyze-pdf")
-async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str = Form(...), useAI: bool = Form(False), useSemantic: bool = Form(False), useResearch: bool = Form(False), useEvidence:bool=Form(False), useOCR: bool = Form(False), pdfPassword: str = Form(''), confirmResume: bool = Form(False)):
+async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str = Form(...), useAI: bool = Form(False), useSemantic: bool = Form(False), useResearch: bool = Form(False), useEvidence:bool=Form(False), useOCR: bool = Form(False), pdfPassword: str = Form(''), confirmResume: bool = Form(False), *, http_request: Request = None):
     try:
         if not jobDescription.strip() or len(jobDescription) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=422, detail="Enter a job description of 1–50,000 characters.")
@@ -350,7 +356,7 @@ async def analyze_pdf_resume(file: UploadFile = File(...), jobDescription: str =
         if len(text) > MAX_TEXT_LENGTH:
             raise HTTPException(status_code=413, detail="Extracted resume text exceeds 50,000 characters.")
         check_resume_input(text.strip(), jobDescription.strip(), confirmResume)
-        result = await perform_analysis(text.strip(), jobDescription.strip(), useAI, useSemantic, useResearch,useEvidence)
+        result = await perform_analysis(text.strip(), jobDescription.strip(), useAI, useSemantic, useResearch,useEvidence, http_request=http_request)
         result["pdf_processed"] = True
         result['document'] = {key: value for key, value in document.items() if key != 'text'}
         result['warnings'].extend(document['warnings'])

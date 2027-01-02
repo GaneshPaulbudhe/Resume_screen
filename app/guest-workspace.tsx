@@ -160,7 +160,7 @@ export default function CareerLens({ publicDeployment = false }: { publicDeploym
       else { setLine(0); setProposed('') }
       if (nextEdits.length) sampleLoaded.current = false
       const sample = caps?.ai_demo !== false && sampleLoaded.current && data.resume === demo.resume && job === demo.jd
-      if (explicit && (!caps || caps.ai_review || (sample && caps.ai_demo))) {
+      if (explicit && (!caps || caps.ai_review || data.documentPrivacy?.maskedToken || (sample && caps.ai_demo))) {
         void automatic.run({
           resume: data.resume, job, sample, preview: data.documentPrivacy,
           review: setReview,

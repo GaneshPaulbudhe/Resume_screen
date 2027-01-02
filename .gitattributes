@@ -1,0 +1,3 @@
+deploy/laptop.sh text eol=lf
+deploy/retest.sh text eol=lf
+deploy/restricted.sh text eol=lf

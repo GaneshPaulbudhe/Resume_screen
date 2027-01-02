@@ -1,0 +1,12 @@
+# Apply after compose.staging-ai.yml. Benchmark this provisional budget on Ubuntu.
+services:
+  backend:
+    environment:
+      OLLAMA_COMPACT: "1"
+      OLLAMA_TIMEOUT: "45"
+      OLLAMA_KEEP_ALIVE: "0"
+  ollama:
+    mem_limit: 3g
+    memswap_limit: 3g
+    environment:
+      OLLAMA_KEEP_ALIVE: "0"

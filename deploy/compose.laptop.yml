@@ -1,0 +1,17 @@
+# Loopback-only rehearsal. The frontend alone needs a host listener.
+services:
+  frontend:
+    networks: [app, listener]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  backend:
+    networks: [app]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      CAREERLENS_JOB_FEEDS_APPROVED: "false"
+      CAREERLENS_MASKED_GEMINI: "false"
+      CAREERLENS_GEMINI_SERVICE: "false"
+networks:
+  app: {internal: true}
+  listener: {}

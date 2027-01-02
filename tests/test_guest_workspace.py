@@ -54,7 +54,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def authorize(self):
         grant = self.client.post('/api/consent', json={
-            'adult': True, 'authorized': True, 'agreed': True, 'version': '2026-12-27'})
+            'adult': True, 'authorized': True, 'agreed': True, 'version': '2027-01-01'})
         self.assertEqual(grant.status_code, 200)
         self.client.headers['X-CareerLens-Consent'] = grant.json()['token']
         self.addCleanup(self.client.delete, '/api/consent')

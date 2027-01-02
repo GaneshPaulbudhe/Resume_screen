@@ -39,7 +39,7 @@ class AggregateTests(unittest.TestCase):
                     health = client.get("/health")
                     self.assertEqual(health.status_code, 200)
                     self.assertEqual(health.headers["cache-control"], "no-store")
-                    grant = client.post("/api/consent", json={"version": "2026-12-27", "adult": True,
+                    grant = client.post("/api/consent", json={"version": "2027-01-01", "adult": True,
                                                               "authorized": True, "agreed": True})
                     receipt = grant.json()["token"]
                     headers = {"Authorization": "Bearer SecretMarker", "X-CareerLens-Consent": receipt}

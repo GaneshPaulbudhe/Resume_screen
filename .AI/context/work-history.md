@@ -2,6 +2,72 @@
 
 ## Deployment phase
 
+### 2 January 2027 · Competition README
+
+- [Local review](../reports/2027-01-02-readme.md) covered the competition video, current screenshots, source map, Codex evidence and the Docker walkthrough through PDF extraction and session clearing. Public playback and release checks remain pending.
+
+### 1 January 2027 · Restricted deployment
+
+- [Owner-only test](../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) started with a 24-hour stop timer. Signed-out requests redirected to Access. Owner confirmed mobile login. External workflow and teardown verification remain open.
+
+
+### 1 January 2027 · Private Ubuntu rehearsal
+
+- [Gateway and contact checks passed](../reports/2027-01-01-ubuntu-rehearsal.md). Gemini review initially returned 503 through the app. Both operations passed on retry. Five services healthy and tunnel disconnected.
+
+### 1 January 2027 · Private tunnel configuration
+
+- [Authenticated the Ubuntu CLI and configured one named tunnel](../reports/task-1-readiness.md#named-tunnel-preparation). Owner confirmed ingress validation. No route or connector enabled.
+
+### 1 January 2027 · Cloudflare preflight
+
+- [Verified the Ubuntu host](../reports/task-1-readiness.md#ubuntu-preflight), loopback app and cached Qwen. Owner installed cloudflared 2026.12.2. Stopped before login.
+
+### 1 January 2027 · Ubuntu tunnel handoff
+
+Recorded the active domain, dashboard settings and owner-reported billing state in the [deployment guide](../../deploy/CLOUDFLARE.md). Ubuntu preflight stops before login. Tunnel, live restricted Gemini checks and external access remain unverified.
+
+### 1 January 2027 · Competition closeout
+
+Scheduled a reminder for 25 February 2027 and added the [shutdown and billing checklist](../tasks/plan.md#competition-shutdown-and-billing-review). No automatic shutdown or cancellation.
+
+### 1 January 2027 · Gemini-first deployment correction
+
+- Corrected the restricted launcher and [Ubuntu instructions](../../deploy/CLOUDFLARE.md). Masked Gemini review and rewrite are primary. Compact Qwen is fallback. [Gateway results](../reports/2027-01-01-gateway.md) include both live Gemini responses and observed fallback. No host or public change.
+
+### 1 January 2027 · Restricted deployment preparation
+
+- Reviewed the Ubuntu Qwen pass and prepared a separate gateway and optional named connector with no host port mappings. [Isolated rehearsal](../reports/2027-01-01-gateway.md) passed. [Owner guide](../../deploy/CLOUDFLARE.md) covers DNS, Access, approval and rollback. External access remains closed.
+
+### 1 January 2027 · Final Ubuntu Qwen retest
+
+- [Private laptop retest](../reports/2027-01-01-ubuntu-final-retest.md) passed review and rewrite with Qwen in 33.1 s and 33.3 s. The guest smoke and HTTP checks passed. The passing profile remains on loopback. Model tuning is complete and restricted deployment preparation is next.
+
+### 1 January 2027 · Bounded laptop AI
+
+- Added active Ollama socket cancellation, compact laptop review and constrained edit selection. [Rehearsal evidence](../reports/2027-01-01-compact.md) and [one-pass Ubuntu handoff](../../deploy/UBUNTU-CODEX.md). Deployment preparation follows with the passing profile.
+
+### 1 January 2027 · Ubuntu local setup
+
+- [Inspected the Ubuntu host](../reports/2027-01-01-ubuntu-local.md), confirmed Compose configuration rendering and prepared the smoke-test virtual environment. Owner installed host packages and connected AC. Docker socket access remains blocked inside Codex. Owner started the private base and Qwen profiles. Base smoke and scanned PDF extraction passed. The first Qwen review exceeded four minutes and was interrupted, then base was restored.
+
+### 1 January 2027 · Ubuntu handoff
+
+- Added the [fresh-session setup guide](../../deploy/UBUNTU-CODEX.md) for the reported AMD laptop and linked it from the active task. The separate model download procedure still needs a first run on Ubuntu.
+
+### 1 January 2027 · Preflight fixes
+
+- [Verified locally](../reports/2027-01-01-preflight.md) the colleague-name regression, revised permission version, production build, 219 Python tests, 12 Node tests, live Gemini and controlled Qwen fallback with signed acceptance. Added the Ubuntu launcher and isolated resource overlays. Host access remains closed.
+
+### 1 January 2027 · Laptop release audit
+
+- [Audited](../reports/2027-01-01-release-audit.md) source, profiles, official rubric and local Docker behavior. 214 Python and 12 Node tests, lint, typecheck, build and guest smoke passed. Reproduced an unmasked name in an eligible preview offline. No public release.
+- [Tasks 1–3](../tasks/plan.md) now prioritize restricted Ubuntu deployment, improvements after host checks, demo, README and evidence pack. Oracle Mumbai is deferred after capacity denial. A runnable release protects the submission window. Earlier hosting decisions below are historical.
+
+### 1 January 2027 · Optional masked Gemini
+
+- Both workspaces support per-preview approval, server-side restoration and Qwen fallback. The default remains private. Enabled the local hybrid profile and verified live Gemini and automatic Qwen fallback with two fictional cases. Restored the Gemini adapter and confirmed health. [Verification and limits](../reports/2027-01-01-hybrid-ai.md).
+
 ### 1 January 2027 · Repository status
 
 - CareerLens is a new project created for the GeeksforGeeks Build with Codex challenge. Development branches are `main` and `codex/testing`.

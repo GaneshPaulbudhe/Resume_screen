@@ -20,6 +20,21 @@ from training.validate_reviewed_data import validate_manifest
 
 
 class TransportTests(unittest.TestCase):
+    def test_laptop_model_unloads_and_malformed_replies_are_recoverable(self):
+        client = OllamaClient()
+        with patch.object(client, 'status', return_value={'available': True}), \
+                patch.object(client, '_request') as request:
+            for setting, expected in [('0', 0), ('5m', '5m')]:
+                with patch.dict(os.environ, OLLAMA_KEEP_ALIVE=setting):
+                    request.return_value = {'message': {'content': '{}'}}
+                    self.assertEqual(client.generate('Review', {}, {}), {})
+                    self.assertEqual(request.call_args.args[1]['keep_alive'], expected)
+            for invalid in (None, [], {'message': None}, {'message': {'content': 'broken'}}):
+                request.return_value = invalid
+                with self.assertRaises(LocalModelError):
+                    client.generate('Review', {}, {})
+
+
     def test_compose_service_is_allowed_without_accepting_other_network_hosts(self):
         client = OllamaClient()
         with patch.dict(os.environ, {'OLLAMA_BASE_URL': 'http://ollama:11434'}):

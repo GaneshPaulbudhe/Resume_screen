@@ -38,7 +38,7 @@ export default function AiDemo() {
   return <main className="mx-auto max-w-4xl space-y-6 px-5 py-12">
     <Link href="/" className="text-sm underline">Back to CareerLens</Link>
     <h1 className="theme-page-title text-3xl">Fictional AI demo</h1>
-    <p className="text-sm text-neutral-600">Only this fictional sample can go to Google Gemini. CareerLens uses self-hosted AI or evidence checks if Gemini is unavailable. Results stay in this demo. <Link href="/privacy" className="underline">Privacy and AI</Link></p>
+    <p className="text-sm text-neutral-600">This demo only sends its built-in fictional sample to Google Gemini. CareerLens uses self-hosted AI or evidence checks if Gemini is unavailable. Results stay in this demo. <Link href="/privacy" className="underline">Privacy and AI</Link></p>
     <div className="grid gap-4 sm:grid-cols-2">
       <section className="theme-panel space-y-2 p-5"><h2>Sample résumé</h2><p className="whitespace-pre-wrap break-words text-sm">{demo.resume}</p></section>
       <section className="theme-panel space-y-2 p-5"><h2>Sample job description</h2><p className="whitespace-pre-wrap break-words text-sm">{demo.jd}</p></section>

@@ -1,10 +1,11 @@
 # Optional addition to compose.guest.yml + deploy/compose.demo.yml.
-# Give only the fixture service a Gemini secret and outbound network.
+# Only the adapter gets the Gemini secret and outbound network for demo and approved masked requests.
 services:
   frontend:
     networks: [app, web_listener]
   backend:
     environment:
+      CAREERLENS_MASKED_GEMINI: "${CAREERLENS_MASKED_GEMINI:-false}"
       CAREERLENS_GEMINI_SERVICE: "true"
     networks: [app, demo]
   gemini:
@@ -18,6 +19,7 @@ services:
     secrets: [gemini_demo]
     read_only: true
     environment:
+      CAREERLENS_MASKED_GEMINI: "${CAREERLENS_MASKED_GEMINI:-false}"
       PYTHONDONTWRITEBYTECODE: "1"
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
     cap_drop: [ALL]

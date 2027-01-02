@@ -51,15 +51,15 @@ If the Ollama container is replaced, attach its replacement to the internal netw
 
 ## Optional AI
 
-Core checks and self-hosted inference need no Gemini key. The base guest configuration omits external AI credentials. Only the explicit fictional demo overlay below enables a separate Gemini service.
+Core checks and self-hosted inference need no Gemini key. The base guest configuration omits external AI credentials. The Gemini overlay below runs a separate service. Its document route is off by default.
 
-Review [provider terms](https://ai.google.dev/gemini-api/terms), distribution, age, geography and costs before considering any change. The private implementation permits only fixed tips and server-owned fictional examples.
+Review [provider terms](https://ai.google.dev/gemini-api/terms), distribution, age, geography and costs before considering any change. The default configuration permits only fixed tips and server-owned fictional examples. See the additional document controls below.
 
 `/api/workspace/review` and `/api/rewrite-proposals` process user document text through the self-hosted service in the private stack or the optional hosted overlay. Editing and export remain usable during inference. Changes to the source or job discard old feedback. The base guest deployment disables both endpoints.
 
-## Select and verify a zero-cost host
+## First deployment target
 
-No host or account has been chosen. The existing laptop can run this package; any external tunnel or publication requires owner approval. Before selecting a service, verify current free compute eligibility without a card or paid overflow, HTTPS, Next.js and Python worker memory, request timeouts, sleeping behavior, logs, and the host's handling of sensitive inputs. Do not claim zero cost merely because a service has a free static tier. On 20 December 2026 the [Spaces overview](https://huggingface.co/docs/hub/en/spaces-overview) stated Docker Spaces require a paid plan to create; that does not satisfy the current budget without a separately confirmed entitlement.
+The owner selected the Ubuntu AMD A12 laptop for initial testing. Follow [Ubuntu preflight](../.AI/tasks/TASK-1-plan.md#ubuntu-preflight) and the [ingress and recovery checks](../.AI/tasks/TASK-1-plan.md#laptop-ingress-and-recovery). Capacity, free DNS renewal and external access are unverified. The development commands below assume prepared assets on a different machine. The configured gateway uses client certificates. Never forward the unauthenticated development port as restricted staging. Keep external Gemini disabled for hosted visitors pending [review of masking and audience](../.AI/reports/2027-01-01-release-audit.md). Oracle Mumbai remains a later migration.
 
 ## Release and rollback
 
@@ -67,7 +67,7 @@ No host or account has been chosen. The existing laptop can run this package; an
 2. Tag the prior backend/frontend images with the previous release SHA locally before building the candidate. Retain those images; do not prune them during acceptance. Keep credentials outside images and Git.
 3. Configure approved HTTPS ingress to the frontend only. Disable content/query logging and persistent document storage, cap anonymous traffic and keep backend/model ports private. Avoid paid upgrades and automatic overflow.
 4. From another network, check trusted HTTPS, fresh typed edits, blocked exaggeration, accurate export text, reset, reload/back, cancellation, two sessions, private route denial and failure recovery. Inspect platform logs and temporary-file cleanup on success, failure, interruption and timeout. Record URL, SHA, image IDs, timestamps, host limits and failures.
-5. If verification fails, stop the candidate, retag the retained images as the Compose service images and run `docker compose -p careerlens-guest -f compose.guest.yml up -d --no-build --wait`. Repeat the smoke workflow. Record the restored revision. Do not announce launch or submission before confirmation.
+5. If verification fails, close external access and restore the previous image tags and configuration using the same approved project, overlays and environment. Run `docker compose` with those exact arguments and `up -d --no-build --wait`. A base-only restart can change access controls. Repeat the smoke workflow. Record the restored revision. Do not announce launch or submission before confirmation.
 
 ## Independent evaluation
 
@@ -96,3 +96,23 @@ docker compose @judge up -d --build --wait
 Open http://127.0.0.1:3010 and choose Explore a sample. Analyze, confirm processing and inspect the masking preview. Continue with AI runs review then wording suggestions. Use evidence only skips both. The preview may miss identifiers. Private processing uses the original text to preserve facts. No edit is applied automatically.
 
 For a no-key rehearsal use an empty dedicated file instead of the credential file and recreate the Gemini service. The SQL example then uses Qwen. If both providers fail the existing evidence and rule-based suggestions remain available. The private Gemma stack is independent. For protected access see [staging](STAGING.md).
+
+## Masked document review
+
+Off by default. To reproduce the local hybrid profile, run the variable assignments above through `$judge`, then run the following in the same PowerShell session. Use only one project on port 3010 at a time.
+
+```powershell
+$env:CAREERLENS_MASKED_GEMINI='true'
+$judge[1]='careerlens-hybrid'
+docker compose @judge up -d --build --wait
+```
+
+Open http://127.0.0.1:3010 and change the sample to your own fictional example to exercise document masking. This enables the document API and the internal Gemini adapter together. Use `STAGING_MODEL=qwen3:1.7b`. For native FastAPI, set `CAREERLENS_MASKED_GEMINI=true` and `OLLAMA_MODEL=qwen3:1.7b` alongside the existing approved Gemini settings in the private environment. Restart affected services. The base Docker stack alone does not configure the adapter. Disable the switch and restart to return to private-only document processing.
+
+Check [Google’s terms](https://ai.google.dev/gemini-api/terms) and operator eligibility before enabling. Unpaid requests must exclude personal, sensitive and confidential information. Masking is best effort. The server sees the original résumé and job text even when hosted. Google receives masked text and derived skills or bullet lines only after the user checks both previews and chooses **Send masked text to Gemini**. Use **Use Qwen only** or **Use evidence only** if identifying context remains. Uncertain masks have no external option. The SQL demo still takes its own fixed route.
+
+Review and rewriting run separately. Each checks the same 30-minute approval against both inputs and previews, tied to the active receipt in hosted mode. The server restores original excerpts and edits in memory, checks them against the originals, and signs eligible edits. Qwen receives originals if Gemini fails validation or is unavailable. If Qwen also fails, baseline results remain usable. No installed key or provider response proves the text is anonymous.
+
+Use the approved hybrid stack and Chrome with Playwright available. Run `node scripts/browser-hybrid.cjs` to inspect both previews and decline AI. Provider checks require explicit modes. Use `node scripts/browser-hybrid.cjs gemini main` for a live fictional request, `node scripts/browser-hybrid.cjs fallback guest` during an approved adapter outage, or `node scripts/browser-hybrid.cjs baseline guest` with both providers unavailable. Restore all affected services and verify health. Run `node scripts/browser-hybrid.cjs qwen main` to test private selection in the hybrid dialog. These checks require the hybrid preview configuration, which is off in [the Ubuntu launcher](LAPTOP.md).
+
+Rehearse with fictional documents. Verify each operation’s provider in the Results status. Run `python -m unittest tests.test_hybrid_ai tests.test_document_privacy` for intercepted transport, placeholder, fallback and receipt checks. Never paste keys or personal material into test reports.

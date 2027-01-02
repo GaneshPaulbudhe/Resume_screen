@@ -1,8 +1,10 @@
 # Context index
 
-**Active · [Task 1 · Before deployment](../tasks/TASK-1-plan.md)** · Partial. Development closed. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
+**Deployment decision** · Gemini is primary for approved masked review and rewrite. Qwen is fallback and local-only. Require a live Gemini result for each operation before opening access.
 
-Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) and [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) are planned.
+**Active · [Task 1 · Ubuntu deployment](../tasks/TASK-1-plan.md)** · Partial. [Final Ubuntu retest](../reports/2027-01-01-ubuntu-final-retest.md) passed for private Qwen review and rewrite. Follow the [restricted deployment guide](../../deploy/CLOUDFLARE.md). The gateway passed an isolated rehearsal. Zone active and Access application configured. [Ubuntu preflight](../reports/task-1-readiness.md#ubuntu-preflight) passed. CLI login and offline tunnel configuration complete. [Private staging](../reports/2027-01-01-ubuntu-rehearsal.md) passed on retry. [Owner-only route](../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) started. Signed-out checks passed and owner confirmed mobile login. External workflow pending. Verify shutdown on 2 January at 22:51 IST. [Ubuntu local setup](../reports/2027-01-01-ubuntu-local.md) records the earlier base smoke and interrupted Qwen review. [Release audit](../reports/2027-01-01-release-audit.md) found a missed name in an eligible preview. [Preflight fixes](../reports/2027-01-01-preflight.md) cover that regression. Oracle Mumbai deferred. No hosted acceptance. [Masked Gemini](../reports/2027-01-01-hybrid-ai.md) is opt-in. Local checks only. [Deployment readiness record](../reports/task-1-readiness.md).
+
+Follow the [task register](../tasks/tasks.md) and [active handoff](../tasks/active/TASK.md). [Task 2 · After deployment](../tasks/TASK-2-plan.md) is planned. [Task 3 · Before competition submission](../tasks/TASK-3-plan.md) is partial with [local video and README checks](../reports/2027-01-02-readme.md).
 
 ## Context pages
 

@@ -58,7 +58,7 @@ docker compose @stack stop gateway
 docker compose @stack down
 ```
 
-Verify image IDs after each switch. A restart invalidates in-memory grants. Reconfirm permission before retrying. Leave the gateway stopped if recovery fails. Never remove the model volume. A cloud rehearsal needs separately approved ingress, identities, firewall, certificate renewal, real monitoring and alert delivery, full image rollback, native Arm capacity, regional processing and cost checks. Follow [hosted checks](../.AI/tasks/TASK-2-plan.md) and the [incident procedure](INCIDENT-RESPONSE.md).
+Verify image IDs after each switch. A restart invalidates in-memory grants. Reconfirm permission before retrying. Leave the gateway stopped if recovery fails. Never remove the model volume. The [Ubuntu deployment](../.AI/tasks/TASK-1-plan.md#laptop-ingress-and-recovery) needs its own tested ingress, identities, firewall, certificate renewal, monitoring, alert delivery, full rollback, regional processing and cost checks. Reserve native Arm testing for Oracle migration. Follow [hosted checks](../.AI/tasks/TASK-2-plan.md) and the [incident procedure](INCIDENT-RESPONSE.md).
 
 ### Fictional AI rehearsal
 

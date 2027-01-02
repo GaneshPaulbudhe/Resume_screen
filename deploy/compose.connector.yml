@@ -1,0 +1,30 @@
+# Add only after owner approval and Cloudflare Access configuration.
+services:
+  connector:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    network_mode: service:gateway
+    depends_on:
+      gateway:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ${REVIEW_DIR:?Set the private tunnel directory}/config.yml
+        target: /etc/cloudflared/config.yml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${REVIEW_DIR:?Set the private tunnel directory}/credentials.json
+        target: /etc/cloudflared/credentials.json
+        read_only: true
+        bind: {create_host_path: false}
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}

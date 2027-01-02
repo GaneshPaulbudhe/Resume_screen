@@ -14,7 +14,7 @@ export function PolicyPage({ path, children }: { path: keyof typeof pages; child
       <header className="theme-page-intro space-y-4">
         <Link className="text-sm underline underline-offset-4" href="/">Back to CareerLens</Link>
         <h1 className="theme-page-title text-3xl sm:text-4xl">{pages[path]}</h1>
-        <p className="text-sm text-neutral-600">Updated <time dateTime="2026-12-27">27 December 2026</time></p>
+        <p className="text-sm text-neutral-600">Updated <time dateTime="2027-01-01">1 January 2027</time></p>
         <nav aria-label="Policies and credits" className="flex flex-wrap gap-2 text-sm">
           {Object.entries(pages).map(([href, label]) => (
             <Link key={href} href={href} aria-current={href === path ? 'page' : undefined}

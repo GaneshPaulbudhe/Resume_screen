@@ -2,9 +2,11 @@
 
 See which job requirements your résumé supports. Catch exaggerated edits before they reach the final PDF.
 
-[![Play the CareerLens demo video, 2 minutes 5 seconds. Follow Maya from job requirements to her finished PDF.](.AI/reports/media/careerlens-cover.png)](.AI/reports/media/careerlens-demo.mp4?raw=true)
+## Watch the demo
 
-**[▶ Watch the demo · 2:05](.AI/reports/media/careerlens-demo.mp4?raw=true)** · [Transcript](.AI/reports/careerlens-transcript.md) · 9.77&nbsp;MB
+https://github.com/user-attachments/assets/74b39c9a-cfcc-4090-b82e-3fe3ea2b88f7
+
+2:05 · [Transcript](.AI/reports/careerlens-transcript.md) · [Download MP4 (9.77 MB)](.AI/reports/media/careerlens-demo.mp4?raw=true)
 
 [Setup](#run-with-docker) · [Sample](#demo-walkthrough) · [Key files](#architecture) · [Codex](#building-with-codex) · [Tests](#verify-the-workflow)
 
@@ -82,7 +84,7 @@ For the [GeeksforGeeks × OpenAI Build with Codex challenge](https://www.geeksfo
 | Build | [Added source checks](https://github.com/GaneshPaulbudhe/Resume_screen/commit/7cd1a13d1b07b87c49bf47e65f6ad7d19c617aea) and [word-level comparisons](https://github.com/GaneshPaulbudhe/Resume_screen/commit/6ec7ab425b890d1a0eaaffbdb739173809c0ddc0) so the user can inspect exactly what changed. |
 | Test | [API tests](tests/test_challenge_demo.py) check the rejection and extract text from the PDF. [Browser tests](scripts/browser-task7.cjs) exercise the same decisions through the interface. |
 | Review | [Two AI reviewers](.AI/reports/2026-12-28-ai-review.md) exposed a blind spot. Without bullet markers the checker deferred all 77 useful rewrites. A separate test with bullet markers approved 50 of 77. |
-| Document | The [four-step guide](app/sample-guide.tsx) and [captioned walkthrough](.AI/reports/media/careerlens-demo.mp4?raw=true) use the same fictional case as the regression tests. |
+| Document | The [four-step guide](app/sample-guide.tsx) and [captioned walkthrough](#watch-the-demo) use the same fictional case as the regression tests. |
 | Ship | The [local Docker build](.AI/reports/2027-01-02-readme.md) runs the full sample from tracked files. The [private hosting rehearsal](.AI/reports/2027-01-01-ubuntu-rehearsal.md) is separate. |
 | Automate | The [smoke test](scripts/docker_smoke.py) checks the frontend, API proxy, analysis, edits and PDF. The [export checks](.AI/reports/2026-12-29-task9.md) inspected 16 PDF and Word downloads across four designs. |
 

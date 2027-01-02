@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [1 · Prepare and deploy privately](TASK-1-plan.md) | Active · Partial | [Receipt](../reports/task-1-readiness.md), [Ubuntu final Qwen retest](../reports/2027-01-01-ubuntu-final-retest.md), clean candidate, restricted deployment and remaining host checks, approved restricted HTTPS, denial and external fictional PDF. |
 | [2 · Test and improve](TASK-2-plan.md) | Planned | Host tests, first-time findings, fixes and retests, working recovery and a capacity decision on the same revision. |
-| [3 · Demo, README and submission](TASK-3-plan.md) | Planned | Real walkthrough, tested README, Codex pack, signed-out verification, owner decisions and confirmation. |
+| [3 · Demo, README and submission](TASK-3-plan.md) | Partial | [Local video and README checks](../reports/2027-01-02-readme.md) passed. Final revision, Codex pack, signed-out verification, owner decisions and confirmation remain pending. |
 | [Competition shutdown and billing review](plan.md#competition-shutdown-and-billing-review) | Planned · High priority · 25 February 2027 | Confirm judging is over, verify shutdown, cancellation dates and final invoices. |
 | Oracle migration | Blocked at last check | Mumbai capacity, cost check, separate approval, native parity and reversible cutover. Outside the competition critical path. |
 

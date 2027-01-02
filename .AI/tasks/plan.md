@@ -24,7 +24,7 @@ Proposed dates assume a 19 December 2026 workshop. Confirm the actual closing ti
 | Jan 3–6 | Fix release blockers, pin build, prove clean no-key setup and measure local inference. Prepare protected ingress and rollback. | Candidate manifest, first tests and authorized restricted external PDF journey. |
 | Jan 7–10 | [Task 2](TASK-2-plan.md) · Test from another network, involve first-time users, measure load and recovery. | Defects ranked and fixed, restarted build retested, host decision recorded. |
 | Jan 11–12 | Freeze verified behavior. Test the runnable release independently. | External walkthrough or documented switch to the runnable route. No unresolved critical failure in the chosen path. |
-| Jan 13–15 | [Task 3](TASK-3-plan.md) · Capture the actual demo, update and render README, finish evidence pack. | Video, screenshots, links and instructions match the frozen build. |
+| Jan 13–15 | [Task 3](TASK-3-plan.md) · Recheck the [local demo and README](../reports/2027-01-02-readme.md) against the frozen build and finish the evidence pack. | Video, screenshots, links and instructions match the frozen build. |
 | Jan 16–17 | Verify signed-out access, obtain publication and submission decisions, check the actual form and submit after approval. | Submission receipt, monitoring owner and review-window end date. |
 
 ## If the live link is at risk

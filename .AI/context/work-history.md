@@ -2,6 +2,10 @@
 
 ## Deployment phase
 
+### 2 January 2027 · Competition README
+
+- [Local review](../reports/2027-01-02-readme.md) covered the competition video, current screenshots, source map, Codex evidence and the Docker walkthrough through PDF extraction and session clearing. Public playback and release checks remain pending.
+
 ### 1 January 2027 · Restricted deployment
 
 - [Owner-only test](../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) started with a 24-hour stop timer. Signed-out requests redirected to Access. Owner confirmed mobile login. External workflow and teardown verification remain open.

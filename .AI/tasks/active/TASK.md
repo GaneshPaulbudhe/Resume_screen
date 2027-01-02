@@ -1,4 +1,6 @@
-# Active handoff · 1 January 2027
+# Active handoff · 2 January 2027
+
+**Competition materials.** The [README and demo](../../reports/2027-01-02-readme.md) passed local review. Recheck them against the final release and test the video signed out after publication. The evidence pack and submission are still pending.
 
 **Owner-only deployment started.** The [24-hour test](../../reports/2027-01-01-ubuntu-rehearsal.md#restricted-test-window) uses d699b62. Signed-out homepage and API requests redirect to Access. The owner must verify connector shutdown at 22:51:02 IST on 2 January 2027 and remove the dedicated DNS route. Keep Access enabled.
 

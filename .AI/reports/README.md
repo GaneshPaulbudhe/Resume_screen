@@ -4,6 +4,7 @@
 
 | Evidence | What it supports |
 | --- | --- |
+| [Competition README](2027-01-02-readme.md) | Local video playback, clean source build, sample walkthrough and PDF verification |
 | [Restricted gateway](2027-01-01-gateway.md) | Private Docker rehearsal and pending live Access checks. |
 | [Ubuntu private rehearsal](2027-01-01-ubuntu-rehearsal.md) | Gateway, Gemini retry and owner-only deployment window |
 | [Final Ubuntu Qwen retest](2027-01-01-ubuntu-final-retest.md) | Passing private laptop profile, timings and verification limits |

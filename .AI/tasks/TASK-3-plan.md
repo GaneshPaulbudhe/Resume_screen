@@ -7,6 +7,8 @@
 
 ## Final video and README before release
 
+**Partial · 2 January.** [Local video and README verification](../reports/2027-01-02-readme.md) covers the fictional example and the CPU startup path. Recheck both against the frozen revision and confirm published playback before closing 3.2 and 3.3.
+
 Complete these two P0 checks in order after the external walkthrough, once the release candidate’s features, wording and layout are stable. Both must pass before public access or competition submission. The [earlier recording](../reports/media/task7-walkthrough.webm) is rehearsal material. If the interface changes, refresh the affected scenes, screenshots and instructions before sign-off.
 
 - [ ] **3.2 · Animated product walkthrough (P0)** · Use the verified build and fictional documents. Check the organizer’s current video requirements. Map every feature available to judges to a scene or chapter. Open with the problem CareerLens solves and the finished résumé, then show exactly where to click and what each action accomplishes.
